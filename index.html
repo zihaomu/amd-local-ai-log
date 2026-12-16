@@ -722,6 +722,12 @@
       .band.future {
         opacity: 0.06;
       }
+      .model .node.future {
+        opacity: 0.62;
+      }
+      .model .node:is(:hover, :focus-visible) {
+        opacity: 1;
+      }
       .node.future:hover {
         opacity: 0.8;
       }
@@ -874,6 +880,30 @@
         gap: 6px;
         font-size: 13px;
       }
+      .valueRow div > b {
+        margin-left: auto;
+      }
+      .valueRow .sourceArrow {
+        color: #b9dcd2;
+        text-decoration: none;
+        font: 17px/1 Arial, sans-serif;
+        padding: 3px 4px;
+        margin: -3px -4px -3px 0;
+      }
+      .valueRow .sourceArrow:hover {
+        color: #ff997b;
+      }
+      #links .allReadings {
+        background: #f8e8dd;
+        color: #752911;
+        font-weight: 650;
+        font-size: 13px;
+        padding: 10px 12px;
+      }
+      #links .allReadings:hover {
+        background: #ffd5be;
+        color: #65230c;
+      }
       .valueRow b {
         font: 600 16px var(--mono);
         color: #f6f5ef;
@@ -993,7 +1023,7 @@
       }
       .record {
         display: grid;
-        grid-template-columns: 100px 1.15fr 1.5fr 1.5fr 0.9fr 125px 24px;
+        grid-template-columns: var(--columns);
         gap: 12px;
         width: 100%;
         align-items: center;
@@ -1010,13 +1040,6 @@
       .record b {
         font: 600 16px var(--mono);
         color: var(--red);
-      }
-      .record:first-child {
-        font-size: 12px;
-        color: #6d7069;
-      }
-      button.record:hover {
-        background: #eeeee6;
       }
       dialog {
         border: 1px solid #cacbbf;
@@ -1049,6 +1072,340 @@
         width: 29px;
         height: 29px;
         float: right;
+      }
+      /* The two lists use the same rows. Separate buttons and links keep the source one click away. */
+      #modelBench {
+        width: min(1080px, 95vw);
+        max-width: none;
+        max-height: 88dvh;
+        padding: 0;
+        overflow: hidden;
+        background: #fffefb;
+        box-shadow: 0 16px 90px #171e2133;
+        border: 0;
+        border-radius: 14px;
+      }
+      #modelBench[open] {
+        display: flex;
+        flex-direction: column;
+      }
+      body:has(#modelBench[open]) {
+        overflow: hidden;
+      }
+      .benchHeader {
+        padding: 22px 26px 16px;
+        background: var(--page);
+        border-bottom: 1px solid var(--line);
+      }
+      .benchHeader .close {
+        border-radius: 50%;
+        width: 34px;
+        height: 34px;
+        background: #ebeae4;
+      }
+      .benchHeader .overline {
+        font-size: 12px;
+        color: var(--red);
+        font-weight: 650;
+        letter-spacing: 0.06em;
+      }
+      .benchHeading, .benchFilters {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .benchHeading {
+        margin: 6px 38px 17px 0;
+        gap: 5px 20px;
+      }
+      .benchHeading h2 {
+        position: relative;
+        display: inline-flex;
+        gap: 14px;
+        align-items: center;
+        min-width: 0;
+        font: 700 clamp(22px, 3vw, 29px)/1.25 -apple-system, BlinkMacSystemFont, Arial, sans-serif;
+        letter-spacing: -0.025em;
+        margin: 0;
+        overflow-wrap: anywhere;
+      }
+      .benchHeading h2:after {
+        content: '';
+        border: solid var(--light);
+        border-width: 0 2px 2px 0;
+        width: 8px;
+        height: 8px;
+        transform: rotate(45deg) translateY(-3px);
+        flex: none;
+      }
+      .benchHeading h2:focus-within {
+        outline: 3px solid #df8a42;
+        outline-offset: 4px;
+      }
+      #modelChoice {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        opacity: 0;
+        cursor: pointer;
+      }
+      #modelRelease {
+        font-size: 12px;
+        color: var(--light);
+        text-decoration: none;
+      }
+      #modelRelease:hover {
+        color: var(--red);
+        text-decoration: underline;
+      }
+      .benchFilters > :is(input, select) {
+        border: 1px solid #d1d3c9;
+        border-radius: 6px;
+        background-color: #fffefb;
+        font-size: 13px;
+        height: 36px;
+        min-width: 0;
+        padding: 0 10px;
+      }
+      .benchFilters select {
+        cursor: pointer;
+      }
+      .benchFilters .search {
+        width: min(300px, 32%);
+      }
+      #modelHits {
+        font-size: 13px;
+        color: var(--light);
+        margin-left: auto;
+      }
+      #modelResults {
+        overflow: auto;
+        overscroll-behavior: contain;
+        min-height: 0;
+      }
+      #modelResults, #recordList {
+        --columns: 1fr 1.24fr 1.94fr 97px;
+        --source-width: 19%;
+        --edge: 24px;
+      }
+      #recordList {
+        --edge: 10px;
+      }
+      .readingLine {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) var(--source-width);
+        align-items: stretch;
+        padding: 0 var(--edge);
+        gap: 0 24px;
+        border-bottom: 1px solid #e6e6dd;
+      }
+      .readingLine .record {
+        padding: 12px 0;
+        border: none;
+        line-height: 1.45;
+        min-width: 0;
+        font-size: 13px;
+        font-weight: 550;
+      }
+      .readingLine:has(button.record):is(:hover, :focus-within, :has([aria-expanded=true])) {
+        background: #f0f5f1;
+      }
+      .readingLine .record small {
+        color: var(--light);
+        font-size: 12px;
+        font-weight: 400;
+        margin-top: 2px;
+      }
+      .readingLine .record > :last-child {
+        text-align: right;
+      }
+      .readingLine .record b {
+        color: var(--blue);
+        font: 650 17px/1.25 var(--mono);
+        letter-spacing: -0.04em;
+      }
+      .readingLine .sourceArrow {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 5px;
+        font-weight: 550;
+        font-size: 12px;
+        color: var(--green);
+        text-decoration: none;
+        overflow-wrap: anywhere;
+      }
+      .sourceArrow em {
+        display: grid;
+        place-items: center;
+        width: 30px;
+        height: 30px;
+        flex: none;
+        font: 19px/1 Arial, sans-serif;
+        background: #e6f0ea;
+        border-radius: 50%;
+      }
+      .readingLine .sourceArrow small {
+        display: block;
+        font: 11px/1.6 var(--mono);
+        color: var(--light);
+      }
+      #modelBench.many {
+        height: min(88dvh, 920px);
+      }
+      .readingLine .sourceArrow:is(:hover, :focus-visible) em {
+        color: white;
+        background: var(--green);
+      }
+      .readingLine .sourceArrow:hover > span {
+        text-decoration: underline;
+      }
+      .readingLine :is(button, a):focus-visible {
+        outline-offset: -3px;
+      }
+      .readingLine.labels {
+        background: #f5f4ef;
+        color: var(--light);
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        align-items: center;
+        font-size: 12px;
+      }
+      .labels .record {
+        font-size: inherit;
+        padding: 9px 0;
+        font-weight: 500;
+      }
+      .readingInfo {
+        grid-column: 1/-1;
+        padding: 2px 0 16px;
+        line-height: 1.65;
+        font-size: 13px;
+        color: #47514c;
+      }
+      .readingInfo button {
+        color: var(--green);
+        margin-top: 6px;
+        font-weight: 650;
+      }
+      .noReadings {
+        padding: 30px 18px;
+        text-align: center;
+        font-size: 14px;
+        color: var(--light);
+      }
+      @media (max-width: 960px) {
+        #modelResults, #recordList {
+          --columns: 1fr 1.15fr 1.65fr 81px;
+          --edge: 14px;
+        }
+        .readingLine {
+          column-gap: 14px;
+        }
+        .benchFilters {
+          gap: 8px;
+        }
+        .benchHeader {
+          padding: 16px;
+        }
+      }
+      @media (max-width: 760px) {
+        #modelBench {
+          width: 100vw;
+          max-height: 94dvh;
+          margin: auto 0 0;
+          border-radius: 15px 15px 0 0;
+          padding-bottom: env(safe-area-inset-bottom);
+        }
+        .benchFilters {
+          display: grid;
+          grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+        }
+        .benchFilters .search {
+          width: 100%;
+          font-size: 16px;
+        }
+        .benchHeading {
+          margin-bottom: 12px;
+        }
+        .benchFilters select {
+          padding: 0 4px;
+          width: 100%;
+          font-size: 12px;
+        }
+        #modelHits {
+          font-size: 12px;
+        }
+        #modelResults, #recordList {
+          --edge: 15px;
+          --source-width: min(32%, 145px);
+        }
+        #recordList {
+          --edge: 2px;
+        }
+        .readingLine.labels {
+          display: none;
+        }
+        .readingLine {
+          position: relative;
+          column-gap: 8px;
+        }
+        .readingLine .record {
+          grid-template-columns: minmax(0, 1fr);
+          gap: 4px;
+        }
+        .readingLine .record > span:nth-child(2) {
+          grid-row: 1;
+          font-size: 14px;
+          font-weight: 650;
+        }
+        .readingLine .record > span:first-child {
+          font-weight: 450;
+          font-size: 11px;
+          color: var(--light);
+        }
+        .readingLine .record small {
+          font-size: 11px;
+          line-height: 1.35;
+        }
+        .readingLine .record > span:first-child small {
+          display: inline;
+          margin-left: 6px;
+        }
+        .readingLine .record b {
+          position: absolute;
+          right: var(--edge);
+          top: 13px;
+        }
+        .readingLine .record b:after {
+          content: ' tok/s';
+          font: 10px var(--mono);
+          letter-spacing: 0;
+        }
+        .readingLine .sourceArrow {
+          margin-top: 38px;
+          align-self: start;
+          font-size: 11px;
+          line-height: 1.3;
+          justify-content: end;
+          text-align: right;
+          min-height: 40px;
+        }
+        .readingLine .sourceArrow small {
+          display: none;
+        }
+        #modelBench.many {
+          height: 94dvh;
+        }
+        #modelResults .record > span:nth-child(2) {
+          font-size: 15px;
+        }
+        .sourceArrow em {
+          width: 27px;
+          height: 27px;
+        }
       }
       #monthPicker {
         width: 510px;
@@ -1237,10 +1594,6 @@
         }
       }
       @media (max-width: 900px) {
-        .record {
-          grid-template-columns: 90px 1.1fr 1.6fr 1.4fr 0.9fr 90px 14px;
-          gap: 5px;
-        }
         .titlebar {
           gap: 10px;
         }
@@ -1424,41 +1777,6 @@
           width: 100%;
           font-size: 16px;
         }
-        .record {
-          grid-template-columns: 1fr 75px;
-          gap: 4px 6px;
-          padding: 12px 0;
-        }
-        .record:first-child,
-        .record em {
-          display: none;
-        }
-        .record b {
-          grid-column: 2;
-          grid-row: 1/4;
-          justify-self: end;
-        }
-        .record span:nth-child(1),
-        .record span:nth-child(5) {
-          font-size: 11px;
-          color: var(--light);
-        }
-        .record span:nth-child(3) {
-          grid-row: 2;
-          font-weight: 600;
-        }
-        .record span:nth-child(4) {
-          grid-row: 4;
-        }
-        .record span:nth-child(2) {
-          grid-row: 3;
-        }
-        .record b:after {
-          content: ' tok/s';
-          display: block;
-          font: 11px var(--mono);
-          text-align: right;
-        }
       }
 
       #tourNote {
@@ -1614,17 +1932,6 @@
         }
       }
       @media (max-width: 760px) {
-        .record span {
-          grid-column: 1;
-        }
-        .record span:nth-child(5) {
-          grid-column: 2;
-          grid-row: 4;
-          justify-self: end;
-        }
-        .record span:nth-child(4) {
-          overflow-wrap: anywhere;
-        }
         #tourNote {
           margin-top: 2px;
           border-radius: 4px;
@@ -1742,8 +2049,8 @@
       <div class="titlebar">
         <div>
           <h1><b>AMD</b><span data-en=" Local AI Timeline">本地推理编年史</span></h1>
-          <p class="intro" id="intro" data-en="Use the slider or tour to see engines appear. Select Latest to see all events.">
-            拖动月份或播放导览，查看引擎与工具何时出现。点「最新」看完整年表。
+          <p class="intro" id="intro" data-en="Select a model for benchmarks, then ↗ for the source. Use the slider or tour to explore releases.">
+            点模型查看全部实测，点 ↗ 打开原始报告。拖动月份或播放导览回顾引擎演变。
           </p>
         </div>
         <div class="switch" id="devices" role="group" aria-label="筛选硬件" data-en-aria-label="Filter by hardware"></div>
@@ -1772,7 +2079,7 @@
           <div id="mobileList"></div>
           <div class="credits">
             <span id="counts"></span>
-            <button id="showBench" data-en="Browse benchmarks ↗">查看实测档案 ↗</button>
+            <button id="showBench" data-en="Browse benchmarks →">查看实测档案 →</button>
           </div>
         </div>
         <aside class="detail" id="detail" aria-label="节点详情" data-en-aria-label="Event details" aria-live="polite">
@@ -1811,6 +2118,30 @@
         <a href="https://github.com/zihaomu/amd-local-ai-log" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
       </div>
     </main>
+    <dialog id="modelBench" aria-labelledby="modelBenchTitle modelName">
+      <div class="benchHeader">
+        <button class="close" aria-label="关闭实测" data-en-aria-label="Close benchmarks" onclick="this.closest('dialog').close()">×</button>
+        <div class="overline" id="modelBenchTitle" data-en="Model benchmarks">模型实测</div>
+        <div class="benchHeading">
+          <h2>
+            <span id="modelName"></span>
+            <select id="modelChoice" aria-label="切换模型" data-en-aria-label="Switch model"></select>
+          </h2>
+          <a id="modelRelease" target="_blank" rel="noopener noreferrer"></a>
+        </div>
+        <div class="benchFilters">
+          <input type="search" class="search" id="modelQuery" placeholder="引擎、量化或来源" data-en-placeholder="Search tests"
+            aria-label="搜索模型实测" data-en-aria-label="Search model benchmarks" />
+          <select id="modelDevice" aria-label="筛选硬件" data-en-aria-label="Filter hardware"></select>
+          <select id="modelOrder" aria-label="实测排序" data-en-aria-label="Sort benchmarks">
+            <option value="date" data-en="Newest first">日期从新到旧</option>
+            <option value="speed" data-en="Fastest first">速度从高到低</option>
+          </select>
+          <span id="modelHits" role="status"></span>
+        </div>
+      </div>
+      <div id="modelResults"></div>
+    </dialog>
     <dialog id="monthPicker" aria-labelledby="monthTitle">
       <button class="close" aria-label="关闭列表" data-en-aria-label="Close list" onclick="this.closest('dialog').close()">×</button>
       <h2 id="monthTitle"></h2>
@@ -1858,15 +2189,15 @@
     <dialog id="guide">
       <button class="close" aria-label="关闭说明" data-en-aria-label="Close guide" onclick="this.closest('dialog').close()">×</button>
       <h2 data-en="How to read the timeline">怎样读这卷年表</h2>
-      <p data-en="Choose hardware, then start the tour or drag the slider to a month. Select any event to see its source. Use the left and right arrow keys to step through events. On phones, the newest events appear first.">
-        选一款硬件，点「导览」回放精选节点，或拖动月份查看当时的记录。点任意节点看原始记录，左右方向键可逐项浏览。手机上按时间倒序列出节点。
+      <p data-en="Choose hardware, then start the tour or drag the slider to a month. Select a model for all its benchmarks. Select a reading for the setup or ↗ to open the original report in a new tab. Use the left and right arrow keys to step through events. On phones, the newest events appear first.">
+        选一款硬件，点「导览」回放精选节点，或拖动月份查看当时的记录。点击模型查看该模型历次实测，点读数展开条件，点 ↗ 在新标签页打开原文。左右方向键可逐项浏览年表。手机上按时间倒序列出节点。
       </p>
       <h3 data-en="What the dates mean">三个日期，各有含义</h3>
       <p data-en="Models use the public release date. Software events include releases, commits and support announcements. Each entry identifies the event type. Benchmarks use the test date when available, otherwise the report date. Gaps between launches and tests reflect the records collected here.">
         模型取项目方的公开发布日。软件记录包括版本发布、开发者提交和适配公告，详情标明事件类型。实测优先取测试日，其次取报告日期。发布与测速之间的间隔只反映这里收录的记录。
       </p>
       <h3 data-en="Find a project or device">按项目和硬件查找</h3>
-      <p data-en="Each software row appears with its first recorded event. Later versions join on their own dates. The tour and individual events show a specific day. The slider shows results through month end. Select Latest to see everything. In the R9700 comparison, select an engine to find its repository and test history. The 395 / Strix Halo filter covers the entire family. The separate Strix Halo row is for tests without an exact CPU model. Search for 395 to limit results to explicitly identified systems.">「引擎与工具」从首条收录记录起逐行出现，后续版本按日期加入。导览和点选节点定位到当天，拖动月份查看截至月底的记录。点「最新」可展开全卷。点击 R9700 六引擎横测详情中的引擎名称，可以查看仓库与历次实测。选择「395 / Strix Halo」可查看整个系列，单列的 Strix Halo 行只记录未注明 CPU 型号的测试。搜索 395 可只看明确标注型号的读数。</p>
+      <p data-en="Each software row appears with its first recorded event. Later versions join on their own dates. The tour, software events and tests show a specific day. The slider shows results through month end. Select Latest to see everything. In the R9700 comparison, select an engine to find its repository and test history. The 395 / Strix Halo filter covers the entire family. The separate Strix Halo row is for tests without an exact CPU model. Search for 395 to limit results to explicitly identified systems.">「引擎与工具」从首条收录记录起逐行出现，后续版本按日期加入。导览和点选软件或实测定位到当天，拖动月份查看截至月底的记录。点「最新」可展开全卷。点击 R9700 六引擎横测详情中的引擎名称，可以查看仓库与历次实测。选择「395 / Strix Halo」可查看整个系列，单列的 Strix Halo 行只记录未注明 CPU 型号的测试。搜索 395 可只看明确标注型号的读数。</p>
       <h3 data-en="Reading the bands">一条横带记录一段历史</h3>
       <p data-en="Each band spans the time from one event to the next or to the selected month. Underlined events relate to the current selection. Software includes inference engines, backends, runtimes, apps and community projects. Hardware filters keep relevant upstream releases and platform events. Look for blue figures to find measured speeds.">
         横带由该行首个收录事件延伸到下一个节点或所选月份。它表示时间跨度，带下划线的节点与选中记录有关。软件区同时收录推理引擎、计算后端、运行时和应用，细分项目与社区案例。硬件筛选保留相关的上游发布和平台记录，具体实测以蓝色数字为准。
@@ -1888,6 +2219,7 @@
     <script>
       'use strict';
 
+      const speeds = 'https://github.com/huppiflupp/strix-halo-llm-speeds/blob/db87c6023056fdd7a23c798ad2078ea0ed06e230/models.csv';
       const sources = {
         deep: 'https://deepseek.com/en/news/deepseek-r1/',
         deepAmd: 'https://www.amd.com/en/blogs/2025/experience-the-deepseek-r1-distilled-reasoning-m.html',
@@ -1912,7 +2244,7 @@
         rocm7: 'https://www.amd.com/en/resources/support-articles/release-notes/RN-AMDGPU-LINUX-ROCM-7-2.html',
         lemon:
           'https://www.amd.com/en/developer/resources/technical-articles/2025/ryzen-ai-radeon-llms-with-lemonade.html',
-        otest: 'https://github.com/hirokuze/local-llm-benchmark-rx9070xt',
+        otest: 'https://github.com/hirokuze/local-llm-benchmark-rx9070xt/blob/9314c0b1a9380bc734f9354b1de3ba20ad0306ee/README.md#tldr-results-v4b--43-questions',
         q35test: 'https://rocm.blogs.amd.com/artificial-intelligence/ryzen-uma-llm/README.html',
         q38test:
           'https://www.amd.com/en/blogs/2026/run-qwen-3-8-27b-on-amd-ryzen-ai-max-and-radeon-graphics-cards-day-0.html',
@@ -2067,7 +2399,7 @@
         'q35',
         '2026-02-24',
         'Qwen',
-        '3.5',
+        'Qwen3.5',
         originalDevices,
         'Qwen3.5 · 中型系列',
         '模型发布',
@@ -2093,7 +2425,7 @@
         'q36',
         '2026-04-16',
         'Qwen',
-        '3.6',
+        'Qwen3.6',
         'h',
         'Qwen3.6-35B-A3B',
         '模型发布',
@@ -2106,7 +2438,7 @@
         'q38',
         '2026-08-14',
         'Qwen',
-        '3.8',
+        'Qwen3.8',
         'hrp',
         'Qwen3.8-27B',
         '模型发布',
@@ -2119,7 +2451,7 @@
         'q4',
         '2026-12-04',
         'Qwen',
-        '4',
+        'Qwen4',
         'hxp',
         'Qwen4-35B-A3B',
         '模型发布',
@@ -2550,7 +2882,7 @@
         0,
         '同一套配置切换三种输入。投机解码的接受率随内容变化，读数也随之浮动。年表取英文提示结果。',
         'GitHub · huppiflupp',
-        sources.strix,
+        speeds + '#L256',
         ['q36', 'strata'],
       );
       result(
@@ -2628,7 +2960,6 @@
       const halogenSpeed = report(halogen, '986567c6bf0bbb1e759d78184bcc14577f04f37d', 'docs/performance.md');
       const crucible = 'jaedync/crucible-strix-halo';
       const crucibleSpeed = report(crucible, '822b6fc7dd36942370cb8c25e57062795c6b6bcf', 'docs/BENCHMARKS.md');
-      const speeds = report('huppiflupp/strix-halo-llm-speeds', 'db87c6023056fdd7a23c798ad2078ea0ed06e230', 'models.csv');
       const qwen4Notes = haloNotes('2026-12-05-qwen4-35b-a3b');
       const threeEngines = report('sergeant82d/strix-halo-llm-tests', '3bc3303abcb8fef8d293cf24d569ba9b29af6521');
       const paiton = 'Eliovp-BV/paiton-vllm-plugin';
@@ -2757,12 +3088,44 @@
       );
 
       // 单机 395。不同深度、负载、采样和量化的结果保留在各自的测试组内。
+      const frameworkReport = report('lhl/strix-halo-testing', '5ee14b5b0ecfbd16b7fd0aa41a91581c32b33b61', 'llm-bench/README.md') + '#results';
+      for (const [id, title, model, hip, vulkan, flags] of [
+        ['gem3Bench', 'Gemma 3 27B', 'gem3', '10.7', '11.8', 'FA'],
+        ['scoutBench', 'Llama 4 Scout 109B', 'l4', '17.6', '19.4', 'FA · b256'],
+      ]) {
+        result(
+          id, '2025-08-08', 'h', title,
+          'llama.cpp · Framework Desktop 工程机\nUD-Q4_K_XL · llama-bench tg128',
+          [['HIP · hipBLASLt', hip], ['Vulkan AMDVLK · ' + flags, vulkan]], 1,
+          '128 GB 工程机。两条速度均取 tg128 列，分别来自预填和生成表现最佳的配置。日期取报告更新日。',
+          'lhl · pp / tg 汇总表', frameworkReport, [model, 'framework'],
+        );
+      }
+      result(
+        'gem4Bench', '2026-10-13', 'h', 'Gemma 4 31B IT',
+        'llama.cpp 4f31296a9 · Vulkan · MTP\n128 GB · Q8_0 draft · 3 × 384 tokens',
+        [['Q8_0 · n=5', '15.4'], ['Q6_K · n=3', '17.6'], ['Q5_K_M · n=3', '20.2'], ['Q4_K_M · n=4', '23.2']], 3,
+        'huppiflupp 在 395 核显上使用 llama-server 测试三条德语提示。各行的目标模型量化和草稿步数不同。原表同时列出关闭草稿时的读数。',
+        'huppiflupp · 2026-10-13 CSV', speeds + '#L246-L249', ['gem4'],
+      );
+      for (const [size, speed, reportId] of [
+        ['14B', '28.4', 'd62ffd8100799c5453b3d89e'],
+        ['32B', '12.5', 'd698ddeab80a30f4f83e9853'],
+      ]) {
+        result(
+          'r1run' + size, '2026-11-14', 'h', 'DeepSeek-R1-Distill-Qwen-' + size,
+          'Loculus Core · Vulkan · Q4_K_M\nUbuntu 24.04 · 96 GB · 2K context',
+          [['lmx 0.1.56 · 290 → 256 tokens', speed]], 0,
+          'LocalMaxxing 单请求生成中位数。输入 290 个 token，输出 256 个。报告列出首 token 延迟、测试权重和原始提交。',
+          'LocalMaxxing · AMD-Pro-Bench', 'https://amd-pro-bench.com/reports/localmaxxing/sweep1124-' + reportId, ['r1'],
+        );
+      }
       result(
         'framework', '2025-08-08', 'h', 'Qwen3-30B-A3B',
         'llama.cpp · Framework Desktop 工程机\nUD-Q4_K_XL · llama-bench tg128',
         [['HIP rocWMMA · FA', '58.5'], ['Vulkan AMDVLK · b256', '78.0']], 1,
         'lhl 在两张汇总表里分别选取预填和生成较快的配置。这里均取生成列，后端和参数同时变化。日期取报告更新日。',
-        'lhl · pp / tg 汇总表', report('lhl/strix-halo-testing', '5ee14b5b0ecfbd16b7fd0aa41a91581c32b33b61', 'llm-bench/README.md'), ['q3', 'visor'],
+        'lhl · pp / tg 汇总表', frameworkReport, ['q3', 'visor'],
       );
       result(
         'visor', '2026-03-03', 'h', 'Qwen3-Coder-Next',
@@ -2847,21 +3210,21 @@
         'halobox-gdn · llama.cpp Vulkan\nUD-IQ4_XS · MTP 3 · 48K 词表 · 32K 窗口',
         [['三项均值', '136.2'], ['写代码', '165.9'], ['德语散文', '102.9'], ['推理过程', '139.9']], 0,
         'huppiflupp 在 halo-box 基础上修改了生成内核。单路、温度 0、关闭思考，每条生成 512 token。均值沿用作者记录。',
-        'huppiflupp · 11 月 17 日 CSV', speeds, ['q36', 'oct'],
+        'huppiflupp · 11 月 17 日 CSV', speeds + '#L317', ['q36', 'oct'],
       );
       result(
         'hg207', '2026-11-24', 'h', flashNext,
         'Halogen 0.20.7 · ht43 · 131K KV\nFramework Desktop · 128 GB · Fedora 44',
         [['写文章', '65.8'], ['写代码', '100.6'], ['编辑文件', '145.8'], ['约 28.8K 后写文章', '61.6']], 1,
         'MTP 和提示查找可以复用已有文字。编辑文件涉及大量复制，速度高于新写文章。同文的 llama.cpp 基线用了另一种量化。',
-        'chandotnet · 单机引擎对照', haloNotes('2026-11-24-inference-engines-compared'), ['hg1', 'hg224'],
+        'chandotnet · 单机引擎对照', haloNotes('2026-11-24-inference-engines-compared') + '#halogen-qwen38-flash-next-the-clear-winner', ['hg1', 'hg224'],
       );
       result(
         'hipEngine', '2026-11-24', 'h', 'Qwen3.6-35B-A3B',
         'hipEngine 0.8.3 · Unsloth UD-Q4_K_M\nFramework Desktop · 128 GB · Fedora 44',
         [['HTTP 单路生成', '46.6']], 0,
         '作者另测得四路合计 84.6 tok/s。报告中接近 800 tok/s 的数字是预填速度，不能当成回答生成速度。',
-        'chandotnet · hipEngine 小节', haloNotes('2026-11-24-inference-engines-compared'), ['q36', 'gdn'],
+        'chandotnet · hipEngine 小节', haloNotes('2026-11-24-inference-engines-compared') + '#hipengine-083-slower-than-llamacpp-everywhere', ['q36', 'gdn'],
       );
       result(
         'hg27run', '2026-11-26', 'h', 'Qwen3.8-27B',
@@ -2882,7 +3245,7 @@
         'Gufo 0.39.0 · HIP · UD-Q4_K_XL\n单路 · 16K 窗口 · 新写代码 · 温度 0',
         [['关闭草稿', '48.9'], ['DFlash2 · Q4_K_M', '83.9']], 1,
         '同一条提示生成 1,000 token，两次回答相同。文件重写会触发提示查找，因此这里只收录新写代码的结果。',
-        'huppiflupp · 12 月 3 日 CSV', speeds, ['gufo1', 'crucibleInk'],
+        'huppiflupp · 12 月 3 日 CSV', speeds + '#L323-L324', ['gufo1', 'crucibleInk'],
       );
       result(
         'hgOfficial', '2026-12-06', 'h', qwen4,
@@ -3443,7 +3806,14 @@
         "实测速度": "Benchmarks",
         "年表": "Timeline"
       };
+      const frameworkNote = '128 GB prototype. Both rates come from tg128, using the best prefill and best generation configurations respectively. Dated to the report update.';
+      const r1Note = 'Median single-request decode on LocalMaxxing with 290 input and 256 output tokens. The report links to the weights and original submission and lists first-token latency.';
       const englishNotes = {
+        gem3Bench: frameworkNote,
+        scoutBench: frameworkNote,
+        r1run14B: r1Note,
+        r1run32B: r1Note,
+        gem4Bench: 'huppiflupp tested three German prompts on the 395 iGPU with llama-server. Target quantization and draft length differ by row. The CSV also lists runs with drafting off.',
         "r1": "DeepSeek also released distilled Qwen and Llama models. Sizes from 1.5B to 70B let users choose a model that fits their GPU memory.",
         "lm": "AMD recommends LM Studio 0.3.8 or later. Its full GPU offload chart pairs the RX 7900 XTX with Qwen 32B and the 64 GB and 128 GB versions of the 395 with Llama 70B.",
         "gem3": "Google released 1B, 4B, 12B and 27B models. Later HIP EP benchmarks on Strix Halo included the instruction-tuned 4B model.",
@@ -3638,7 +4008,8 @@
         month = e.month;
         through = e.x;
       }
-      const relevant = (e) => device === 'all' || e.hardware.includes(device) || (device === 'h' && e.hardware.includes('s'));
+      const onDevice = (e, key) => key === 'all' || e.hardware.includes(key) || (key === 'h' && e.hardware.includes('s'));
+      const relevant = (e) => onDevice(e, device);
       const visible = () => entries.filter(relevant);
       const hardware = (e) =>
         e.hardware
@@ -4088,14 +4459,14 @@
             b.className = 'node';
             if (e !== list[0]) animateArrival(b, arrivals.get(e.id));
             b.dataset.keys = items.map((item) => item.id).join(' ');
-            if (grouped) b.setAttribute('aria-haspopup', 'dialog');
+            if (grouped || e.group === 'model') b.setAttribute('aria-haspopup', 'dialog');
             const t = grouped
               ? startOfMonth(e.month) + ' · ' + deviceNames[row] + ' · ' + label + tr('实测', '')
               : [stamp(e), e.title, e.stats && e.config.split('\n')[0], e.stats && label + ' tok/s'].filter(Boolean).join(' · ');
-            b.setAttribute('aria-label', t);
-            b.title = t;
+            b.title = e.group === 'model' ? t + ' · ' + tr('查看模型实测', 'View benchmarks') : t;
+            b.setAttribute('aria-label', b.title);
             b.innerHTML = `<i class="dot"></i><span class="text">${label}</span>`;
-            b.onclick = () => grouped ? chooseMonth(items) : goTo(e);
+            b.onclick = () => grouped ? chooseMonth(items) : openEvent(e);
             track.append(b);
             return { b, x: (grouped ? (e.month + 0.5) / 24 : e.x) * width, size: b.lastChild.offsetWidth };
           });
@@ -4215,6 +4586,9 @@
               )
               .join('');
         }
+        values.querySelectorAll('.valueRow > div:first-child').forEach((line, i) => {
+          line.append(sourceArrow(e, i));
+        });
         if (e.id === 'six') {
           // 从每条读数打开对应项目。
           values.querySelectorAll('.valueRow span').forEach((label, i) => {
@@ -4227,6 +4601,14 @@
         }
         const links = $('links');
         links.replaceChildren();
+        if (e.group === 'model') {
+          const button = document.createElement('button');
+          button.className = 'allReadings';
+          button.setAttribute('aria-haspopup', 'dialog');
+          button.innerHTML = `<span>${tr('查看模型实测', 'View benchmarks')} · ${readingCount(readingsFor(e.id).length)}</span><em>→</em>`;
+          button.onclick = () => showModel(e.id);
+          links.append(button);
+        }
         const project = projectFor(e, reading);
         if (project && e.id !== 'six') {
           const open = document.createElement('button');
@@ -4240,14 +4622,14 @@
           compare.onclick = showComparison;
           links.append(compare);
         }
-        const related = e.related.map((id) => byId.get(id)).filter(relevant);
+        const related = e.related.map((id) => byId.get(id)).filter((rel) => relevant(rel) && !(e.group === 'model' && rel.stats));
         for (const rel of related.slice(0, e.id === 'six' ? 0 : e.stats ? 2 : 4)) {
           const b = document.createElement('button');
           const title = rel.group === 'eng' && rel.x > through ? stamp(rel) + tr(' · 后续适配', ' · Later support') : short(rel);
           b.innerHTML = `<span>${rel.group === 'run' ? tr('实测', 'Test') : rel.group === 'eng' ? tr('软件', 'Software') : tr('发布', 'Release')}　${title}</span><em>→</em>`;
           b.onclick = () => {
             const i = project ? rel.stats?.findIndex((_, i) => projectFor(rel, i) === project) : -1;
-            goTo(rel, i >= 0 ? i : rel.featured);
+            openEvent(rel, i >= 0 ? i : rel.featured);
           };
           links.append(b);
         }
@@ -4276,8 +4658,9 @@
           b.className = 'eventLine' + (e === selected ? ' active' : '');
           animateArrival(b, arrivals.get(e.id));
           const summary = e.id === 'six' ? tr('六引擎横测', 'Six engines compared') : e.group === 'eng' ? displayName(e.row) + ' · ' + e.category : e.category;
-          b.innerHTML = `<time>${stamp(e).slice(5)}</time><span><strong>${e.title}</strong><small>${e.stats ? deviceNames[e.row] + ' · ' : ''}${summary}</small></span><b>${e.stats ? e.label + ' tok/s' : '↗'}</b>`;
-          b.onclick = () => goTo(e);
+          b.innerHTML = `<time>${stamp(e).slice(5)}</time><span><strong>${e.title}</strong><small>${e.stats ? deviceNames[e.row] + ' · ' : ''}${summary}</small></span><b>${e.stats ? e.label + ' tok/s' : e.group === 'model' ? tr('看实测 →', 'Tests →') : '→'}</b>`;
+          if (e.group === 'model') b.setAttribute('aria-haspopup', 'dialog');
+          b.onclick = () => openEvent(e);
           $('mobileList').append(b);
         }
         if (!entriesToShow.length)
@@ -4477,6 +4860,10 @@
         $('timeline').firstElementChild.inert = true;
         $('hideDetail').focus({ preventScroll: true });
       }
+      function openEvent(e, reading) {
+        if (e.group === 'model') showModel(e.id);
+        else goTo(e, reading);
+      }
       function goTo(e, reading) {
         stop();
         if (activeView === 'archive') switchView('timeline', false);
@@ -4536,66 +4923,203 @@
         const config = multi ? setup : key;
         const subtext = setupNote || (multi || record.comparisonTerms !== null ? conditions : setup);
         const keywords = [name, config, subtext, conditions, record.category, record.comparisonTerms ?? setup + ' ' + record.ref];
-        return { name, config, subtext, keywords };
+        const engine = record.comparisonTerms === null ? setup : key;
+        const task = multi || record.comparisonTerms !== null ? subtext : key;
+        return { name, engine, task, keywords };
+      }
+      const deviceLabel = (key) => key === 'h' ? '395 / Strix Halo' : deviceNames[key];
+      const readingCount = (n) => tr(`${n} 条读数`, `${n} reading${n === 1 ? '' : 's'}`);
+
+      // Match the measured model of each reading, independently of the timeline's related links.
+      // In particular, the March report covers three releases. Flash-Next and 27B have separate releases.
+      function releaseKey(name) {
+        if (name.startsWith('DeepSeek-R1-Distill-')) return 'r1';
+        if (name.startsWith('Gemma 3 ')) return 'gem3';
+        if (name.startsWith('Gemma 4 ')) return 'gem4';
+        if (name.startsWith('Llama 4 Scout')) return 'l4';
+        if (/^gpt-oss[- ]/.test(name)) return 'oss';
+        if (/^Qwen3[- ]\d/.test(name)) return 'q3';
+        if (name.startsWith('Qwen3.5 ')) return 'q35';
+        if (name === 'Qwen3.6-35B-A3B') return 'q36';
+        if (name === 'Qwen3.8-27B') return 'q38';
+        if (name.startsWith(flashNext)) return 'flash';
+        if (name.startsWith(qwen4)) return 'q4';
+        return name; // Models with tests but no recorded release still get their own list.
+      }
+      const readings = [...entries].reverse().flatMap((e) => {
+        if (!e.stats) return [];
+        const { zh, en } = localized.get(e);
+        const notes = (zh.description + ' ' + en.description).toLowerCase();
+        return e.stats.map(([, value], index) => {
+          const project = projectFor(e, index);
+          const chinese = archiveFields(e.id, zh, index);
+          const english = archiveFields(e.id, en, index);
+          const search = [
+            stamp(e), deviceNames[e.row],
+            e.row === 'h' || e.row === 's' ? 'Strix Halo gfx1151 8060S' : e.row === 'p' ? 'Radeon AI PRO R9700 gfx1201' : '',
+            project && engineProjects[project],
+            ...chinese.keywords, ...english.keywords,
+          ].join(' ').toLowerCase();
+          return { e, index, value, project, search, notes, model: releaseKey(english.name), zh: chinese, en: english };
+        });
+      });
+      const readingsFor = (key) => readings.filter((item) => item.model === key);
+
+      function searchReadings(list, query, includeSource = false) {
+        const words = query.trim().toLowerCase().split(/\s+/);
+        return list.filter(({ e, project, search, notes }) => words.every((w) => {
+          if (w === 'rad') return project === 'RAD';
+          if (search.includes(w)) return true;
+          if (includeSource) return e.ref.toLowerCase().includes(w) || new URL(e.url).hostname.includes(w);
+          // Numbers in background notes may refer to a different card or test.
+          return e.comparisonTerms === null && !/\d/.test(w) && notes.includes(w);
+        }));
+      }
+      function sourceArrow(e, index, showName = false) {
+        const link = document.createElement('a');
+        link.className = 'sourceArrow';
+        link.href = e.url;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
+        const { name, engine, task } = archiveFields(e.id, e, index);
+        link.title = e.ref + ' · ' + new URL(e.url).hostname;
+        link.setAttribute('aria-label', [
+          tr('在新标签页打开原始数据', 'Open source in a new tab'), e.ref, name,
+          engine, task, e.stats[index][1] + ' tok/s',
+        ].join(' · '));
+        if (showName) {
+          const [publisher, author] = e.ref.split(' · ');
+          const credit = publisher === 'GitHub' ? author : publisher;
+          const host = new URL(e.url).hostname.replace(/^www\./, '');
+          link.innerHTML = `<span>${credit}<small>${host}</small></span><em aria-hidden="true">↗</em>`;
+        } else link.textContent = '↗';
+        return link;
+      }
+      function visitReading({ e, index }) {
+        if ($('modelBench').open) $('modelBench').close();
+        if (!relevant(e)) $('devices').firstElementChild.click();
+        window.scrollTo({ top: 0, behavior: 'instant' });
+        goTo(e, index);
+      }
+      function toggleSetup(row, button, item) {
+        const current = row.querySelector('.readingInfo');
+        button.setAttribute('aria-expanded', !current);
+        button.title = current ? tr('展开测试条件', 'Show test details') : tr('收起测试条件', 'Hide test details');
+        if (current) {
+          current.remove();
+          return;
+        }
+        const { e } = item;
+        const info = document.createElement('div');
+        info.className = 'readingInfo';
+        info.innerHTML = `<strong>${e.config.replace('\n', ' · ')}</strong><br>${e.description}<br>
+          <button>${tr('在年表查看这组实测', 'View this test on the timeline')} →</button>`;
+        info.lastElementChild.onclick = () => visitReading(item);
+        row.append(info);
+        info.scrollIntoView({ block: 'nearest' });
+      }
+      function renderReadings(target, list) {
+        const modelView = target === $('modelResults');
+        const headings = tr(
+          ['硬件 / 日期', '实测模型', '引擎与测试条件', '生成 tok/s', '原始出处'],
+          ['Hardware / date', 'Model tested', 'Engine and setup', 'Decode tok/s', 'Source'],
+        );
+        if (modelView) {
+          headings[1] = tr('引擎 / 版本', 'Engine / version');
+          headings[2] = tr('测试条件', 'Test setup');
+        }
+        target.innerHTML = `<div class="readingLine labels">
+          <div class="record">${headings.slice(0, 4).map((label) => `<span>${label}</span>`).join('')}</div>
+          <span>${headings[4]}</span></div>`;
+        for (const item of list) {
+          const { e, index, value } = item;
+          const { name, engine, task } = item[language];
+          const [engineName, ...options] = engine.split(' · ');
+          const variant = name === $('modelName').textContent ? '' : name;
+          const modelAndSetup = modelView
+            ? `<span>${engineName}<small>${variant || e.category}</small></span><span>${task}<small>${options.join(' · ')}</small></span>`
+            : `<span>${name}<small>${e.category}</small></span><span>${engine}<small>${task}</small></span>`;
+          const row = document.createElement('div');
+          row.className = 'readingLine';
+          const button = document.createElement('button');
+          button.className = 'record';
+          button.innerHTML = `<span>${deviceNames[e.row]}<small>${stamp(e)}</small></span>
+            ${modelAndSetup}<b>${value}</b>`;
+          if (modelView) {
+            button.setAttribute('aria-expanded', 'false');
+            button.title = tr('展开测试条件', 'Show test details');
+            button.onclick = () => toggleSetup(row, button, item);
+          } else button.onclick = () => visitReading(item);
+          row.append(button, sourceArrow(e, index, true));
+          target.append(row);
+        }
+        if (!list.length) {
+          const empty = document.createElement('div');
+          empty.className = 'noReadings';
+          empty.textContent = tr('没有匹配的实测记录。试试其他硬件或关键词。', 'No matching tests. Try another device or keyword.');
+          target.append(empty);
+        }
+        target.scrollTop = 0;
       }
       function drawArchive() {
-        const words = $('query').value.toLowerCase().trim().split(/\s+/);
-        let count = 0;
-        const headings = tr(
-          ['记录日期', '硬件', '模型', '运行配置', '来源', '生成 tok/s'],
-          ['Date', 'Hardware', 'Model', 'Configuration', 'Source', 'Decode tok/s'],
-        );
-        $('recordList').innerHTML =
-          `<div class="record">${headings.map((label) => `<span>${label}</span>`).join('')}<span></span></div>`;
-        for (const e of visible().reverse()) {
-          if (!e.stats) continue;
-          const { zh, en } = localized.get(e);
-          const byEngine = e.comparisonTerms !== null;
-          const notes = (zh.description + ' ' + en.description).toLowerCase();
-          e.stats.forEach(([, value], index) => {
-            const project = projectFor(e, index);
-            const chinese = archiveFields(e.id, zh, index);
-            const english = archiveFields(e.id, en, index);
-            const { name, config, subtext } = tr(chinese, english);
-            const search = [
-              stamp(e),
-              deviceNames[e.row],
-              e.row === 'h' || e.row === 's' ? 'Strix Halo gfx1151 8060S' : e.row === 'p' ? 'Radeon AI PRO R9700 gfx1201' : '',
-              project && engineProjects[project],
-              ...chinese.keywords,
-              ...english.keywords,
-            ]
-              .join(' ')
-              .toLowerCase();
-            const matches = words.every((w) => {
-              if (w === 'rad') return project === 'RAD';
-              // 正文中的功耗对照、预填读数等数字不应匹配到另一张卡。
-              return search.includes(w) || (!byEngine && !/\d/.test(w) && notes.includes(w));
-            });
-            if (!matches) return;
-            count++;
-            const row = document.createElement('button');
-            row.className = 'record';
-            row.innerHTML = `<span>${stamp(e)}</span><span>${deviceNames[e.row]}</span><span>${name}</span><span>${config}<small>${subtext}</small></span><span>${e.category}</span><b>${value}</b><em>↗</em>`;
-            row.onclick = () => {
-              window.scrollTo({ top: 0, behavior: 'instant' });
-              goTo(e, index);
-            };
-            $('recordList').append(row);
-          });
-        }
-        $('hits').textContent = tr(`${count} 条读数`, `${count} reading${count === 1 ? '' : 's'}`);
-        if (!count)
-          $('recordList').insertAdjacentHTML(
-            'beforeend',
-            `<p style="padding-top:26px">${tr('没有匹配的实测记录。试试其他硬件或关键词。', 'No matching tests. Try another device or keyword.')}</p>`,
-          );
+        const list = searchReadings(readings.filter(({ e }) => relevant(e)), $('query').value);
+        renderReadings($('recordList'), list);
+        $('hits').textContent = readingCount(list.length);
       }
+      function drawModelReadings() {
+        const hardware = $('modelDevice').value;
+        const list = searchReadings(
+          readingsFor($('modelChoice').value).filter(({ e }) => onDevice(e, hardware)), $('modelQuery').value, true,
+        );
+        if ($('modelOrder').value === 'speed') list.sort((a, b) => +b.value - +a.value);
+        $('modelHits').textContent = readingCount(list.length);
+        renderReadings($('modelResults'), list);
+      }
+      function setModel(key, preferredDevice) {
+        const model = byId.get(key);
+        const list = readingsFor(key);
+        $('modelBench').classList.toggle('many', list.length >= 7);
+        $('modelName').textContent = model?.title ?? key;
+        $('modelRelease').hidden = !model;
+        if (model) {
+          $('modelRelease').href = model.url;
+          $('modelRelease').textContent = stamp(model) + ' · ' + model.ref + ' ↗';
+        }
+        $('modelQuery').value = '';
+        const options = deviceOrder.filter((k) => k === 'all' || list.some(({ e }) => onDevice(e, k)));
+        $('modelDevice').replaceChildren(...options.map((k) => new Option(deviceLabel(k), k)));
+        $('modelDevice').value = options.includes(preferredDevice) ? preferredDevice : 'all';
+        drawModelReadings();
+        setUrlOption('model', key);
+      }
+      function showModel(key) {
+        stop();
+        const choice = $('modelChoice');
+        const keys = new Set([...entries.filter((e) => e.group === 'model').reverse().map((e) => e.id), ...readings.map((item) => item.model)]);
+        choice.replaceChildren(...[...keys].map((key) => new Option(byId.get(key)?.title ?? key, key)));
+        choice.value = key;
+        $('modelOrder').value = 'date';
+        setModel(key, device);
+        $('modelBench').showModal();
+      }
+      $('modelChoice').onchange = () => setModel($('modelChoice').value, $('modelDevice').value);
+      $('modelQuery').oninput = $('modelDevice').onchange = $('modelOrder').onchange = drawModelReadings;
+      $('modelBench').onclick = (ev) => {
+        if (ev.target !== $('modelBench')) return;
+        const box = ev.target.getBoundingClientRect();
+        if (ev.clientX < box.left || ev.clientX > box.right || ev.clientY < box.top || ev.clientY > box.bottom)
+          ev.target.close();
+      };
+      $('modelBench').onclose = () => {
+        if ($('modelBench').open) return;
+        $('modelResults').replaceChildren();
+        setUrlOption('model', null);
+      };
       function updateViewText() {
         if (activeView === 'archive') {
           $('intro').textContent = tr(
-            '按日期倒序浏览全部实测。点击任一行，回到年表查看完整条件和原始出处。',
-            'Newest tests first. Select a reading to see its setup and source on the timeline.',
+            '点读数回到年表查看测试条件，点右侧 ↗ 直接打开原文。',
+            'Select a reading for its setup on the timeline or ↗ to open the original report.',
           );
           $('caption').textContent = tr(
             '每一行是一条公开读数。不同模型、上下文或量化方案的结果仅作个案展示。',
@@ -4625,7 +5149,7 @@
       }
       for (const key of deviceOrder) {
         const b = document.createElement('button');
-        b.textContent = key === 'h' ? '395 / Strix Halo' : deviceNames[key];
+        b.textContent = deviceLabel(key);
         b.setAttribute('aria-pressed', key === device);
         b.onclick = () => {
           stop();
@@ -4684,17 +5208,21 @@
         $('expand').setAttribute('aria-label', $('expand').title);
       }
       document.addEventListener('fullscreenchange', updateFullscreenLabel);
+      function setUrlOption(name, value) {
+        const url = new URL(location.href);
+        if (value === null) url.searchParams.delete(name);
+        else url.searchParams.set(name, value);
+        try {
+          history.replaceState(history.state, '', url);
+        } catch { /* Some browsers restrict local file URLs. */ }
+      }
       $('language').onclick = () => {
         const reading = selected === lastShown ? lastReading : undefined;
         applyLanguage(tr('en', 'zh'));
         try {
           localStorage.setItem(preference, language);
         } catch { /* The page still works without storage. */ }
-        const url = new URL(location.href);
-        url.searchParams.set('lang', language);
-        try {
-          history.replaceState(history.state, '', url);
-        } catch { /* Some browsers restrict local file URLs. */ }
+        setUrlOption('lang', language);
         $('devices').firstElementChild.textContent = deviceNames.all;
         lastShown = null;
         updateViewText();
@@ -4738,6 +5266,8 @@
       artObserver.observe($('art'));
       drawTable();
       paint();
+      const requestedModel = new URL(location.href).searchParams.get('model');
+      if (requestedModel && readingsFor(requestedModel).length) showModel(requestedModel);
     </script>
   </body>
 </html>
