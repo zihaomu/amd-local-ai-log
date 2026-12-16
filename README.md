@@ -20,6 +20,8 @@ Explore model releases, engine updates and public benchmarks on AMD hardware in 
 
 ## 怎样读数据
 
+**追溯原文**　电脑上把鼠标移到节点上，或用 Tab 键聚焦节点，再选 ↗ 打开原文。手机上每条记录右侧都有 ↗。同月合并的节点可先点组数，再选具体报告。多条读数来自同一份报告时会共用来源。六引擎横测中，点引擎名看项目，点 ↗ 看测试者发布的原图。
+
 首卷从 2025 年 1 月到 2026 年 12 月 16 日，收录 11 个模型发布节点、44 条软件记录和 63 组实测，共 211 条生成读数。Ryzen AI Max+ 395 有 44 组、155 条读数，另有 3 组、13 条仅注明 Strix Halo 平台或核显的读数。单卡 R9700 有 10 组、31 条读数。数据来自项目发布记录、厂商技术报告和社区测试。本站独立整理，未逐项复测。空白表示缺少收录记录。
 
 年表中的速度以 tok/s 表示。各项测试使用的模型、量化、上下文和解码方式可能不同，请先核对条件。每个详情面板的横条只在该组内比较。预填、首 token 等待时间和多路合计吞吐在说明或横测表中单列，不计入生成读数。
@@ -30,11 +32,14 @@ Explore model releases, engine updates and public benchmarks on AMD hardware in 
 
 补充记录时，请提供原始链接、日期、硬件型号、模型和软件版本。测速记录请尽量附上量化方式、输入输出长度、解码设置和统计方法，便于其他人复核。
 
+更新后可运行 `node scripts/check-sources.mjs`，离线检查每个节点和每条读数的来源标注与链接格式。请另行打开原文，核对链接是否可访问、数据是否一致。
+
 ## English guide
 
 - **Choose a language.** The switch in the header keeps your date, hardware, selected reading and search. The browser remembers manual choices when storage is available. The links above override that preference.
 - **Explore the timeline.** Start the tour or use the arrow keys to step through events. Each engine appears on the date of its first record. Drag the slider for a month-end view or select Latest for the entire timeline. On phones the newest records appear first.
 - **Select a model.** Open [Qwen4](https://zihaomu.github.io/amd-local-ai-log/?lang=en&model=q4), [Flash-Next](https://zihaomu.github.io/amd-local-ai-log/?lang=en&model=flash) or any model on the timeline to see its readings across dates. Use the title to switch models. Select a row for test details or the source arrow to open the report in a new tab.
+- **Trace a source.** Hover over a point or focus it with Tab, then follow ↗. On phones, use ↗ beside each record. For a grouped month, select the count to see individual reports. Readings from the same report can share a link. In the six-engine comparison, the engine name opens the project and ↗ opens the tester’s original chart.
 - **Find a benchmark.** Search for `Halogen 395`, `Radiance Strix Halo` or `paiton-vllm-plugin` in Benchmarks. Both languages are searchable. The 395 / Strix Halo filter includes results that only identify the platform. Search for `395` to see tests that specify the CPU.
 - **Compare engines.** In the December 15 R9700 comparison, select Paiton, Radiance, Saber, RAD, TensorFold or Strata for its repository and records. The full table includes throughput, prefill, latency and file sizes.
 
@@ -43,3 +48,5 @@ The timeline covers January 2025 through December 16, 2026. Its 11 model release
 Results come from publishers and community testers. We have not independently rerun each test. Check quantization, context, hardware and decoding settings before comparing speeds. Bars scale within one record. Prefill, first-token latency and aggregate throughput are reported separately.
 
 Open [index.html](index.html) directly for offline use. GitHub Pages serves the root of `main`. To contribute, include the source, date, hardware, model and software version. For tests, add input and output lengths, quantization, decoding settings and how you summarized repeated runs.
+
+Run `node scripts/check-sources.mjs` to check attribution and link format for all events and readings offline. Open the original reports separately to verify availability and values.
