@@ -4,17 +4,17 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#f8f7f2" />
-    <title>AMD Local AI Log · AMD 本地推理编年史</title>
+    <title data-en="AMD Local AI Log · Local Inference Timeline">AMD Local AI Log · AMD 本地推理编年史</title>
     <meta name="application-name" content="AMD Local AI Log" />
-    <meta name="description" content="按时间浏览 AMD 消费级硬件上的模型发布、推理引擎适配和公开实测记录。" />
+    <meta name="description" content="按时间浏览 AMD 本地 AI 硬件上的模型发布、推理引擎适配和公开实测记录。" data-en-content="Explore model releases, inference software and public benchmarks on AMD hardware by date." />
     <link rel="canonical" href="https://zihaomu.github.io/amd-local-ai-log/" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23c43b24'/%3E%3Cpath d='M7 25L10 16M13 25L18 10M19 25L25 6' stroke='%23fff6e5' stroke-width='3'/%3E%3C/svg%3E" />
-    <meta property="og:title" content="AMD Local AI Log · AMD 本地推理编年史" />
-    <meta property="og:description" content="拖动月份，查看模型何时发布、推理软件何时适配，以及在 Radeon 和 Ryzen 上跑得有多快。" />
+    <meta property="og:title" content="AMD Local AI Log · AMD 本地推理编年史" data-en-content="AMD Local AI Log · Local Inference Timeline" />
+    <meta property="og:description" content="拖动月份，查看模型何时发布、推理软件何时适配，以及在 Radeon 和 Ryzen 上跑得有多快。" data-en-content="Follow model launches, engine support and inference speeds on Radeon and Ryzen month by month." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://zihaomu.github.io/amd-local-ai-log/" />
     <meta property="og:image" content="https://zihaomu.github.io/amd-local-ai-log/%E5%B9%B4%E8%A1%A8%E9%A2%84%E8%A7%88.png" />
-    <meta property="og:image:alt" content="按月份对齐的模型发布、软件适配和实测速度年表" />
+    <meta property="og:image:alt" content="按月份对齐的模型发布、软件适配和实测速度年表" data-en-content="Monthly timeline of model releases, software support and benchmark results" />
     <meta name="twitter:card" content="summary_large_image" />
     <style>
       :root {
@@ -266,6 +266,111 @@
         background: var(--ink);
         color: #fff;
       }
+      #latest {
+        color: var(--green);
+        font-size: 12px;
+        font-weight: 650;
+        white-space: nowrap;
+        padding: 7px 1px;
+      }
+      #latest:hover {
+        text-decoration: underline;
+        text-underline-offset: 4px;
+      }
+      .eng .cat {
+        white-space: nowrap;
+      }
+      .eng .rows {
+        display: flex;
+        flex-direction: column;
+      }
+      .eng .rail {
+        flex: 1 0 auto;
+      }
+      .arriving {
+        animation: arrive 380ms cubic-bezier(.2,.75,.2,1) var(--delay) backwards;
+      }
+      .arriving:focus-visible {
+        animation: none;
+      }
+      @keyframes arrive {
+        from {
+          opacity: 0;
+          transform: translateY(5px);
+        }
+      }
+      .valueRow button {
+        text-align: left;
+        text-decoration: underline dotted #9fb6ac;
+        text-underline-offset: 3px;
+      }
+      .valueRow button:hover {
+        color: #ff997b;
+      }
+      #profile a, #profileCompare {
+        color: var(--green);
+        font-weight: 600;
+      }
+      #profile {
+        width: 550px;
+      }
+      #profile h2 {
+        margin: 0 0 4px;
+        font: 700 24px Arial, sans-serif;
+      }
+      #profile a {
+        display: inline-block;
+        overflow-wrap: anywhere;
+        margin-bottom: 12px;
+        font-size: 14px;
+      }
+      #profile p {
+        line-height: 1.65;
+      }
+      #profileBench {
+        background: #e8ede7;
+        border-radius: 7px;
+        padding: 13px;
+        margin: 14px 0;
+        font-size: 13px;
+        line-height: 1.6;
+      }
+      #profileBench small {
+        display: block;
+        color: #505e56;
+        font-size: 12px;
+      }
+      #profileCompare {
+        margin-top: 7px;
+      }
+      #projectRecords button {
+        display: grid;
+        grid-template-columns: 42px 1fr auto;
+        gap: 10px;
+        text-align: left;
+        align-items: baseline;
+        width: 100%;
+        font-size: 13px;
+        border-top: 1px solid var(--line);
+        padding: 10px 0;
+      }
+      #projectRecords button:hover {
+        background: #fffefa;
+      }
+      #projectRecords time, #projectRecords small {
+        display: block;
+        font-size: 12px;
+        color: var(--light);
+      }
+      #projectRecords b {
+        font: 600 13px var(--mono);
+        color: var(--blue);
+      }
+      @media (max-width: 760px) {
+        #profile {
+          padding: 18px;
+        }
+      }
       .layout {
         display: grid;
         grid-template-columns: minmax(0, 1fr) clamp(312px, 25vw, 393px);
@@ -336,7 +441,7 @@
       #date {
         font: 650 20px/1 var(--mono);
         letter-spacing: -0.045em;
-        min-width: 87px;
+        min-width: 112px;
       }
       .scrub {
         flex: 1;
@@ -945,6 +1050,92 @@
         height: 29px;
         float: right;
       }
+      #monthPicker {
+        width: 510px;
+      }
+      #monthPicker h2 {
+        font-size: 20px;
+      }
+      #monthPicker button.record {
+        display: grid;
+        grid-template-columns: 42px 1fr auto;
+        padding: 11px 0;
+        border-top: 1px solid var(--line);
+        border-bottom: 0;
+        font-size: 13px;
+        color: var(--ink);
+      }
+      #monthPicker time {
+        color: var(--light);
+        font: 12px var(--mono);
+      }
+      #monthPicker button.record:is(:hover, [aria-current=true]) {
+        background: #f7e7dc;
+      }
+      #monthPicker b {
+        grid-column: 3;
+        grid-row: 1;
+        color: var(--blue);
+        font-size: 14px;
+      }
+      #comparison {
+        width: min(920px, 94vw);
+        max-width: 94vw;
+      }
+      #comparison .scroll {
+        overflow-x: auto;
+        margin: 16px 0;
+      }
+      #comparison .hint {
+        display: none;
+      }
+      @media (max-width: 900px) {
+        #comparison .hint {
+          display: block;
+          color: var(--green);
+          font-size: 12px;
+        }
+      }
+      #comparison table {
+        width: 100%;
+        border-collapse: collapse;
+        font: 13px/1.5 var(--mono);
+        text-align: right;
+        white-space: nowrap;
+      }
+      #comparison :is(th, td) {
+        padding: 9px 7px;
+        border-bottom: 1px solid var(--line);
+      }
+      #comparison th {
+        font-family: -apple-system, sans-serif;
+      }
+      #comparison tr > :first-child {
+        position: sticky;
+        left: 0;
+        text-align: left;
+        background: var(--page);
+      }
+      #comparison small {
+        display: block;
+        color: var(--light);
+        font-weight: normal;
+      }
+      #comparison .best {
+        color: var(--green);
+        font-weight: bold;
+        background: #e1efe8;
+      }
+      #comparison h2 {
+        font-size: 21px;
+      }
+      .record span,
+      .eventLine strong {
+        overflow-wrap: anywhere;
+      }
+      #values:has(.valueRow:nth-child(6)) .valueRow + .valueRow {
+        margin-top: 5px;
+      }
       @media (min-width: 1500px) {
         :root {
           --gutter: 161px;
@@ -1099,12 +1290,17 @@
           font-size: clamp(27px, 7.7vw, 36px);
         }
         .switch {
-          max-width: 100%;
-          overflow: auto;
+          display: grid;
+          width: 100%;
+          grid-template-columns: repeat(6, 1fr);
         }
         .switch button {
-          font-size: 11px;
-          padding: 6px clamp(4px, 1.55vw, 10px);
+          grid-column: span 2;
+          font-size: 12px;
+          padding: 7px 1px;
+        }
+        .switch button:nth-child(n+4) {
+          grid-column: span 3;
         }
         .layout {
           display: block;
@@ -1118,10 +1314,16 @@
           top: 0;
           z-index: 7;
           background: var(--page);
-          padding: 6px 0 12px;
-          gap: 9px;
+          padding: 6px 0;
+          gap: 0 6px;
           min-height: 52px;
           flex-wrap: wrap;
+          justify-content: space-between;
+        }
+        .scrub {
+          order: 1;
+          flex: 0 0 100%;
+          height: 30px;
         }
         .prevnext {
           gap: 0;
@@ -1131,7 +1333,7 @@
         }
         #date {
           font-size: 16px;
-          min-width: 63px;
+          min-width: 90px;
         }
         .play {
           font-size: 12px;
@@ -1299,6 +1501,13 @@
         }
       }
       @media (min-width: 1031px) and (max-height: 1060px) {
+        .detail:has(.valueRow:nth-child(6)) .art {
+          height: clamp(86px, 11vh, 115px);
+        }
+        .detail:has(.valueRow:nth-child(6)) #note {
+          font-size: 12px;
+          line-height: 1.6;
+        }
         header .wrap {
           height: 54px;
         }
@@ -1429,8 +1638,78 @@
           font-size: 12px;
         }
       }
+      #language {
+        min-width: 62px;
+        padding: 4px 8px;
+        border: 1px solid #bccbc5;
+        border-radius: 5px;
+        color: var(--green);
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 1.4;
+      }
+      #language:hover {
+        background: #e5ede8;
+      }
+      html:lang(en) h1 {
+        font-family: Georgia, 'Times New Roman', serif;
+        letter-spacing: -0.035em;
+      }
+      html:lang(en) h1 b {
+        margin-right: 0;
+      }
+      html:lang(en) .intro {
+        letter-spacing: 0;
+      }
+      html:lang(en) .cat {
+        font-size: 11px;
+        letter-spacing: 0.4px;
+        white-space: nowrap;
+      }
+      html:lang(en) .name {
+        font-size: 11px;
+      }
+      @media (max-width: 760px) {
+        .tools {
+          gap: 10px;
+        }
+        #language {
+          font-size: 12px;
+          min-width: 52px;
+          padding: 4px;
+        }
+        html:lang(en) h1 {
+          font-size: clamp(25px, 7.2vw, 36px);
+        }
+        html:lang(en) .play {
+          min-width: 68px;
+        }
+      }
+      @media (max-width: 480px) {
+        .brand strong {
+          display: none;
+        }
+        .emblem {
+          display: flex;
+        }
+        header .wrap {
+          justify-content: space-between;
+        }
+        nav {
+          margin-left: 0;
+        }
+      }
+      @media (max-width: 359px) {
+        html:lang(en) .timebar {
+          column-gap: 3px;
+        }
+        html:lang(en) #date {
+          min-width: 84px;
+          font-size: 14px;
+        }
+      }
       @media (prefers-reduced-motion: reduce) {
-        * {
+        *, *::before, *::after {
           animation: none !important;
           transition: none !important;
         }
@@ -1448,57 +1727,59 @@
           </span>
           <strong lang="en">AMD Local AI Log</strong>
         </div>
-        <nav aria-label="视图">
-          <button id="timelineTab" aria-pressed="true">交互年表</button>
-          <button id="archiveTab" aria-pressed="false">实测档案</button>
+        <nav aria-label="视图" data-en-aria-label="View">
+          <button id="timelineTab" aria-pressed="true" data-en="Timeline">交互年表</button>
+          <button id="archiveTab" aria-pressed="false" data-en="Benchmarks">实测档案</button>
         </nav>
         <div class="tools">
-          <button class="button" id="about" aria-label="收录说明"><span>收录说明</span></button>
-          <button id="expand" title="全屏演示" aria-label="全屏演示"></button>
+          <button id="language" lang="en" aria-label="Switch to English">English</button>
+          <button class="button" id="about" aria-label="收录说明" data-en-aria-label="Guide"><span data-en="Guide">收录说明</span></button>
+          <button id="expand" title="全屏演示" data-en-title="Full screen" aria-label="全屏演示" data-en-aria-label="Full screen"></button>
         </div>
       </div>
     </header>
     <main class="wrap">
       <div class="titlebar">
         <div>
-          <h1><b>AMD</b>本地推理编年史</h1>
-          <p class="intro" id="intro">
-            从 gpt-oss 首日适配，到一张卡、一款模型的专用引擎。拖动月份，看选择如何变多。
+          <h1><b>AMD</b><span data-en=" Local AI Timeline">本地推理编年史</span></h1>
+          <p class="intro" id="intro" data-en="Use the slider or tour to see engines appear. Select Latest to see all events.">
+            拖动月份或播放导览，查看引擎与工具何时出现。点「最新」看完整年表。
           </p>
         </div>
-        <div class="switch" id="devices" role="group" aria-label="筛选硬件"></div>
+        <div class="switch" id="devices" role="group" aria-label="筛选硬件" data-en-aria-label="Filter by hardware"></div>
       </div>
-      <section class="layout" id="timeline" aria-label="按月查看发布与实测记录">
+      <section class="layout" id="timeline" aria-label="按月查看发布与实测记录" data-en-aria-label="Monthly releases and benchmarks">
         <div class="chart">
           <div class="timebar">
-            <button id="play" class="play button" title="按时间回放精选事件">
+            <button id="play" class="play button" title="按时间回放精选事件" data-en-title="Play a guided tour of key events">
               <i class="playmark"></i>
-              <span>导览</span>
+              <span data-en="Tour">导览</span>
             </button>
             <div class="prevnext">
-              <button id="prev" title="上一个节点" aria-label="上一个节点"><i></i></button>
-              <button id="next" title="下一个节点" aria-label="下一个节点"><i></i></button>
+              <button id="prev" title="上一个节点" data-en-title="Previous event" aria-label="上一个节点" data-en-aria-label="Previous event"><i></i></button>
+              <button id="next" title="下一个节点" data-en-title="Next event" aria-label="下一个节点" data-en-aria-label="Next event"><i></i></button>
             </div>
-            <output id="date" for="slider">2026.12</output>
+            <output id="date" for="slider">2025.01.20</output>
             <div class="scrub">
               <div class="ruler"></div>
-              <input type="range" id="slider" min="0" max="23" value="23" step="1" aria-label="选择月份" />
+              <input type="range" id="slider" min="0" max="23" value="0" step="1" aria-label="选择月份" data-en-aria-label="Choose a month" />
             </div>
-            <button id="rate" title="切换回放速度" aria-label="切换回放速度">1×</button>
+            <button id="latest" title="跳至最后一个月，显示全部记录" data-en-title="Jump to the last month and show all records" data-en="Latest">最新</button>
+            <button id="rate" title="切换回放速度" data-en-title="Change playback speed" aria-label="切换回放速度" data-en-aria-label="Change playback speed">1×</button>
           </div>
           <div id="tourNote" hidden></div>
           <div class="table" id="table"></div>
           <div id="mobileList"></div>
           <div class="credits">
             <span id="counts"></span>
-            <button id="showBench">查看实测档案 ↗</button>
+            <button id="showBench" data-en="Browse benchmarks ↗">查看实测档案 ↗</button>
           </div>
         </div>
-        <aside class="detail" id="detail" aria-label="节点详情" aria-live="polite">
+        <aside class="detail" id="detail" aria-label="节点详情" data-en-aria-label="Event details" aria-live="polite">
           <div class="headrow">
             <time id="eventDate"></time>
             <span id="kind"></span>
-            <button class="close" id="hideDetail" aria-label="关闭详情">×</button>
+            <button class="close" id="hideDetail" aria-label="关闭详情" data-en-aria-label="Close details">×</button>
           </div>
           <div class="art"><canvas id="art" aria-hidden="true"></canvas></div>
           <div class="detailText">
@@ -1511,52 +1792,97 @@
           </div>
         </aside>
       </section>
-      <section id="archive" hidden aria-label="实测档案">
+      <section id="archive" hidden aria-label="实测档案" data-en-aria-label="Benchmarks">
         <div class="filters">
           <input
             type="search"
             id="query"
             class="search"
-            placeholder="搜索模型、引擎、量化或系统"
-            aria-label="搜索实测记录"
+            placeholder="搜索模型、引擎或量化，如 Halogen 395" data-en-placeholder="Search models, engines or formats, e.g. Halogen 395"
+            aria-label="搜索实测记录" data-en-aria-label="Search benchmarks"
           />
           <span id="hits"></span>
         </div>
         <div id="recordList"></div>
       </section>
       <div class="foot">
-        <span id="caption">横带从收录节点开始。速度单位为 tok/s，点击数字查看模型、测试条件与出处。</span>
-        <time datetime="2026-12-16">收录至 2026.12.16</time>
+        <span id="caption" data-en="Green shows software available by this date. Blue shows decode speed (tok/s) or the number of tests that month.">绿色为截至当前时间的引擎与工具，蓝色为生成速度（tok/s）或同月实测组数。</span>
+        <time datetime="2026-12-16" data-en="Through Dec 16, 2026">收录至 2026.12.16</time>
         <a href="https://github.com/zihaomu/amd-local-ai-log" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
       </div>
     </main>
+    <dialog id="monthPicker" aria-labelledby="monthTitle">
+      <button class="close" aria-label="关闭列表" data-en-aria-label="Close list" onclick="this.closest('dialog').close()">×</button>
+      <h2 id="monthTitle"></h2>
+      <p data-en="Select a test for its setup and all readings. The figure on the right is the featured speed in tok/s.">点击查看测试条件和全部读数，右侧为代表值（tok/s）。</p>
+      <div id="monthRuns"></div>
+    </dialog>
+    <dialog id="profile" aria-labelledby="profileTitle">
+      <button class="close" aria-label="关闭项目" data-en-aria-label="Close project" onclick="this.closest('dialog').close()">×</button>
+      <h2 id="profileTitle"></h2>
+      <a id="projectRepo" target="_blank" rel="noopener noreferrer"></a>
+      <p id="projectIntro"></p>
+      <div id="profileBench">
+        <div id="projectMetrics"></div>
+        <button id="profileCompare" aria-haspopup="dialog" data-en="Compare all six engines →">查看六引擎完整横测 →</button>
+      </div>
+      <h3 data-en="Releases and benchmarks in 2026">2026 年版本与实测</h3>
+      <div id="projectRecords"></div>
+    </dialog>
+    <dialog id="comparison" aria-labelledby="comparisonTitle">
+      <button class="close" aria-label="关闭横测" data-en-aria-label="Close comparison" onclick="this.closest('dialog').close()">×</button>
+      <h2 id="comparisonTitle" data-en="R9700 · Six engines compared">R9700 · 六引擎横测</h2>
+      <p data-en="Qwen4-35B-A3B · 210 W · 256K window · BetterBench 26.12.1.1">Qwen4-35B-A3B · 210 W · 256K 窗口 · BetterBench 26.12.1.1</p>
+      <p class="hint" data-en="Scroll sideways for all metrics and loading details →">左右滑动表格查看全部指标和加载配置 →</p>
+      <div class="scroll" tabindex="0">
+        <table aria-label="六引擎速度和延迟" data-en-aria-label="Throughput and latency for six engines">
+          <thead>
+            <tr>
+              <th><span data-en="Engine">引擎</span><small data-en="Weights">权重</small></th>
+              <th><span data-en="Weighted decode">加权解码</span><small data-en="Single stream, tok/s">单流 tok/s</small></th>
+              <th><span data-en="8 clients">8 客户端</span><small data-en="Total tok/s">合计 tok/s</small></th>
+              <th><span data-en="47K prefill">预填 · 47K</span><small>tok/s</small></th>
+              <th><span data-en="First token">首 token</span><small>p50 ms</small></th>
+              <th><span data-en="Update gap">更新间隔</span><small>p99 ms</small></th>
+              <th><span data-en="Model files">模型文件</span><small data-en="Total GiB">合计 GiB</small></th>
+              <th><span data-en="Slots">并发槽位</span><small data-en="256K window">256K 窗口</small></th>
+            </tr>
+          </thead>
+          <tbody id="metricRows"></tbody>
+        </table>
+      </div>
+      <p data-en="Green highlights the best result for each of five metrics. Higher decode and prefill rates are faster. Lower latency is better. Prefill is the median of eight runs at about 47,073 tokens. The concurrency test used 48 requests. Strata could run only two at a time. RAD streamed one token per update, so the table uses its p99 gap between updates.">绿色标出五项性能指标的最优值。解码和预填越高越快，两项延迟越低越好。预填取约 47,073 token 的 8 次中位数。并发测试共 48 个请求，Strata 只能同时运行 2 路。RAD 每次更新一个 token，表中取流式更新间隔的 p99。</p>
+      <p data-en="File totals include weights, n-gram / PLE tables, draft models and vision encoders. VRAM usage can differ. All six tests ran on a Ryzen 9 9900X host with Ubuntu 26.04.1, ROCm 10.2 and cold prompts. Each category had three warm-ups and ten measured runs. The category medians were then weighted.">模型文件合计包含权重、n-gram / PLE 表、草稿模型和视觉编码器，不代表显存占用。六组测试均使用 Ryzen 9 9900X 主机、Ubuntu 26.04.1、ROCm 10.2 和冷提示。每类预热 3 次，再取 10 次中位数加权。</p>
+      <p><a id="benchSource" target="_blank" rel="noopener noreferrer" data-en="Max · Original post, Dec 15, 2026 ↗">Max · 2026.12.15 原帖 ↗</a>　<span data-en="Figures retain the precision of the chart. Select an engine to visit its project.">读数按原图精度展示。点击引擎名访问项目。</span></p>
+    </dialog>
     <dialog id="guide">
-      <button class="close" aria-label="关闭说明" onclick="this.closest('dialog').close()">×</button>
-      <h2>怎样读这卷年表</h2>
-      <p>
+      <button class="close" aria-label="关闭说明" data-en-aria-label="Close guide" onclick="this.closest('dialog').close()">×</button>
+      <h2 data-en="How to read the timeline">怎样读这卷年表</h2>
+      <p data-en="Choose hardware, then start the tour or drag the slider to a month. Select any event to see its source. Use the left and right arrow keys to step through events. On phones, the newest events appear first.">
         选一款硬件，点「导览」回放精选节点，或拖动月份查看当时的记录。点任意节点看原始记录，左右方向键可逐项浏览。手机上按时间倒序列出节点。
       </p>
-      <h3>三个日期，各有含义</h3>
-      <p>
+      <h3 data-en="What the dates mean">三个日期，各有含义</h3>
+      <p data-en="Models use the public release date. Software events include releases, commits and support announcements. Each entry identifies the event type. Benchmarks use the test date when available, otherwise the report date. Gaps between launches and tests reflect the records collected here.">
         模型取项目方的公开发布日。软件记录包括版本发布、开发者提交和适配公告，详情标明事件类型。实测优先取测试日，其次取报告日期。发布与测速之间的间隔只反映这里收录的记录。
       </p>
-      <h3>一条横带记录一段历史</h3>
-      <p>
+      <h3 data-en="Find a project or device">按项目和硬件查找</h3>
+      <p data-en="Each software row appears with its first recorded event. Later versions join on their own dates. The tour and individual events show a specific day. The slider shows results through month end. Select Latest to see everything. In the R9700 comparison, select an engine to find its repository and test history. The 395 / Strix Halo filter covers the entire family. The separate Strix Halo row is for tests without an exact CPU model. Search for 395 to limit results to explicitly identified systems.">「引擎与工具」从首条收录记录起逐行出现，后续版本按日期加入。导览和点选节点定位到当天，拖动月份查看截至月底的记录。点「最新」可展开全卷。点击 R9700 六引擎横测详情中的引擎名称，可以查看仓库与历次实测。选择「395 / Strix Halo」可查看整个系列，单列的 Strix Halo 行只记录未注明 CPU 型号的测试。搜索 395 可只看明确标注型号的读数。</p>
+      <h3 data-en="Reading the bands">一条横带记录一段历史</h3>
+      <p data-en="Each band spans the time from one event to the next or to the selected month. Underlined events relate to the current selection. Software includes inference engines, backends, runtimes, apps and community projects. Hardware filters keep relevant upstream releases and platform events. Look for blue figures to find measured speeds.">
         横带由该行首个收录事件延伸到下一个节点或所选月份。它表示时间跨度，带下划线的节点与选中记录有关。软件区同时收录推理引擎、计算后端、运行时和应用，细分项目与社区案例。硬件筛选保留相关的上游发布和平台记录，具体实测以蓝色数字为准。
       </p>
-      <h3>读速度时先看测试条件</h3>
-      <p>
+      <h3 data-en="Check the setup before comparing speeds">读速度时先看测试条件</h3>
+      <p data-en="The unit tok/s measures tokens generated per second. The chart shows the orange reading in each entry, including vendor-reported peaks. Bars start at zero and scale to the fastest reading in that entry. Differences in models, quantization, systems, context or speculative decoding can affect comparisons. Select a count to see three or more tests on the same hardware in one month. Project tests come from engine developers. Decode readings exclude aggregate concurrent throughput and prefill.">
         tok/s 指每秒生成的 token
         数。图中取详情里橙色的代表读数，含厂商报告的上限。详情横条各自从零起算，最长条取该条记录中的最大值。跨模型、量化、系统、上下文和投机解码设置的结果仅作个案展示。
+        同一硬件在同月有三组以上实测时，可点组数展开。项目自测由引擎开发者提供。并发总吞吐和预填不计入生成读数。
       </p>
-      <h3>收录范围</h3>
-      <p>AMD Local AI Log 是独立整理的技术年表，资料来自 AMD、开源项目和社区测试者。</p>
+      <h3 data-en="Coverage">收录范围</h3>
+      <p data-en="AMD Local AI Log is an independent timeline based on AMD publications, open-source projects and community tests.">AMD Local AI Log 是独立整理的技术年表，资料来自 AMD、开源项目和社区测试者。</p>
       <p>
-        本卷分列两张独显 RX 7900 XTX、RX 9070 XT 和一款使用统一内存的 APU Ryzen AI Max+
-        395。官网、版本记录和社区实测均可回溯。数量仅统计本站样本，空白表示暂缺记录。2025 年前已有 AMD
-        工具支持，例如
-        <a href="https://ollama.com/blog/amd-preview" target="_blank" rel="noopener">Ollama 在 2024 年的预览</a>
-        。
+        <span data-en="This edition covers the RX 7900 XTX, RX 9070 XT, Ryzen AI Max+ 395 and Radeon AI PRO R9700. Entries link to announcements, release notes and community tests. Counts reflect this collection only. A blank means we have no record yet. Examples of earlier AMD support include">本卷分列 RX 7900 XTX、RX 9070 XT、Ryzen AI Max+ 395 和 Radeon AI PRO R9700。官网、版本记录和社区实测均可回溯。数量仅统计本站样本，空白表示暂缺记录。2025 年前已有 AMD
+        工具支持，例如</span>
+        <a href="https://ollama.com/blog/amd-preview" target="_blank" rel="noopener" data-en="Ollama’s 2024 preview">Ollama 在 2024 年的预览</a><span data-en=".">。</span>
       </p>
     </dialog>
     <script>
@@ -1599,7 +1925,9 @@
         asm: 'https://github.com/alesha-pro/llm.asm/tree/db1c05124aa4dfb250560f8518cd8adb46e703fe/00-engine/kernels/gfx1100',
       };
       const release = (repo, version) => 'https://github.com/' + repo + '/releases/tag/' + version;
-      const deviceNames = { all: '全部硬件', x: 'RX 7900 XTX', r: 'RX 9070 XT', h: 'Ryzen AI Max+ 395' };
+      const deviceNames = {
+        all: '全部硬件', x: 'RX 7900 XTX', r: 'RX 9070 XT', h: 'Ryzen AI Max+ 395', s: 'Strix Halo', p: 'AI PRO R9700',
+      };
       const groups = [
         { id: 'model', title: '模型发布', rows: ['DeepSeek', 'Google', 'Meta', 'Qwen', 'OpenAI'] },
         {
@@ -1614,10 +1942,19 @@
             'HRX Loom',
             'FastFlow',
             'Strata 系列',
+            'Halogen',
+            'Gufo',
+            'Talus',
+            '395 社区',
+            'Radiance',
+            'Paiton',
+            'Saber',
+            'RAD',
+            'TensorFold',
             '社区引擎',
           ],
         },
-        { id: 'run', title: '实测速度', rows: ['x', 'r', 'h'] },
+        { id: 'run', title: '实测速度', rows: ['x', 'r', 'h', 's', 'p'] },
       ];
       const entries = [];
       function eventRecord(id, date, row, label, hardware, title, category, description, url, ref, related = []) {
@@ -1637,6 +1974,8 @@
         url,
         related,
         sourceType = '社区实测',
+        // 横测只索引行内引擎及共用条件，避免同组其他引擎也出现在搜索结果中。
+        comparisonTerms = null,
       ) {
         const label = stats[featured][1];
         entries.push({
@@ -1655,9 +1994,10 @@
           url,
           related,
           category: sourceType,
+          comparisonTerms,
         });
       }
-      const all = 'xrh';
+      const originalDevices = 'xrh';
       eventRecord(
         'r1',
         '2025-01-20',
@@ -1702,7 +2042,7 @@
         '2025-04-29',
         'Qwen',
         'Qwen3',
-        all,
+        originalDevices,
         'Qwen3',
         '模型发布',
         'Qwen3 一次推出多种稠密模型和 MoE 模型。本卷收录 7900 XTX 上的 30B-A3B，以及 9070 XT 上的 8B 和 14B。',
@@ -1715,7 +2055,7 @@
         '2025-08-05',
         'OpenAI',
         'gpt-oss',
-        all,
+        originalDevices,
         'gpt-oss 20B / 120B',
         '模型发布',
         '两个尺寸在同一天开放。AMD 当天展示了 RX 9070 XT 上的 20B，以及 128 GB Ryzen AI Max+ 395 上的 120B。',
@@ -1728,7 +2068,7 @@
         '2026-02-24',
         'Qwen',
         '3.5',
-        all,
+        originalDevices,
         'Qwen3.5 · 中型系列',
         '模型发布',
         '本节点取 35B-A3B、122B-A10B 和 27B 的开放日期。9B 在 3 月 2 日加入，随后两种 AMD 平台都有了公开测量。',
@@ -1741,7 +2081,7 @@
         '2026-04-02',
         'Google',
         'Gemma 4',
-        all,
+        originalDevices,
         'Gemma 4',
         '模型发布',
         'AMD 当日公布了 LM Studio 与 Lemonade 的部署方式，其中涵盖面向 Radeon 8060S 的 llama.cpp ROCm 预览包。',
@@ -1767,26 +2107,26 @@
         '2026-08-14',
         'Qwen',
         '3.8',
-        'hr',
+        'hrp',
         'Qwen3.8-27B',
         '模型发布',
         '稠密 27B 模型。AMD 在 395 上测试了 Vulkan 与多 token 预测，社区还围绕 RX 9070 XT 和这一款模型专门写了 Spark。',
         sources.q38,
         'Qwen 官方发布记录',
-        ['aug395', 'spark'],
+        ['aug395', 'spark', 'hg27run', 'paiton27'],
       );
       eventRecord(
         'q4',
         '2026-12-04',
         'Qwen',
         '4',
-        'hx',
+        'hxp',
         'Qwen4-35B-A3B',
         '模型发布',
-        '日期采用 Qwen 官方仓库的权重开放记录。随后几天，HIP EP、Lemonade、FastFlow 都留下了可定位到版本的支持记录。',
+        '日期取自 Qwen 官方仓库的权重开放记录。下方可查看 395、7900 XTX 和 R9700 的后续实测，包括同一张 R9700 上的六引擎横测。',
         sources.q4,
         'Qwen 官方发布记录',
-        ['dec', 'poly', 'lem4', 'fast15'],
+        ['dec', 'poly', 'hgGufo', 'six', 'lem4', 'fast15'],
       );
       eventRecord(
         'lm',
@@ -1832,7 +2172,7 @@
         '2025-04-26',
         'Ollama',
         '0.6.7',
-        all,
+        originalDevices,
         'Ollama 0.6.7',
         '版本发布',
         '该版本的更新页列出了 Llama 4 和 Qwen3。这里记录 GitHub 版本页显示的发布日期，模型开放时间另据模型团队公告。',
@@ -1845,7 +2185,7 @@
         '2025-08-05',
         'Ollama',
         '0.11.0',
-        all,
+        originalDevices,
         'Ollama 0.11.0',
         '版本发布',
         'Ollama 为 gpt-oss 20B 和 120B 发布支持版本。AMD 同日发布的本地演示使用 LM Studio，后来也出现了 Ollama 的社区测速。',
@@ -1884,7 +2224,7 @@
         '2025-09-24',
         'ROCm',
         'Windows',
-        all,
+        originalDevices,
         'ROCm 扩展 Windows 支持',
         '适配公告',
         'AMD 公布 Windows 与 Linux 两端的原生 PyTorch 支持，涵盖部分 Radeon RX 7000、9000 和 Ryzen AI 系列。具体覆盖范围随系统与版本变化。',
@@ -1897,7 +2237,7 @@
         '2026-01-21',
         'ROCm',
         '7.2',
-        all,
+        originalDevices,
         'ROCm 7.2 for Linux',
         '版本发布',
         'Radeon 与 Ryzen 的 Linux 支持继续更新。RX 7900 XTX 和 RX 9070 XT 都列在此次驱动的兼容硬件表中。',
@@ -1910,7 +2250,7 @@
         '2025-11-13',
         'Lemonade',
         'Radeon / Ryzen',
-        all,
+        originalDevices,
         'Lemonade 本地推理',
         '适配指南',
         'AMD 展示了在 Radeon 上用 Qwen3-Coder 辅助编码，以及在 128 GB 的 Ryzen AI Max+ 395 上加载大模型的做法。',
@@ -1923,7 +2263,7 @@
         '2026-04-02',
         'Lemonade',
         'Gemma 4',
-        all,
+        originalDevices,
         'Lemonade 接入 Gemma 4',
         '适配指南',
         'AMD 给出通过 Lemonade 指向对应架构的 llama.cpp ROCm 预览构建的方法。例子使用 Radeon 8060S 的 gfx1151 包。',
@@ -2277,11 +2617,1006 @@
         ['q3', 'asmCode'],
       );
 
+      // 固定报告版本，避免仓库更新后覆盖旧测试的条件和读数。
+      const report = (project, revision, path = 'README.md') =>
+        'https://github.com/' + project + '/blob/' + revision + '/' + path;
+      const haloNotes = (post) =>
+        report('chandotnet/strix-halo-notes', '8d85449c9184d9c419a02da8e4a8976924e58dfe', 'posts/' + post + '.md');
+      const haloSetup = (path) =>
+        report('tomasreminek/strix-halo', '350c365ccd5611ca4b0793a406014129694cde84', 'docs/' + path + '.md');
+      const halogen = 'peonist-ai/halogen-flash-server';
+      const halogenSpeed = report(halogen, '986567c6bf0bbb1e759d78184bcc14577f04f37d', 'docs/performance.md');
+      const crucible = 'jaedync/crucible-strix-halo';
+      const crucibleSpeed = report(crucible, '822b6fc7dd36942370cb8c25e57062795c6b6bcf', 'docs/BENCHMARKS.md');
+      const speeds = report('huppiflupp/strix-halo-llm-speeds', 'db87c6023056fdd7a23c798ad2078ea0ed06e230', 'models.csv');
+      const qwen4Notes = haloNotes('2026-12-05-qwen4-35b-a3b');
+      const threeEngines = report('sergeant82d/strix-halo-llm-tests', '3bc3303abcb8fef8d293cf24d569ba9b29af6521');
+      const paiton = 'Eliovp-BV/paiton-vllm-plugin';
+      const paitonRev = 'e403cbe99a150d8a6fdb030f2373c81fbcd708b7';
+      const tensorReport = (path) => report('ashhart/TensorFold', '2baf7e0fab48fd1e07d7fc1468d9997ab2f9e966', 'docs/' + path);
+      const radBench = report('metaspartan/rad', 'e1ae05f22c6759a9f32363cf8162a726ebe2366a', 'docs/benchmarks.md');
+      const arenaQ4 = 'https://radeon-arena.com/blog/model-qwen4-35b-a3b/';
+      const saberRelease = release('GGZ14/saber-engine', '26.12.4.1');
+      const radiance = 'https://codeberg.org/StillDeadcode/radiance';
+      const flashNext = 'Qwen3.8-Flash-Next';
+      const qwen4 = 'Qwen4-35B-A3B';
+
+      eventRecord(
+        'flash', '2026-08-26', 'Qwen', 'Flash-Next', 'hp', flashNext, '模型发布',
+        '这款混合专家模型预览了 Qwen4 的架构。395 社区随后围绕它开发了专用推理服务，也把 Vulkan 下的单会话上下文扩展到百万 token。',
+        sources.q4, 'Qwen 官方发布记录', ['hg1', 'gufo1', 's1', 'trio'],
+      );
+      eventRecord(
+        'emberCode', '2026-08-23', '395 社区', 'Ember', 'h', 'Ember · DeepSeek-V4-Flash', '社区适配',
+        'Ember 用 C 编写，专门在 Strix Halo 上运行 DeepSeek-V4-Flash。这里取 2026.8.24 候选版的测试日期。',
+        report('otheru-ai/ember', 'b9287bd31a9ed5c601b796ee8dedbb0290cf5557'), 'Ember · 候选版测试', ['ember'],
+      );
+      eventRecord(
+        'hg1', '2026-09-01', 'Halogen', 'Flash', 'h', 'Halogen Flash 0.1.0', '代码提交',
+        'Peonist 为 Strix Halo 的 Radeon 8060S 推出专用推理服务。首版运行 Qwen3.8-Flash-Next，服务以容器镜像分发，权重单独下载。',
+        'https://github.com/peonist-ai/halogen-flash-server/commit/3accdc2f8e4d51df32df33c88fec21e7a3643e82',
+        'Peonist · 初始提交', ['flash', 'hgDepth', 'trio', 'hg27'],
+      );
+      eventRecord(
+        'gufo1', '2026-09-28', 'Gufo', '0.1', 'h', 'Gufo 0.1.0', '版本发布',
+        '首个公开开发版面向 Strix Halo，提供原生 HIP 内核。文本模型包括 Qwen3.8-27B、Flash-Next 和 DeepSeek-V4-Flash。',
+        release('gufo-org/gufo', 'v0.1.0'), 'Gufo · 发布记录', ['flash', 'trio', 'inkling', 'gufo4'],
+      );
+      eventRecord(
+        's1', '2026-10-10', 'llama.cpp', 'S1', 'h', 'S1 · Vulkan 长上下文分支', '社区适配',
+        'vahpetr 在 llama.cpp 讨论区公开了针对 395 的分支。稀疏注意力、MTP 和磁盘缓存让一台 128 GB 机器能容纳单个 1M 上下文。',
+        'https://github.com/ggml-org/llama.cpp/discussions/30282', 'llama.cpp · #30282', ['flash', 's1run'],
+      );
+      eventRecord(
+        'rulithApp', '2026-10-24', '395 社区', 'Rulith', 'h', 'Rulith Inference 0.6.8', '版本发布',
+        'Windows 下的本地推理服务，原名 Strix Llama。基于 llama.cpp 改写，支持在 395 上加载 Flash-Next 的 EXL3 权重。',
+        release('rulith-dev/rulith-inference', 'v0.6.8'), 'Rulith · 发布记录', ['flash', 'rulith'],
+      );
+      eventRecord(
+        'talus1', '2026-11-03', 'Talus', '0.1.3', 'h', 'Talus 0.1.3', '版本发布',
+        '专为 Strix Halo 开发的 Rust 推理引擎。社区把它接在 Strata 的视觉前端之后，保留图片输入，由 Talus 生成文字。',
+        release('nsbradley88/talus-public', 'v0.1.3'), 'Talus · 发布记录', ['talusDepth', 'talus2'],
+      );
+      eventRecord(
+        'hg27', '2026-11-26', 'Halogen', '27B', 'h', 'Halogen 0.21.0', '代码提交',
+        '原本单独分发的 Qwen3.8-27B 进入 Flash-Next 镜像。新版本更换了检查点，同时支持图片输入和 LoRA 适配器。',
+        'https://github.com/peonist-ai/halogen-flash-server/commit/11cb6e9d93cc7cae186a5b070283c7b0ebd13364',
+        'Peonist · 0.21.0', ['q38', 'hg27run', 'hg4'],
+      );
+      eventRecord(
+        'gufo4', '2026-12-04', 'Gufo', 'Qwen4', 'h', 'Gufo 0.40.0', '版本发布',
+        '新增 Qwen4-35B-A3B 支持，并为 Flash-Next 加入 DFlash2 草稿模型。后续社区用同一台 395 测试了不同量化和缓存配置。',
+        release('gufo-org/gufo', 'v0.40.0'), 'Gufo · 发布记录', ['q4', 'hgGufo', 'gufoDepth', 'gufoDraft'],
+      );
+      eventRecord(
+        'hg4', '2026-12-06', 'Halogen', 'Qwen4', 'h', 'Halogen 0.22.0', '代码提交',
+        '同一镜像加入 Qwen4-35B-A3B，使用自有 HT4 权重、查找表和草稿头。首版只支持文本，0.22.2 增加视觉输入。',
+        'https://github.com/peonist-ai/halogen-flash-server/commit/23aab178d7b70b30bd4d4be1d726795c612f16d8',
+        'Peonist · 0.22.0', ['q4', 'hgOfficial', 'hgGufo', 'hg224'],
+      );
+      eventRecord(
+        'crucible4', '2026-12-06', '395 社区', 'Crucible', 'h', 'Crucible 0.42.10', '版本发布',
+        'Crucible 采用 Rust 和原生 HIP 插件。这一版为 Qwen4 增加两种 EXL3 权重的支持，并改进批量解码。日期取 GitHub 发布日（UTC）。',
+        release(crucible, 'v0.42.10'), 'Crucible · 发布记录', ['crucibleDepth', 'crucibleQ4', 'crucibleGlm', 'crucibleDs'],
+      );
+      eventRecord(
+        'talus2', '2026-12-10', 'Talus', '2.0', 'h', 'Talus 2.0', '版本发布',
+        'Qwen4-35B-A3B 默认使用 DFlash2，也可切换到模型自己的 MTP 头。项目同时发布了多个模型的对话、代码和编辑任务结果。',
+        release('nsbradley88/talus-public', 'v2.0.0'), 'Talus · 发布记录', ['q4', 'talusQ4', 'talus1'],
+      );
+      eventRecord(
+        'paiton13', '2026-09-04', 'Paiton', '1.3.0', 'p', 'Paiton 1.3.0 · Qronos', '版本发布',
+        'Eliovp-BV 为 R9700 发布 Qwen3.8-27B Qronos W4A16 运行包。后续 MXFP4 测试换了权重和草稿模型。作者在版本页补充了早期快速解码路径的精度损失。',
+        release(paiton, 'paiton-qwen38-qronos-w4a16-gfx1201-v1.3.0'), 'Paiton · Qronos 版本页', ['q38', 'paitonSep', 'paiton4'],
+      );
+      eventRecord(
+        'paiton4', '2026-12-14', 'Paiton', 'r2.4', 'p', 'Paiton r2.4 · Qwen4', '版本发布',
+        '这个 vLLM 插件面向单张 32 GB Radeon AI PRO R9700，发布包包含 3 位和 4 位两种配置。项目方在 300 W 下测试，社区六引擎横测使用 210 W。',
+        release(paiton, 'qwen4-35b-a3b-rocm10-vllm029-20261214-r2.4'), 'Paiton · r2.4', ['paiton27', 'paiton300', 'six'],
+      );
+      eventRecord(
+        'tensorHip', '2026-10-17', 'TensorFold', '1.0.12', 'h', 'TensorFold 1.0.12 · 395', '兼容性测试',
+        '项目组在 BOSGAME M5 的 8060S 上核对三款 Qwen 的单卡输出。Qwen3.5-9B 和 Qwen3.6-35B-A3B 通过 HTTP 重复测试，Qwen3.8-27B 有三次失败。报告限定在该构建。',
+        tensorReport('receipts/gfx1151-qwen-833bbfcb/README.md'), 'TensorFold · gfx1151 验证', ['tensorFlash', 'tensor138'],
+      );
+      eventRecord(
+        'tensor138', '2026-12-02', 'TensorFold', '1.3.8', 'hp', 'TensorFold 1.3.8', '版本发布',
+        '项目在 Strix Halo 上用 Qwen3.8-27B 4-bit 对照 1.3.7，输出一致，速度持平。12 月 15 日社区在单卡 R9700 上测了这个版本的 Qwen4 EXL3 配置。',
+        release('ashhart/TensorFold', 'v1.3.8'), 'TensorFold · 1.3.8', ['tensorHip', 'tensorFlash', 'six'],
+      );
+      eventRecord(
+        'radianceHalo', '2026-12-05', 'Radiance', '2.6.0', 's', 'Radiance 2.6.0 · gfx1151', '社区适配',
+        'kyuz0 发布 ROCm 10.1 容器配方。128 GB Strix Halo 上用 Qwen4 的 IQ8R-RTN 权重和 DFlash2 完成 1,048,320 个输入和 256 个输出 token。这里记录可用窗口，报告未给生成速度。',
+        report('kyuz0/amd-strix-halo-toolboxes', '8e838c7a7065bd4f3ea2c8287393d609077dde7a') + '#radiance-rocm-101-toolbox',
+        'kyuz0 · Radiance 配置', ['radiance29', 'haloDraft', 'q4'],
+      );
+      eventRecord(
+        'radiance29', '2026-12-10', 'Radiance', '2.9.0', 'sp', 'Radiance 2.9.0', '版本标签',
+        'StillDeadcode 的 C++20 / HIP 推理服务为 Strix Halo 和 RDNA 4 提供不同的内核库。六引擎横测使用 2.9.0 和 IQ4R-V4 权重，单卡 6 位对照使用更早的 2.8.0。日期取 Codeberg 标签。',
+        radiance + '/src/tag/v2.9.0', 'Radiance · Codeberg v2.9.0', ['radianceQ6', 'haloDraft', 'radianceDraft', 'six'],
+      );
+      eventRecord(
+        'strata79', '2026-12-12', 'Strata 系列', '0.1.79', 'hp', 'Strata · Qwen4 引擎 0.1.79', '版本发布',
+        'Strata 0.2.30 为 Windows 和 Linux 发布 0.1.79 版 Qwen4 引擎，支持 AMD 显卡。应用和引擎分别编号，六引擎横测标的是引擎版本。',
+        release('Niko1221/Strata', 'v0.2.30'), 'Strata · 应用与引擎版本', ['strataFlash', 'strataDraft', 'haloDraft', 'six'],
+      );
+      eventRecord(
+        'saber26', '2026-12-14', 'Saber', '26.12.4.1', 'p', 'Saber Engine 26.12.4.1', '版本发布',
+        'GGZ14 为 R9700 开发的 Rust 推理引擎，支持 FITQ、EXL3 v2 和 D-Flash 2。发布页分别给出单卡与双卡结果，年表收录单卡 TP=1 数据。',
+        saberRelease, 'Saber · 26.12.4.1', ['saber300', 'six', 'q4'],
+      );
+      eventRecord(
+        'rad35', '2026-12-02', 'RAD', '0.35.0', 's', 'RAD 0.35.0 · Radeon 8060S', '版本发布',
+        'RAD 扩展 ROCm 架构支持，项目用原生 Windows 11 程序在 gfx1151 上运行 LFM3-1.7B。报告只列出核显型号。',
+        release('metaspartan/rad', 'v0.35.0'), 'RAD · v0.35.0', ['radWin', 'rad84'],
+      );
+      eventRecord(
+        'rad84', '2026-12-15', 'RAD', '0.84.0', 'p', 'RAD 0.84.0', '版本发布',
+        'metaspartan 的 RAD 在这个版本扩展了权重转换工具，支持 GGUF 等多种输出格式。社区横测使用 UD-Q4_K_XL。RAD 和 StillDeadcode 的 Radiance 是两个独立项目。',
+        release('metaspartan/rad', 'v0.84.0'), 'RAD · v0.84.0', ['radCode', 'six', 'q4'],
+      );
+
+      // 单机 395。不同深度、负载、采样和量化的结果保留在各自的测试组内。
+      result(
+        'framework', '2025-08-08', 'h', 'Qwen3-30B-A3B',
+        'llama.cpp · Framework Desktop 工程机\nUD-Q4_K_XL · llama-bench tg128',
+        [['HIP rocWMMA · FA', '58.5'], ['Vulkan AMDVLK · b256', '78.0']], 1,
+        'lhl 在两张汇总表里分别选取预填和生成较快的配置。这里均取生成列，后端和参数同时变化。日期取报告更新日。',
+        'lhl · pp / tg 汇总表', report('lhl/strix-halo-testing', '5ee14b5b0ecfbd16b7fd0aa41a91581c32b33b61', 'llm-bench/README.md'), ['q3', 'visor'],
+      );
+      result(
+        'visor', '2026-03-03', 'h', 'Qwen3-Coder-Next',
+        'kyuz0 容器 · llama.cpp b8192\nUD Q6_K_XL · Beelink GTR9 Pro · 128 GB',
+        [['ROCm 6.4.4', '31.58'], ['ROCm 7.2', '32.69'], ['Vulkan RADV', '34.03'], ['Vulkan AMDVLK', '38.65']], 3,
+        'visorcraft 的七组配置中选取四个相同构建的容器。llama-bench 跑三轮，列出 tg128 均值。AMDVLK 的生成较快，pp512 却只有 358.27 tok/s。',
+        'visorcraft · 七后端测试', report('visorcraft/strix-halo-llm-perf', '1cf2aa88999c84c31a18d83c73d6e06d249a70e4', 'results/2026-03-03_qwen3-coder-next-q6xl-full-backend-comparison.md'), ['framework'],
+      );
+      result(
+        'ember', '2026-08-23', 'h', 'DeepSeek-V4-Flash',
+        'Ember 2026.8.24 RC · gfx1151\n85.3 GiB 权重 · 每项三次取中位数',
+        [['代码 · 常规', '23.86'], ['代码 · 投机', '28.92'], ['字母序列 · 常规', '23.69'], ['字母序列 · 投机', '40.75']], 1,
+        '同一台 395，规律性强的字母序列更容易预测。项目将这批数据列为候选版结果，未通过正式认证流程。',
+        'Ember · 分负载测试', report('otheru-ai/ember', 'b9287bd31a9ed5c601b796ee8dedbb0290cf5557'), ['emberCode'], '项目自测',
+      );
+      result(
+        'hgDepth', '2026-09-16', 'h', flashNext,
+        'Halogen 0.11.0 · W4B + 对齐权重\nMTP · 131,072 上下文 · 输出 256 token',
+        [['短提示', '44.66'], ['约 32K', '41.37'], ['约 64K', '40.08'], ['约 126K', '38.03']], 0,
+        '按实际填充的提示长度分组，列出各组平均解码速度。作者还记录了 MTP 与串行输出未逐字节一致的情况。',
+        'tomasreminek · 深度测试', haloSetup('qwen38-halogen'), ['hg1', 'trio'],
+      );
+      result(
+        'hgAgent', '2026-10-06', 'h', flashNext + ' · Swift-1.5',
+        'Halogen 0.16.2 · IQ4_XS · 单流\n128 GB · Ubuntu 24.04 · 温度 1.0 · medium',
+        [['文章', '36.0'], ['代码', '43.2'], ['推理', '40.9'], ['52K 上下文', '36.1']], 1,
+        'Swift 派生版生成较慢，完成智能体任务却更快。12 项任务各做三次，两版均全部完成，Swift 平均每项 40.4 秒，基础版 53.3 秒。',
+        'lessing-systems · 任务与速度', report('lessing-systems/llm-bench-strixhalo', 'b3bc3a4e4a1b7a8e0de0aaa7ab7f6bffae8a7a55'), ['hgDepth', 'hg1'],
+      );
+      result(
+        'rulith', '2026-10-25', 'h', flashNext,
+        'Rulith 0.6.8 · Windows 11 · 140 W\nEXL3 4.05 bpw · MTP 3 · 贪心解码',
+        [['短问答', '59'], ['86K 上下文', '46'], ['写代码 · 600 token', '70.9']], 0,
+        '128 GB 机器划给核显 64 GB。每轮重启服务，短问答和长提示各测三次，代码测四次。写代码的草稿接受率为 84%。',
+        'Rulith · 实测日志', report('rulith-dev/rulith-inference', 'd878c07985f02e554767f16305b27e32f7e2035a', 'docs/results.md'), ['rulithApp', 'flash'], '项目自测',
+      );
+      result(
+        'taranis', '2026-11-02', 'h', flashNext,
+        '五引擎对照 · UD-IQ4_XS · MTP\n128 GiB · Linux · 每条输出 256 token',
+        [
+          ['Taranis · 42 个补丁', '56.5'], ['Halogen 0.18.21', '45.7'], ['Strata 0.2.9', '33.8'],
+          ['strix-llama.cpp b1038', '33.9'], ['原版 llama.cpp', '29.8'],
+        ], 0,
+        '只取 395 表，排除 495。五条提示各跑三轮，合并首块到末块计时。主 GGUF 同源，草稿和缓存精度不同。其他引擎取 10 月 31 日，Taranis 于 11 月 2 日重测。',
+        'Taranis · Strix Halo 对照', report('VincentBailly/taranis', '99a4f2c55a6e5f9f5b981b7fd71c064ba4732004', 'BENCHMARKS.md') + '#strix-halo', ['trio', 'flash'], '项目自测', 'UD-IQ4_XS MTP Linux',
+      );
+      result(
+        's1run', '2026-11-04', 'h', flashNext,
+        'S1 v73 · llama.cpp Vulkan / RADV\ni1-Q4_K_M 派生版 · MTP · KV Q8_0',
+        [['32K 上下文', '41.7'], ['262K 上下文', '52.2'], ['1M 上下文', '57.2']], 2,
+        '单路连续填充，取三个 128 token 窗口里最慢的一次。测试用的是未公开的 65,536 词表草稿头，公开配置未必能达到此速度。日期取 v73 报告日。',
+        'vahpetr · v73 分深度测试', report('vahpetr/llama.cpp-s1-fork', '3a7fbf90464b95d0554ec04fbe9904c9d978df59'), ['s1', 'flash'], '项目自测',
+      );
+      result(
+        'talusDepth', '2026-11-04', 'h', flashNext,
+        'Talus 0.1.3 · Strata 0.1.56 前端\nUD-IQ4_XS 派生版 · MTP · INT8 KV',
+        [['约 2K', '49.8'], ['约 8K', '56.4'], ['约 32K', '48.3'], ['约 66K', '61.5'], ['约 126.6K', '42.9']], 0,
+        'Strata 处理视觉输入，Talus 负责文本生成。草稿头来自原始 BF16 检查点，服务用的是修改版权重。各深度的生成内容会影响接受率。',
+        'tomasreminek · Talus 联合测试', haloSetup('talus-vision-production-20261104'), ['talus1', 'flash'],
+      );
+      result(
+        'strixite', '2026-11-05', 'h', flashNext,
+        'Strixite 0.7.0 · 4/8 位混合权重\n单请求 · 128 GB · 新提示 · 两次中位数',
+        [['32K 上下文', '59.5'], ['120K 上下文', '59.9'], ['250K 上下文', '57.7'], ['350K 上下文', '58.6'], ['481K 上下文', '55.9']], 4,
+        '取项目版本对照图中 0.7.0 的一条曲线。作者把部分查找表放在 SSD 上，单个 395 节点处理长会话。日期取版本发布日。',
+        'shawnshekari · Decode 图', report('shawnshekari/strixite', 'dd3c5e009e62fd75a97ba4cc58be563989b97b78'), ['flash', 's1run'], '项目自测',
+      );
+      result(
+        'trio', '2026-11-13', 'h', flashNext,
+        'GMKtec EVO-X3 · 128 GB · Ubuntu 26.04.1\nMTP · 贪心 · 关闭思考 · 三条短提示均值',
+        [
+          ['Halogen 0.18.18 · 原生 v2', '66.7'],
+          ['Halogen 0.18.18 · UD', '47.6', 'UD-Q4_K_XL · MTP'],
+          ['Gufo 0.27.0 · UD', '49.0', 'UD-Q4_K_XL · MTP'],
+          ['Strata 0.2.7 · UD', '34.0', 'UD-Q4_K_XL · MTP'],
+        ], 0,
+        'UD 三行使用同一份 Unsloth UD-Q4_K_XL，v2 是 Halogen 自有权重。每次只运行一个引擎，提示不重复。日期取报告发布日。',
+        'Johnny-dai-git · 三引擎对照', report('Johnny-dai-git/strix-halo-llm-bench', '224657c03cb80d8c3c145cea0feaabf59023de8b') + '#speed', ['hg1', 'gufo1', 'strata'], '社区横测', 'GMKtec EVO-X3 128 GB Ubuntu 26.04.1 MTP',
+      );
+      result(
+        'gdn', '2026-11-17', 'h', 'Qwen3.6-35B-A3B',
+        'halobox-gdn · llama.cpp Vulkan\nUD-IQ4_XS · MTP 3 · 48K 词表 · 32K 窗口',
+        [['三项均值', '136.2'], ['写代码', '165.9'], ['德语散文', '102.9'], ['推理过程', '139.9']], 0,
+        'huppiflupp 在 halo-box 基础上修改了生成内核。单路、温度 0、关闭思考，每条生成 512 token。均值沿用作者记录。',
+        'huppiflupp · 11 月 17 日 CSV', speeds, ['q36', 'oct'],
+      );
+      result(
+        'hg207', '2026-11-24', 'h', flashNext,
+        'Halogen 0.20.7 · ht43 · 131K KV\nFramework Desktop · 128 GB · Fedora 44',
+        [['写文章', '65.8'], ['写代码', '100.6'], ['编辑文件', '145.8'], ['约 28.8K 后写文章', '61.6']], 1,
+        'MTP 和提示查找可以复用已有文字。编辑文件涉及大量复制，速度高于新写文章。同文的 llama.cpp 基线用了另一种量化。',
+        'chandotnet · 单机引擎对照', haloNotes('2026-11-24-inference-engines-compared'), ['hg1', 'hg224'],
+      );
+      result(
+        'hipEngine', '2026-11-24', 'h', 'Qwen3.6-35B-A3B',
+        'hipEngine 0.8.3 · Unsloth UD-Q4_K_M\nFramework Desktop · 128 GB · Fedora 44',
+        [['HTTP 单路生成', '46.6']], 0,
+        '作者另测得四路合计 84.6 tok/s。报告中接近 800 tok/s 的数字是预填速度，不能当成回答生成速度。',
+        'chandotnet · hipEngine 小节', haloNotes('2026-11-24-inference-engines-compared'), ['q36', 'gdn'],
+      );
+      result(
+        'hg27run', '2026-11-26', 'h', 'Qwen3.8-27B',
+        'Halogen 0.21.0 · HT4 · 262K 上下文\n128 GB · 约 85 W · 三台机器分别单路测试',
+        [['串行 · bench', '15.1'], ['启用草稿 · sweep tg128', '37.9']], 1,
+        '两项均取三台 395 的平均读数，工具分别是 bench 和 sweep。旧版还用了不同权重。日期取 0.21.0 公告日。',
+        'Peonist · 0.21.0', halogenSpeed + '#0210-qwen38-27b-new-and-flash-next-unchanged', ['hg27', 'aug395'], '项目自测',
+      );
+      result(
+        'ornith', '2026-11-26', 'h', 'Ornith-1.5-35B-A3B',
+        'Loom 0.2.0 与 llama.cpp b11344 Vulkan\n相同 Q4_K_M · 写代码 · 贪心 · 关闭思考',
+        [['Loom · 无草稿', '69.1'], ['Loom · DFlash', '79.3'], ['llama.cpp · 无草稿', '70.2'], ['llama.cpp · DFlash', '102.3']], 3,
+        'Framework Desktop 上从客户端测量，取两次中的较快值。预填的领先者不同，约 7,200 token 时 Loom 无草稿达到 2,920 tok/s。',
+        'chandotnet · 同权重对照', haloNotes('2026-11-26-loom-vs-llamacpp'), ['loom', 'loom3'], '社区横测', 'Q4_K_M Framework Desktop',
+      );
+      result(
+        'inkling', '2026-12-03', 'h', 'Inkling-2-Mini',
+        'Gufo 0.39.0 · HIP · UD-Q4_K_XL\n单路 · 16K 窗口 · 新写代码 · 温度 0',
+        [['关闭草稿', '48.9'], ['DFlash2 · Q4_K_M', '83.9']], 1,
+        '同一条提示生成 1,000 token，两次回答相同。文件重写会触发提示查找，因此这里只收录新写代码的结果。',
+        'huppiflupp · 12 月 3 日 CSV', speeds, ['gufo1', 'crucibleInk'],
+      );
+      result(
+        'hgOfficial', '2026-12-06', 'h', qwen4,
+        'Halogen 0.22.0 · HT4 · 单流 · 约 85 W\n输入 3,840 · 输出 3,200 · 每机两轮均值',
+        [['贪心 · 两机较低值', '161'], ['贪心 · 两机较高值', '163'], ['采样 · 两机较低值', '134'], ['采样 · 两机较高值', '137']], 0,
+        '两台 128 GB 机器各自独立运行。使用编程和智能体对话，直接测引擎接口，不计 HTTP。温度 0.6、top-k 20、top-p 0.95。另测 64 路贪心合计 436–449 tok/s。',
+        'Peonist · 0.22.0 测速条件', halogenSpeed + '#0220-qwen4-35b-a3b-new-flash-next-qwen38-27b', ['hg4', 'hgGufo'], '项目自测',
+      );
+      result(
+        'hgGufo', '2026-12-06', 'h', qwen4,
+        'Halogen 与 Gufo · Framework Desktop\n贪心 · 关闭思考 · 正反顺序各测一次取均值',
+        [
+          ['Halogen 0.22.0 · 文章', '100', 'HT4'], ['Gufo 0.40 · 文章', '68', 'Q4_K_M · MTP'],
+          ['Halogen 0.22.0 · 代码', '142', 'HT4'], ['Gufo 0.40 · 代码', '96', 'Q4_K_M · MTP'],
+          ['Halogen 0.22.0 · 编辑', '228', 'HT4'], ['Gufo 0.40 · 编辑', '305', 'Q4_K_M · MTP'],
+        ], 2,
+        'Halogen 使用 HT4，Gufo 使用 Q4_K_M 和 MTP。编辑场景可以复制历史内容，Gufo 在这一项反超。两套权重的质量没有在本轮对比。',
+        'chandotnet · 12 月 6 日复测', qwen4Notes + '#update-2-qwen4-on-halogen-0220', ['hg4', 'gufo4'], '社区横测', 'Framework Desktop Fedora 44',
+      );
+      result(
+        'crucibleDepth', '2026-12-06', 'h', qwen4,
+        'Crucible 0.42.10 · EXL3 5.05 bpw\nMS-S1 MAX · 128 GB · Ubuntu 26.04',
+        [['约 1K · 单请求', '81'], ['约 16K · 单请求', '85'], ['约 64K · 单请求', '83']], 0,
+        '容器中单独运行，配置三路但这里只看单请求。每格仅 1–2 次。64K 预填为 3,142 tok/s，首 token 等待 16 秒。日期取首版报告日。',
+        'sergeant82d · 原始测试及脚本', threeEngines, ['crucible4', 'gufoDepth'],
+      );
+      result(
+        'gufoDepth', '2026-12-07', 'h', qwen4,
+        'Gufo 0.40.0 · MTP · 单请求\nMS-S1 MAX · 128 GB · Ubuntu 26.04',
+        [
+          ['UD-Q8_K_XL · 1K', '52'], ['UD-Q4_K_XL · 1K', '94'],
+          ['UD-Q8_K_XL · 16K', '48'], ['UD-Q4_K_XL · 16K', '93'],
+          ['UD-Q8_K_XL · 64K', '51'], ['UD-Q4_K_XL · 64K', '86'],
+        ], 1,
+        'Q8 关闭提示缓存，补测的 Q4 打开缓存并增大窗口。每次提示以随机行开始。每格 1–2 次，不能把全部差异归给量化。采用补测报告日期。',
+        'sergeant82d · 补测及原始数据', threeEngines + '#update-same-evening-gufo-with-the-prompt-cache-on-and-qwen4-at-q4', ['gufo4', 'crucibleDepth'],
+      );
+      result(
+        'gufoDraft', '2026-12-07', 'h', qwen4,
+        'Gufo · UD-Q4_K_XL · 单用户短回答\n21 条提示 · 输出 384 token · 贪心 · 关闭思考',
+        [['旧版 MTP', '103.4'], ['新版内置 MTP', '124.6'], ['新版独立 Q8_0', '124.0'], ['DFlash2', '134.6']], 3,
+        'Gufo 报告标注 Strix Halo 128 GB。四种模式正反各测一轮。短答时 DFlash2 较快，约 30K 输入的摘要则是内置 MTP 较快，分别为 107.9 和 122.7 tok/s。',
+        'Gufo · 草稿头对照', report('gufo-org/gufo', '5b58d311ac1c3271141e2989ea91e15b53aae679', 'docs/internal/models/qwen4-35b-a3b/BENCHMARKS.md') + '#updated-mtp-head-and-dflash2-gguf', ['gufo4', 'gufoDepth'], '项目自测',
+      );
+      result(
+        'hon6', '2026-12-08', 'h', qwen4,
+        'hon6 · llama.cpp 分支 · HIP + MTP\n单路 · 输出 512 token · 同机同模型',
+        [['原版 llama.cpp · 代码', '52'], ['hon6 · 代码', '156'], ['原版 llama.cpp · 文章', '53'], ['hon6 · 文章', '93']], 1,
+        '读入由修改后的 llama.cpp 负责，生成走 hon6t 手写内核。取作者 12 月 8 日多路表中的单路结果，该表未单列量化和重复次数。',
+        'hon6 · 多路测试', report('hon6/hon6-qwen4-inference', '7c144af9767765196b01fd1f577ab24bc084ae08') + '#多路2026-12-08', ['q4', 'lab'], '项目自测', '单路 512 token',
+      );
+      result(
+        'talusQ4', '2026-12-10', 'h', qwen4,
+        'Talus 2.0 · UD-Q4_K_M · DFlash2\nFramework Desktop · 128 GB · HTTP',
+        [['对话混合', '104.3'], ['代码混合', '129.5'], ['编辑混合', '172.3'], ['约 32K 深度', '89.8']], 0,
+        '项目方用发布包默认配置测试，持续功耗约 125–148 W。32K 深度项取两次新启动服务的均值。日期为版本发布日。',
+        'Talus · 2.0 桌面机实测', report('nsbradley88/talus-public', '1f58b127681670a459307ef69253874de531eb7a'), ['talus2', 'hgGufo'], '项目自测',
+      );
+      result(
+        'lab', '2026-12-11', 'h', qwen4,
+        'Strix Halo Engine Lab · HIP · Q4_K\nFAST · 原生 MTP · 单机单请求',
+        [['代码', '154.2'], ['JSON', '160.9'], ['文章', '72.6']], 0,
+        'hyukudan 在 128 GiB 节点上采用出厂功耗设置。只取单机一栏，排除 USB4 双机预填和八客户端合计。汇总表未列每项重复次数。',
+        'hyukudan · 单请求测试', report('hyukudan/strix-halo-engine-lab', '0c3b85c7d30303a22a14563576b1e23f9ddc99d3') + '#results', ['hon6', 'q4'], '项目自测',
+      );
+      result(
+        'hg224', '2026-12-14', 'h', qwen4,
+        'Halogen 0.22.4 · HT4 · 128 GB\nFramework Desktop · Fedora 44 · 客户端',
+        [['写文章', '99'], ['写代码', '159'], ['编辑文件', '236'], ['工具调用复制文件', '110'], ['约 28.8K 后写文章', '94']], 1,
+        '同一镜像交替运行 Flash-Next 和 Qwen4，各取两轮均值。这里是 Qwen4 的五种生成任务。12 月 14 日更新未复测当时最新的 0.23.4。',
+        'chandotnet · 12 月 14 日复测', qwen4Notes + '#update-3-qwen4-becomes-my-default-on-halogen', ['hgGufo', 'hgOfficial'],
+      );
+
+      // 同一轮单流测试按模型分开。每对读数依次为贪心和采样。
+      function crucibleSweep(id, model, pack, pairs, related) {
+        result(
+          id, '2026-12-15', 'h', model,
+          'Crucible 0.44.28 · EXL3 ' + pack + '\n单流 · ROCm 10.2 · 持续 120 W',
+          pairs.flatMap(([mode, greedy, sampled]) => [[mode + ' · 贪心', greedy], [mode + ' · 采样', sampled]]),
+          2,
+          'Framework Desktop 128 GB。贪心温度为 0，采样参数随模型变化。取原表 Streams = 1 的生成速度，多路吞吐和 16K 预填另列在原报告中。',
+          'Crucible · 四模型测试', crucibleSpeed + '#unified-v04428-sweep', ['crucible4', related], '项目自测',
+        );
+      }
+      crucibleSweep('crucibleQ4', qwen4, '4.08 bpw HQ', [
+        ['常规', '80.73', '79.81'], ['MTP-7', '128.04', '119.52'], ['DFlash2', '137.39', '124.59'],
+      ], 'crucibleDepth');
+      crucibleSweep('crucibleFlash', flashNext, '4.05 bpw', [
+        ['常规', '42.64', '42.34'], ['MTP-7', '76.61', '74.38'],
+      ], 'trio');
+      crucibleSweep('crucibleInk', 'Inkling-2-Mini', '4.09 bpw', [
+        ['常规', '52.07', '49.35'], ['DFlash2', '92.09', '87.64'],
+      ], 'inkling');
+      crucibleSweep('crucibleGlm', 'GLM-5.3-Flash', '2.60 bpw', [
+        ['常规', '19.21', '19.73'], ['MTP-3', '27.11', '24.48'], ['MTP-7', '27.74', '24.94'],
+      ], 'crucibleDs');
+      result(
+        'crucibleDs', '2026-12-16', 'h', 'DeepSeek-V4.1-Flash 1214',
+        'Crucible 0.44.31 · EXL3 1.60 bpw\n单流 · 2,048 输入 · 每轮两条 80 token',
+        [['常规 · 贪心', '20.68'], ['DSpark 5 · 贪心', '31.42'], ['常规 · 采样', '19.47'], ['DSpark 5 · 采样', '25.71']], 1,
+        '五轮配对测试取中位数，排除首 token。作者指出默认快速数学模式下，十组贪心输出均有差异。速度结果不代表两个路径逐字一致。日期取版本发布日。',
+        'Crucible · DeepSeek 1214', crucibleSpeed + '#deepseek-v41-flash-v04431', ['crucible4', 'ember'], '项目自测',
+      );
+      result(
+        'superRoc', '2026-12-16', 'h', qwen4,
+        'Super Roc 0.26.0 · ROCmFP4 + overlay\nDFlash2 + MTP · 冷缓存 · 输出 256 token',
+        [['1,576 输入', '114.3'], ['13,394 输入', '123.1'], ['26,831 输入', '141.3'], ['六条代码提示均值', '126.0']], 3,
+        '128 GB、ROCm 7.2.4，温度 0。客户端一次只发一个请求。0.25.0 仅用 MTP，同组代码提示均值为 99.5 tok/s。不同长度的提示内容也可能不同。',
+        'Super Roc · 0.26.0', report('kingjones30/superroc', '60db8b331918aee74a7327a706b6f3b00abed91f') + '#qwen4-35b-a3b', ['q4', 'crucibleQ4'], '项目自测',
+      );
+
+      result(
+        'tensorFlash', '2026-10-31', 'h', flashNext,
+        'TensorFold · 7c068895 · 原生 HIP\n128 GB · 128K 窗口 · MTP 3 · 单路',
+        [
+          ['MLX 4-bit · 代码', '50.0'], ['MLX 4-bit · 对话', '44.0'],
+          ['oQ4e · 代码', '42.0'], ['oQ4e · 对话', '36.2'],
+          ['oQ4e mix5 · 代码', '51.3'], ['oQ4e mix5 · 对话', '41.4'],
+        ], 4,
+        'Ryzen AI Max+ 395，关闭提示缓存，两次启动服务后取中位数。三套权重的稠密层位宽不同。mix5 写代码最快，4-bit 对话最快。日期取项目公布测试配方的提交。',
+        'TensorFold · Strix Halo 测试配方', tensorReport('recipes/qwen3.8-flash-next.md') + '#native-hip-on-a-strix-halo-igpu', ['tensorHip', 'flash'], '项目自测',
+      );
+
+      // 这些报告只注明平台或核显。与明确写出 Max+ 395 的报告分行，搜索 395 时不计入。
+      result(
+        'radWin', '2026-12-02', 's', 'LFM3-1.7B',
+        'RAD · Windows 11 · Radeon 8060S\nQAD-Q4_0 · ROCm 7.1 · 2K 窗口',
+        [['短提示 · 下限', '112.8'], ['短提示 · 上限', '117.4'], ['492 token · WMMA', '94.0']], 2,
+        '短提示为 20 至 26 个 token，报告给出生成速度范围。492 个输入 token 时，预填 2,461.8 tok/s，首 token 等待 199.9 ms。日期取项目首次公布报告的提交。',
+        'RAD · Radeon 8060S 实测', radBench + '#windows-11-native-amd-radeon-8060s-gfx1151-rdna-35-rocm-71', ['rad35'], '项目自测',
+      );
+      result(
+        'haloBase', '2026-12-11', 's', qwen4,
+        'Radiance、Strata 等四引擎 · 单请求\nStrix Halo · 榜单提示 · 关闭投机解码',
+        [
+          ['Radiance', '45.5', 'IQ4R-V4 · 关闭投机解码'], ['Strata', '35.8', 'UD-Q4_K_XL · 关闭投机解码'],
+          ['llama.cpp', '35.2', 'UD-Q4_K_M · 关闭投机解码'], ['vLLM', '14.8', '默认配置 · 关闭投机解码'],
+        ], 0,
+        'Radeon Arena 榜单重复同一句提示。32 请求合计吞吐依次为 218、56、129 和 78 tok/s，Strata 最多同时服务 4 路。各引擎权重不同。文章更新后收录这组数据，日期沿用文章日期。',
+        'Radeon Arena · 榜单条件', arenaQ4, ['haloDraft', 'radiance29', 'strata79'], '社区横测', 'Radeon Arena Strix Halo 榜单',
+      );
+      result(
+        'haloDraft', '2026-12-11', 's', qwen4,
+        'Radiance、Strata 与 llama.cpp · 单请求\n代码、文章、解释和 SQL · 最多输出 512 token',
+        [
+          ['Radiance · 关闭', '49.7', 'IQ4R-V4 · 四项任务'], ['Radiance · DFlash2', '123.2', 'IQ4R-V4 · 四项任务'],
+          ['Strata · 关闭', '46.7', 'UD-Q4_K_XL · 四项任务'], ['Strata · MTP', '73.1', 'UD-Q4_K_XL · 四项任务'],
+          ['llama.cpp · 关闭', '41.4', '四项任务'], ['llama.cpp · MTP', '58.1', '四项任务'],
+        ], 1,
+        '开启 DFlash2 后 Radiance 写代码为 159.2，写文章为 70.0 tok/s。单路更快，32 请求合计吞吐却从 354 降至 309 tok/s。原文仅注明 Strix Halo，日期沿用文章日期。',
+        'Radeon Arena · 投机解码', arenaQ4, ['haloBase', 'radianceHalo', 'strata79'], '社区横测', 'Radeon Arena Strix Halo 投机解码',
+      );
+
+      // R9700 只摘录单卡实验，分别记录负载、功耗和量化。
+      result(
+        'paitonSep', '2026-09-16', 'p', 'Qwen3.8-27B',
+        'Paiton · MXFP4 · FP8 DFlash2\nBetterBench 0.6.0 · 8K 窗口 · 单流加权',
+        [['Paiton', '98.57'], ['参考后端', '83.93']], 0,
+        '同一份权重、相同 HIP 设置和 5 GiB 缓存，每条最多生成 128 token。8 客户端总吞吐分别为 281.90 和 154.78 tok/s。报告同时提供配置、JSON 和 HTML。',
+        'Paiton · 9 月单卡对照', report(paiton, paitonRev, 'models/Qwen3.8-MXFP4-DFlash2/benchmarks/2026-09-16-betterbench/README.md'), ['paiton13', 'paiton27'], '项目自测', 'MXFP4 FP8 DFlash2',
+      );
+      result(
+        'strataFlash', '2026-10-08', 'p', flashNext,
+        'Strata 0.1.40.3 实验版 · Linux\nGSQ-RCO IQ3_S · 每档 3 轮中位数',
+        [['1K 输入', '101.9'], ['4K 输入', '96.4'], ['32K 输入', '95.6'], ['128K 输入', '87.6']], 0,
+        'zihaomu 在双路 EPYC 9334 主机上使用一张 32 GB R9700。各轮完整读取输入，文件和专家缓存已预热，均生成 256 token。记录来自固定实验构建。',
+        'Strata · zihaomu 的原始记录', report('Niko1221/Strata', '51c71e19b53e8628e2c54809a497d2d75525a7c5', 'docs/bench-results/2026-10-08-community-r9700-linux/README.md'), ['flash', 'strata79'],
+      );
+      result(
+        'radCode', '2026-12-10', 'p', qwen4,
+        'RAD 0.77.2 · Linux · 新写代码\nDFlash2 · F16 KV · 温度 0 · 冷提示',
+        [['UD-Q4_K_M · 16K', '390.5'], ['UD-Q4_K_M · 128K', '330.3'], ['EXL3-INT8 · 16K', '398.9'], ['EXL3-INT8 · 128K', '350.3']], 2,
+        '项目关闭前缀缓存和跨请求后缀复用。只列长上下文的新代码生成，报告还包括编辑、逐字复述及并发测试。日期取报告更新日。',
+        'RAD · 单卡长上下文报告', radBench + '#amd-radeon-ai-pro-r9700-single-card-32-gb-rocm-gfx1201', ['rad84', 'six'], '项目自测',
+      );
+      result(
+        'radianceQ6', '2026-12-10', 'p', qwen4,
+        'Radiance 2.8.0 与 llama.cpp 分支 · 短提示\n80K 窗口 · 贪心 · 关闭思考',
+        [
+          ['Radiance · MTP 2', '217.4', '2.8.0 · IQ6R'], ['Radiance · 自适应 MTP', '220.9', '2.8.0 · IQ6R · 最多 6 步'],
+          ['llama.cpp · MTP 2', '133.3', 'eb30917a3 · UD-Q6_K_XL'],
+        ], 1,
+        '同一张 R9700，四条短提示各两轮，每次最多输出 512 token。两边的 6 位权重与 KV 精度不同，Radiance 将 n-gram 表放在主存。长提示各档只有一次回复。',
+        'kr4ckhe4d · 6 位对照与日志', report('kr4ckhe4d/local-llm-benchmarks', '1240516e347c7df69dfd5624c987ab885eff1b22', 'radiance-qwen4.md'), ['radiance29', 'radianceDraft'], '社区横测', '短提示 kr4ckhe4d',
+      );
+      result(
+        'radianceDraft', '2026-12-11', 'p', qwen4,
+        'Radiance · IQ4R-V4 · 单请求\n代码、文章、解释和 SQL · 最多输出 512 token',
+        [['关闭投机解码', '115.2'], ['DFlash2 · 3 步', '239.3'], ['DFlash2 · 7 步', '267.0']], 2,
+        '单卡运行，n-gram 表放在磁盘。7 步的单请求速度更高，32 请求时 3 步的总吞吐更高，分别为 1,173 和 1,349 tok/s。日期沿用文章日期。',
+        'Radeon Arena · 单卡 Radiance', arenaQ4, ['radianceQ6', 'radiance29', 'six'],
+      );
+      result(
+        'strataDraft', '2026-12-11', 'p', qwen4,
+        'Strata · 单请求 · 四项任务\n代码、文章、解释和 SQL · 最多输出 512 token',
+        [['UD-Q4_K_XL · 关闭', '81.2'], ['UD-Q4_K_XL · MTP', '140.1'], ['Ultra · 关闭', '83.7'], ['Ultra · MTP', '134.8']], 1,
+        '切换 MTP 草稿层。UD-Q4_K_XL 关闭草稿层后仍有少量预测，Ultra 只服务一路。两种权重在不同并发下的行为也不同。日期沿用文章日期。',
+        'Radeon Arena · 单卡 Strata', arenaQ4, ['strata79', 'strataFlash', 'six'],
+      );
+      result(
+        'saber300', '2026-12-14', 'p', qwen4,
+        'Saber 26.12.4.1 · 单卡 300 W\nFITQ v1.0.3 · D-Flash 2 t6 · TP=1',
+        [['单流中位数', '316.9']], 0,
+        '项目方在单卡上测得 8 路合计 656.3 tok/s，8K 预填为 12,709 tok/s。发布页另列 2 张卡、每卡 210 W 的数据，不能用该组代表单卡表现。',
+        'Saber · 版本页单卡结果', saberRelease, ['saber26', 'six'], '项目自测',
+      );
+      result(
+        'paiton27', '2026-10-01', 'p', 'Qwen3.8-27B',
+        'Paiton r2 · W3A4 · R9700 300 W\nBetterBench 0.6.0 · 单流加权解码',
+        [['262K 窗口 · FP8 KV', '174.3'], ['65K 窗口 · 4-bit KV', '178.9']], 0,
+        '每类 20 轮，温度 0.7，关闭思考。两组更换了 KV 精度和缓存设置。262K 指服务窗口，实际约 184K 输入的预填速度为 2,395 tok/s。',
+        'Paiton · 262K 报告', report(paiton, paitonRev, 'models/Qwen3.8-MXFP4-DFlash2/benchmarks/2026-10-01-262k/README.md'), ['q38', 'paiton4'], '项目自测',
+      );
+      result(
+        'paiton300', '2026-12-14', 'p', qwen4,
+        'Paiton r2.4 · 单卡 300 W\nBetterBench 26.12.1.1 · 单流加权解码',
+        [['3-bit · 窗口 499,712', '369'], ['4-bit · 窗口 262,144', '355']], 1,
+        '项目方关闭思考，正反顺序各跑一次取均值。另有社区在 210 W 下使用 4-bit 配置，主机和测量条件均有差别。',
+        'Paiton · 300 W 报告及 HTML', report(paiton, paitonRev) + '#qwen4-35b-a3b-head-to-head-on-one-r9700', ['six', 'paiton4'], '项目自测',
+      );
+
+      const engineProjects = {
+        Paiton: 'https://github.com/Eliovp-BV/paiton-vllm-plugin',
+        Saber: 'https://github.com/GGZ14/saber-engine',
+        RAD: 'https://github.com/metaspartan/rad',
+        TensorFold: 'https://github.com/ashhart/TensorFold',
+        Radiance: radiance,
+        Strata: 'https://github.com/Niko1221/Strata',
+      };
+      // 文件总量（GiB）和 256K 窗口下的同时服务槽位，不能据此推算显存。
+      const benchLoad = {
+        Paiton: [41.5, 8], Saber: [30.9, 8], RAD: [34.6, 8],
+        TensorFold: [59.6, 8], Radiance: [39.8, 8], Strata: [36.7, 2],
+      };
+      // Max 的图表。单位依次为单流加权生成 tok/s、8 客户端合计 tok/s、
+      // 约 47K 输入预填 tok/s、首 token p50 ms、更新间隔 p99 ms。
+      const betterBench = [
+        ['Paiton r2.4', 'W4A8 4-bit FNQ', '320.7', 711, 9377, 53.9, 13.6],
+        ['Saber 26.12.4.1', 'FITQ v1.0.3', '301.6', 575, 9694, 62.8, 16.6],
+        ['RAD 0.84.0', 'UD-Q4_K_XL', '288.9', 363, 3462, 105.5, 21.7],
+        ['TensorFold 1.3.8', 'EXL3 4.36 bpw', '219.1', 353, 9160, 56.2, 22.5],
+        ['Radiance 2.9.0', 'IQ4R-V4 .rad', '218.5', 596, 8192, 38.8, 12.1],
+        ['Strata 0.1.79', 'UD-Q4_K_XL trunk', '110.9', 109, 4157, 231.6, 16.9],
+      ];
+      result(
+        'six', '2026-12-15', 'p', qwen4,
+        '六引擎横测 · BetterBench 26.12.1.1\n单卡 32 GB · 210 W · 256K 窗口 · 视觉开启',
+        betterBench.map(([name, quant, speed]) => [name, speed, quant + ' · 210 W 加权']), 0,
+        '每次仅运行一个引擎，冷提示，每类预热 3 次，取 10 次中位数后按任务加权。各引擎权重不同。数据来自作者图表，未取得六份底层 HTML。',
+        'Max · @TheTokenVoyager 原帖', 'https://x.com/TheTokenVoyager/status/2132727029955023233', ['paiton300', 'q4'], '社区横测', 'BetterBench 26.12.1.1 Max TheTokenVoyager',
+      );
+
       const $ = (id) => document.getElementById(id);
       const mobile = matchMedia('(max-width:760px)');
 
-      const introText = $('intro').textContent.trim();
-      const deviceOrder = ['all', 'x', 'r', 'h'];
+      // Dates, project identities, source URLs and measured values are shared across languages.
+      const englishTerms = {
+        "R1 蒸馏系列": "Distilled R1",
+        "模型发布": "Model release",
+        "LM Studio 跑 R1 蒸馏版": "Distilled R1 models in LM Studio",
+        "适配指南": "Setup guide",
+        "版本发布": "Release",
+        "社区实测": "Community test",
+        "Linux 驱动 25.10.2": "Linux driver 25.10.2",
+        "驱动发布": "Driver release",
+        "Windows 下加载 109B": "Loading 109B on Windows",
+        "Vulkan 扩容": "Vulkan memory",
+        "适配公告": "Support announced",
+        "厂商实测": "Vendor test",
+        "ROCm 扩展 Windows 支持": "ROCm expands Windows support",
+        "Lemonade 本地推理": "Local inference with Lemonade",
+        "Qwen3.5 · 中型系列": "Qwen3.5 · Medium models",
+        "gpt-oss 与 Qwen": "gpt-oss and Qwen",
+        "Lemonade 接入 Gemma 4": "Lemonade adds Gemma 4",
+        "Qwen3.5 系列": "Qwen3.5 family",
+        "395 社区": "395 community",
+        "社区适配": "Community port",
+        "项目自测": "Project test",
+        "代码提交": "Commit",
+        "S1 · Vulkan 长上下文分支": "S1 · Long-context Vulkan fork",
+        "兼容性测试": "Compatibility test",
+        "Strata 系列": "Strata family",
+        "社区横测": "Community comparison",
+        "社区引擎": "Community",
+        "Qwen4-35B-A3B 派生版": "Qwen4-35B-A3B variant",
+        "单路 512 token": "Single stream, 512 tokens",
+        "版本标签": "Version tag",
+        "短提示 kr4ckhe4d": "Short prompts kr4ckhe4d",
+        "Radeon Arena Strix Halo 榜单": "Radeon Arena Strix Halo leaderboard",
+        "Radeon Arena Strix Halo 投机解码": "Radeon Arena Strix Halo speculative decoding",
+        "Strata · Qwen4 引擎 0.1.79": "Strata · Qwen4 engine 0.1.79",
+        "llm.asm 适配 RDNA 3": "llm.asm adds RDNA 3 support",
+        "DeepSeek 发布公告": "DeepSeek announcement",
+        "AMD 部署指南": "AMD deployment guide",
+        "Google 发布公告": "Google announcement",
+        "Meta 发布公告": "Meta announcement",
+        "Ollama 版本页": "Ollama release",
+        "Qwen 团队博客": "Qwen team blog",
+        "AMD 驱动发布说明": "AMD driver release notes",
+        "AMD 技术博客": "AMD technical blog",
+        "AMD · Windows 扩容报告": "AMD · Windows memory report",
+        "OpenAI 发布公告": "OpenAI announcement",
+        "AMD · gpt-oss 首日报告": "AMD · gpt-oss launch report",
+        "lhl · pp / tg 汇总表": "lhl · pp / tg summary",
+        "AMD 使用案例": "AMD use case",
+        "AMD 版本说明": "AMD release notes",
+        "Qwen 官方发布记录": "Qwen release log",
+        "visorcraft · 七后端测试": "visorcraft · Seven backends",
+        "AMD 首日支持公告": "AMD launch support",
+        "AMD ROCm · UMA 实测": "AMD ROCm · UMA benchmark",
+        "HIP EP 版本页": "HIP EP release",
+        "llama.cpp · #26663 复测": "llama.cpp · #26663 retest",
+        "AMD · Qwen3.8 首日测试": "AMD · Qwen3.8 launch tests",
+        "Ember · 候选版测试": "Ember · Release candidate",
+        "Ember · 分负载测试": "Ember · Workload tests",
+        "Peonist · 初始提交": "Peonist · Initial commit",
+        "Paiton · Qronos 版本页": "Paiton · Qronos release",
+        "tomasreminek · 深度测试": "tomasreminek · Context sweep",
+        "Paiton · 9 月单卡对照": "Paiton · September single-card comparison",
+        "Gufo · 发布记录": "Gufo releases",
+        "Paiton · 262K 报告": "Paiton · 262K report",
+        "lessing-systems · 任务与速度": "lessing-systems · Tasks and speeds",
+        "Strata · zihaomu 的原始记录": "Strata · zihaomu’s original log",
+        "TensorFold · gfx1151 验证": "TensorFold · gfx1151 validation",
+        "Strix Halo 社区记录": "Strix Halo community log",
+        "Rulith · 发布记录": "Rulith releases",
+        "Rulith · 实测日志": "Rulith · Benchmark log",
+        "HRX 发布记录": "HRX releases",
+        "TensorFold · Strix Halo 测试配方": "TensorFold · Strix Halo test setup",
+        "Taranis · Strix Halo 对照": "Taranis · Strix Halo comparison",
+        "Talus · 发布记录": "Talus releases",
+        "vahpetr · v73 分深度测试": "vahpetr · v73 context sweep",
+        "tomasreminek · Talus 联合测试": "tomasreminek · Talus joint test",
+        "shawnshekari · Decode 图": "shawnshekari · Decode chart",
+        "AMD 技术文章": "AMD technical article",
+        "Johnny-dai-git · 三引擎对照": "Johnny-dai-git · Three engines",
+        "huppiflupp · 11 月 17 日 CSV": "huppiflupp · Nov 17 CSV",
+        "chandotnet · 单机引擎对照": "chandotnet · Single-machine comparison",
+        "chandotnet · hipEngine 小节": "chandotnet · hipEngine section",
+        "chandotnet · 同权重对照": "chandotnet · Same-weight test",
+        "llama.cpp 版本页": "llama.cpp release",
+        "Spark · 初始提交": "Spark · Initial commit",
+        "AMD 开发者社区 · MANITO": "AMD developer community · MANITO",
+        "RAD · Radeon 8060S 实测": "RAD · Radeon 8060S tests",
+        "huppiflupp · 12 月 3 日 CSV": "huppiflupp · Dec 3 CSV",
+        "PolyStrata 版本页": "PolyStrata release",
+        "kyuz0 · Radiance 配置": "kyuz0 · Radiance setup",
+        "Lemonade 版本页": "Lemonade release",
+        "Crucible · 发布记录": "Crucible releases",
+        "Peonist · 0.22.0 测速条件": "Peonist · 0.22.0 test setup",
+        "chandotnet · 12 月 6 日复测": "chandotnet · Dec 6 retest",
+        "sergeant82d · 原始测试及脚本": "sergeant82d · Raw tests and scripts",
+        "FastFlow 版本页": "FastFlow release",
+        "sergeant82d · 补测及原始数据": "sergeant82d · Follow-up and raw data",
+        "Gufo · 草稿头对照": "Gufo · Draft head comparison",
+        "hon6 · 多路测试": "hon6 · Concurrency tests",
+        "AMD · Qwen4 技术报告": "AMD · Qwen4 technical report",
+        "Talus · 2.0 桌面机实测": "Talus · 2.0 desktop tests",
+        "RAD · 单卡长上下文报告": "RAD · Single-card long-context report",
+        "kr4ckhe4d · 6 位对照与日志": "kr4ckhe4d · 6-bit tests and logs",
+        "hyukudan · 单请求测试": "hyukudan · Single-request tests",
+        "Radeon Arena · 榜单条件": "Radeon Arena · Leaderboard setup",
+        "Radeon Arena · 投机解码": "Radeon Arena · Speculative decoding",
+        "Radeon Arena · 单卡 Radiance": "Radeon Arena · Single-card Radiance",
+        "Radeon Arena · 单卡 Strata": "Radeon Arena · Single-card Strata",
+        "Strata · 应用与引擎版本": "Strata · App and engine versions",
+        "llm.asm · gfx1100 报告": "llm.asm · gfx1100 report",
+        "chandotnet · 12 月 14 日复测": "chandotnet · Dec 14 retest",
+        "Saber · 版本页单卡结果": "Saber · Single-card release results",
+        "Paiton · 300 W 报告及 HTML": "Paiton · 300 W report and HTML",
+        "Crucible · 四模型测试": "Crucible · Four models",
+        "Max · @TheTokenVoyager 原帖": "Max · @TheTokenVoyager’s original post",
+        "LM Studio 0.3.15 · llama.cpp 1.30.1\nIQ4_XS · 32K 窗口 · Ubuntu 24.04": "LM Studio 0.3.15 · llama.cpp 1.30.1\nIQ4_XS · 32K window · Ubuntu 24.04",
+        "LM Studio · llama.cpp / Vulkan\n128 GB 统一内存 · Windows": "LM Studio · llama.cpp / Vulkan\n128 GB unified memory · Windows",
+        "llama.cpp · Framework Desktop 工程机\nUD-Q4_K_XL · llama-bench tg128": "llama.cpp · Framework Desktop prototype\nUD-Q4_K_XL · llama-bench tg128",
+        "kyuz0 容器 · llama.cpp b8192\nUD Q6_K_XL · Beelink GTR9 Pro · 128 GB": "kyuz0 container · llama.cpp b8192\nUD Q6_K_XL · Beelink GTR9 Pro · 128 GB",
+        "Ollama 0.18.2 · ROCm 容器\n16 GB 显存 · Ubuntu 24.04": "Ollama 0.18.2 · ROCm container\n16 GB VRAM · Ubuntu 24.04",
+        "Ollama 0.20.x · ROCm · Q4_K_M\nUbuntu 24.04 · 128 GB 统一内存": "Ollama 0.20.x · ROCm · Q4_K_M\nUbuntu 24.04 · 128 GB unified memory",
+        "llama.cpp b10298 · Q4_K_M\n16 GB 显存 · Windows 11 · tg128": "llama.cpp b10298 · Q4_K_M\n16 GB VRAM · Windows 11 · tg128",
+        "Ember 2026.8.24 RC · gfx1151\n85.3 GiB 权重 · 每项三次取中位数": "Ember 2026.8.24 RC · gfx1151\n85.3 GiB weights · Median of three runs",
+        "Halogen 0.11.0 · W4B + 对齐权重\nMTP · 131,072 上下文 · 输出 256 token": "Halogen 0.11.0 · W4B + aligned weights\nMTP · 131,072 context · 256 tokens out",
+        "Paiton · MXFP4 · FP8 DFlash2\nBetterBench 0.6.0 · 8K 窗口 · 单流加权": "Paiton · MXFP4 · FP8 DFlash2\nBetterBench 0.6.0 · 8K window · Single stream, weighted",
+        "Paiton r2 · W3A4 · R9700 300 W\nBetterBench 0.6.0 · 单流加权解码": "Paiton r2 · W3A4 · R9700 300 W\nBetterBench 0.6.0 · Weighted single-stream decode",
+        "Halogen 0.16.2 · IQ4_XS · 单流\n128 GB · Ubuntu 24.04 · 温度 1.0 · medium": "Halogen 0.16.2 · IQ4_XS · Single stream\n128 GB · Ubuntu 24.04 · Temp 1.0 · medium",
+        "Strata 0.1.40.3 实验版 · Linux\nGSQ-RCO IQ3_S · 每档 3 轮中位数": "Strata 0.1.40.3 experimental · Linux\nGSQ-RCO IQ3_S · Median of 3 runs per depth",
+        "Rulith 0.6.8 · Windows 11 · 140 W\nEXL3 4.05 bpw · MTP 3 · 贪心解码": "Rulith 0.6.8 · Windows 11 · 140 W\nEXL3 4.05 bpw · MTP 3 · Greedy",
+        "TensorFold · 7c068895 · 原生 HIP\n128 GB · 128K 窗口 · MTP 3 · 单路": "TensorFold · 7c068895 · Native HIP\n128 GB · 128K window · MTP 3 · Single stream",
+        "五引擎对照 · UD-IQ4_XS · MTP\n128 GiB · Linux · 每条输出 256 token": "Five engines · UD-IQ4_XS · MTP\n128 GiB · Linux · 256 tokens per reply",
+        "S1 v73 · llama.cpp Vulkan / RADV\ni1-Q4_K_M 派生版 · MTP · KV Q8_0": "S1 v73 · llama.cpp Vulkan / RADV\ni1-Q4_K_M variant · MTP · KV Q8_0",
+        "Talus 0.1.3 · Strata 0.1.56 前端\nUD-IQ4_XS 派生版 · MTP · INT8 KV": "Talus 0.1.3 · Strata 0.1.56 UI\nUD-IQ4_XS variant · MTP · INT8 KV",
+        "Strixite 0.7.0 · 4/8 位混合权重\n单请求 · 128 GB · 新提示 · 两次中位数": "Strixite 0.7.0 · Mixed 4/8-bit weights\nSingle request · 128 GB · Fresh prompts · Median of two",
+        "GMKtec EVO-X3 · 128 GB · Ubuntu 26.04.1\nMTP · 贪心 · 关闭思考 · 三条短提示均值": "GMKtec EVO-X3 · 128 GB · Ubuntu 26.04.1\nMTP · Greedy · Thinking off · Mean of three short prompts",
+        "halobox-gdn · llama.cpp Vulkan\nUD-IQ4_XS · MTP 3 · 48K 词表 · 32K 窗口": "halobox-gdn · llama.cpp Vulkan\nUD-IQ4_XS · MTP 3 · 48K vocabulary · 32K window",
+        "Halogen 0.21.0 · HT4 · 262K 上下文\n128 GB · 约 85 W · 三台机器分别单路测试": "Halogen 0.21.0 · HT4 · 262K context\n128 GB · ~85 W · Single stream on each of three systems",
+        "Loom 0.2.0 与 llama.cpp b11344 Vulkan\n相同 Q4_K_M · 写代码 · 贪心 · 关闭思考": "Loom 0.2.0 vs llama.cpp b11344 Vulkan\nSame Q4_K_M · Code · Greedy · Thinking off",
+        "Spark / HRX Loom 与 llama.cpp b12833\nIQ3_S · MTP · 128K 提示 · Ubuntu": "Spark / HRX Loom vs llama.cpp b12833\nIQ3_S · MTP · 128K prompt · Ubuntu",
+        "RAD · Windows 11 · Radeon 8060S\nQAD-Q4_0 · ROCm 7.1 · 2K 窗口": "RAD · Windows 11 · Radeon 8060S\nQAD-Q4_0 · ROCm 7.1 · 2K window",
+        "Gufo 0.39.0 · HIP · UD-Q4_K_XL\n单路 · 16K 窗口 · 新写代码 · 温度 0": "Gufo 0.39.0 · HIP · UD-Q4_K_XL\nSingle stream · 16K window · New code · Temp 0",
+        "Halogen 0.22.0 · HT4 · 单流 · 约 85 W\n输入 3,840 · 输出 3,200 · 每机两轮均值": "Halogen 0.22.0 · HT4 · Single stream · ~85 W\n3,840 in · 3,200 out · Two runs per system, averaged",
+        "Halogen 与 Gufo · Framework Desktop\n贪心 · 关闭思考 · 正反顺序各测一次取均值": "Halogen vs Gufo · Framework Desktop\nGreedy · Thinking off · Mean of both test orders",
+        "Gufo 0.40.0 · MTP · 单请求\nMS-S1 MAX · 128 GB · Ubuntu 26.04": "Gufo 0.40.0 · MTP · Single request\nMS-S1 MAX · 128 GB · Ubuntu 26.04",
+        "Gufo · UD-Q4_K_XL · 单用户短回答\n21 条提示 · 输出 384 token · 贪心 · 关闭思考": "Gufo · UD-Q4_K_XL · Single-user short replies\n21 prompts · 384 tokens out · Greedy · Thinking off",
+        "hon6 · llama.cpp 分支 · HIP + MTP\n单路 · 输出 512 token · 同机同模型": "hon6 · llama.cpp fork · HIP + MTP\nSingle stream · 512 tokens out · Same system and model",
+        "ONNX Runtime · HIP EP e51f6e6 · INT4\n128 GB 统一内存 · Windows 11": "ONNX Runtime · HIP EP e51f6e6 · INT4\n128 GB unified memory · Windows 11",
+        "RAD 0.77.2 · Linux · 新写代码\nDFlash2 · F16 KV · 温度 0 · 冷提示": "RAD 0.77.2 · Linux · New code\nDFlash2 · F16 KV · Temp 0 · Cold prompts",
+        "Radiance 2.8.0 与 llama.cpp 分支 · 短提示\n80K 窗口 · 贪心 · 关闭思考": "Radiance 2.8.0 vs llama.cpp fork · Short prompts\n80K window · Greedy · Thinking off",
+        "Strix Halo Engine Lab · HIP · Q4_K\nFAST · 原生 MTP · 单机单请求": "Strix Halo Engine Lab · HIP · Q4_K\nFAST · Native MTP · One node, one request",
+        "Radiance、Strata 等四引擎 · 单请求\nStrix Halo · 榜单提示 · 关闭投机解码": "Four engines incl. Radiance and Strata · Single request\nStrix Halo · Leaderboard prompt · Speculation off",
+        "Radiance、Strata 与 llama.cpp · 单请求\n代码、文章、解释和 SQL · 最多输出 512 token": "Radiance, Strata and llama.cpp · Single request\nCode, prose, explanation and SQL · Up to 512 tokens",
+        "Radiance · IQ4R-V4 · 单请求\n代码、文章、解释和 SQL · 最多输出 512 token": "Radiance · IQ4R-V4 · Single request\nCode, prose, explanation and SQL · Up to 512 tokens",
+        "Strata · 单请求 · 四项任务\n代码、文章、解释和 SQL · 最多输出 512 token": "Strata · Single request · Four tasks\nCode, prose, explanation and SQL · Up to 512 tokens",
+        "llm.asm · RDNA3 手写汇编\nQ4_K_M · amdgpu / KFD · Linux 7.3": "llm.asm · Hand-written RDNA 3 assembly\nQ4_K_M · amdgpu / KFD · Linux 7.3",
+        "Halogen 0.22.4 · HT4 · 128 GB\nFramework Desktop · Fedora 44 · 客户端": "Halogen 0.22.4 · HT4 · 128 GB\nFramework Desktop · Fedora 44 · Client-side",
+        "Saber 26.12.4.1 · 单卡 300 W\nFITQ v1.0.3 · D-Flash 2 t6 · TP=1": "Saber 26.12.4.1 · One card at 300 W\nFITQ v1.0.3 · D-Flash 2 t6 · TP=1",
+        "Paiton r2.4 · 单卡 300 W\nBetterBench 26.12.1.1 · 单流加权解码": "Paiton r2.4 · One card at 300 W\nBetterBench 26.12.1.1 · Weighted single-stream decode",
+        "Crucible 0.44.28 · EXL3 4.08 bpw HQ\n单流 · ROCm 10.2 · 持续 120 W": "Crucible 0.44.28 · EXL3 4.08 bpw HQ\nSingle stream · ROCm 10.2 · Sustained 120 W",
+        "Crucible 0.44.28 · EXL3 4.05 bpw\n单流 · ROCm 10.2 · 持续 120 W": "Crucible 0.44.28 · EXL3 4.05 bpw\nSingle stream · ROCm 10.2 · Sustained 120 W",
+        "Crucible 0.44.28 · EXL3 4.09 bpw\n单流 · ROCm 10.2 · 持续 120 W": "Crucible 0.44.28 · EXL3 4.09 bpw\nSingle stream · ROCm 10.2 · Sustained 120 W",
+        "Crucible 0.44.28 · EXL3 2.60 bpw\n单流 · ROCm 10.2 · 持续 120 W": "Crucible 0.44.28 · EXL3 2.60 bpw\nSingle stream · ROCm 10.2 · Sustained 120 W",
+        "六引擎横测 · BetterBench 26.12.1.1\n单卡 32 GB · 210 W · 256K 窗口 · 视觉开启": "Six engines · BetterBench 26.12.1.1\nOne 32 GB card · 210 W · 256K window · Vision on",
+        "Crucible 0.44.31 · EXL3 1.60 bpw\n单流 · 2,048 输入 · 每轮两条 80 token": "Crucible 0.44.31 · EXL3 1.60 bpw\nSingle stream · 2,048 in · Two 80-token replies per run",
+        "Super Roc 0.26.0 · ROCmFP4 + overlay\nDFlash2 + MTP · 冷缓存 · 输出 256 token": "Super Roc 0.26.0 · ROCmFP4 + overlay\nDFlash2 + MTP · Cold cache · 256 tokens out",
+        "生成速度上限": "Peak decode",
+        "代码 · 常规": "Code · Standard",
+        "代码 · 投机": "Code · Speculative",
+        "字母序列 · 常规": "Letters · Standard",
+        "字母序列 · 投机": "Letters · Speculative",
+        "短提示": "Short prompt",
+        "约 32K": "~32K",
+        "约 64K": "~64K",
+        "约 126K": "~126K",
+        "参考后端": "Reference backend",
+        "262K 窗口 · FP8 KV": "262K window · FP8 KV",
+        "65K 窗口 · 4-bit KV": "65K window · 4-bit KV",
+        "文章": "Prose",
+        "代码": "Code",
+        "推理": "Reasoning",
+        "52K 上下文": "52K context",
+        "1K 输入": "1K input",
+        "4K 输入": "4K input",
+        "32K 输入": "32K input",
+        "128K 输入": "128K input",
+        "英文提示": "English prompt",
+        "德文提示": "German prompt",
+        "代码提示": "Code prompt",
+        "短问答": "Short Q&A",
+        "86K 上下文": "86K context",
+        "写代码 · 600 token": "Code · 600 tokens",
+        "MLX 4-bit · 代码": "MLX 4-bit · Code",
+        "MLX 4-bit · 对话": "MLX 4-bit · Chat",
+        "oQ4e · 代码": "oQ4e · Code",
+        "oQ4e · 对话": "oQ4e · Chat",
+        "oQ4e mix5 · 代码": "oQ4e mix5 · Code",
+        "oQ4e mix5 · 对话": "oQ4e mix5 · Chat",
+        "Taranis · 42 个补丁": "Taranis · 42 patches",
+        "原版 llama.cpp": "Stock llama.cpp",
+        "32K 上下文": "32K context",
+        "262K 上下文": "262K context",
+        "1M 上下文": "1M context",
+        "约 2K": "~2K",
+        "约 8K": "~8K",
+        "约 66K": "~66K",
+        "约 126.6K": "~126.6K",
+        "120K 上下文": "120K context",
+        "250K 上下文": "250K context",
+        "350K 上下文": "350K context",
+        "481K 上下文": "481K context",
+        "Halogen 0.18.18 · 原生 v2": "Halogen 0.18.18 · Native v2",
+        "三项均值": "Mean of three",
+        "写代码": "Coding",
+        "德语散文": "German prose",
+        "推理过程": "Reasoning trace",
+        "写文章": "Prose generation",
+        "编辑文件": "File editing",
+        "约 28.8K 后写文章": "Prose after ~28.8K",
+        "HTTP 单路生成": "HTTP single stream",
+        "串行 · bench": "Serial · bench",
+        "启用草稿 · sweep tg128": "Draft on · sweep tg128",
+        "Loom · 无草稿": "Loom · Draft off",
+        "llama.cpp · 无草稿": "llama.cpp · Draft off",
+        "Spark · 128K 专用包": "Spark · 128K build",
+        "短提示 · 下限": "Short prompt · Min",
+        "短提示 · 上限": "Short prompt · Max",
+        "关闭草稿": "Draft off",
+        "贪心 · 两机较低值": "Greedy · Lower of two systems",
+        "贪心 · 两机较高值": "Greedy · Higher of two systems",
+        "采样 · 两机较低值": "Sampling · Lower of two systems",
+        "采样 · 两机较高值": "Sampling · Higher of two systems",
+        "Halogen 0.22.0 · 文章": "Halogen 0.22.0 · Prose",
+        "Gufo 0.40 · 文章": "Gufo 0.40 · Prose",
+        "Halogen 0.22.0 · 代码": "Halogen 0.22.0 · Code",
+        "Gufo 0.40 · 代码": "Gufo 0.40 · Code",
+        "Halogen 0.22.0 · 编辑": "Halogen 0.22.0 · Edits",
+        "Gufo 0.40 · 编辑": "Gufo 0.40 · Edits",
+        "约 1K · 单请求": "~1K · Single request",
+        "约 16K · 单请求": "~16K · Single request",
+        "约 64K · 单请求": "~64K · Single request",
+        "短对话": "Short chat",
+        "Agent 会话": "Agent session",
+        "旧版 MTP": "Previous MTP",
+        "新版内置 MTP": "New built-in MTP",
+        "新版独立 Q8_0": "New separate Q8_0",
+        "原版 llama.cpp · 代码": "Stock llama.cpp · Code",
+        "hon6 · 代码": "hon6 · Code",
+        "原版 llama.cpp · 文章": "Stock llama.cpp · Prose",
+        "hon6 · 文章": "hon6 · Prose",
+        "常规解码": "Standard decode",
+        "MTP 多词预测": "MTP multi-token prediction",
+        "DFlash2 投机解码": "DFlash2 speculation",
+        "对话混合": "Chat mix",
+        "代码混合": "Code mix",
+        "编辑混合": "Edit mix",
+        "约 32K 深度": "~32K depth",
+        "Radiance · 自适应 MTP": "Radiance · Adaptive MTP",
+        "2.8.0 · IQ6R · 最多 6 步": "2.8.0 · IQ6R · Up to 6 steps",
+        "IQ4R-V4 · 关闭投机解码": "IQ4R-V4 · Speculation off",
+        "UD-Q4_K_XL · 关闭投机解码": "UD-Q4_K_XL · Speculation off",
+        "UD-Q4_K_M · 关闭投机解码": "UD-Q4_K_M · Speculation off",
+        "默认配置 · 关闭投机解码": "Defaults · Speculation off",
+        "Radiance · 关闭": "Radiance · Off",
+        "IQ4R-V4 · 四项任务": "IQ4R-V4 · Four tasks",
+        "Strata · 关闭": "Strata · Off",
+        "UD-Q4_K_XL · 四项任务": "UD-Q4_K_XL · Four tasks",
+        "llama.cpp · 关闭": "llama.cpp · Off",
+        "四项任务": "Four tasks",
+        "关闭投机解码": "Speculation off",
+        "DFlash2 · 3 步": "DFlash2 · 3 steps",
+        "DFlash2 · 7 步": "DFlash2 · 7 steps",
+        "UD-Q4_K_XL · 关闭": "UD-Q4_K_XL · Off",
+        "Ultra · 关闭": "Ultra · Off",
+        "生成 127 tokens": "127 tokens out",
+        "工具调用复制文件": "Copy file via tool call",
+        "单流中位数": "Single-stream median",
+        "3-bit · 窗口 499,712": "3-bit · 499,712 window",
+        "4-bit · 窗口 262,144": "4-bit · 262,144 window",
+        "常规 · 贪心": "Standard · Greedy",
+        "常规 · 采样": "Standard · Sampling",
+        "MTP-7 · 贪心": "MTP-7 · Greedy",
+        "MTP-7 · 采样": "MTP-7 · Sampling",
+        "DFlash2 · 贪心": "DFlash2 · Greedy",
+        "DFlash2 · 采样": "DFlash2 · Sampling",
+        "MTP-3 · 贪心": "MTP-3 · Greedy",
+        "MTP-3 · 采样": "MTP-3 · Sampling",
+        "W4A8 4-bit FNQ · 210 W 加权": "W4A8 4-bit FNQ · 210 W weighted",
+        "FITQ v1.0.3 · 210 W 加权": "FITQ v1.0.3 · 210 W weighted",
+        "UD-Q4_K_XL · 210 W 加权": "UD-Q4_K_XL · 210 W weighted",
+        "EXL3 4.36 bpw · 210 W 加权": "EXL3 4.36 bpw · 210 W weighted",
+        "IQ4R-V4 .rad · 210 W 加权": "IQ4R-V4 .rad · 210 W weighted",
+        "UD-Q4_K_XL trunk · 210 W 加权": "UD-Q4_K_XL trunk · 210 W weighted",
+        "DSpark 5 · 贪心": "DSpark 5 · Greedy",
+        "DSpark 5 · 采样": "DSpark 5 · Sampling",
+        "1,576 输入": "1,576 input",
+        "13,394 输入": "13,394 input",
+        "26,831 输入": "26,831 input",
+        "六条代码提示均值": "Mean of six code prompts",
+        "全部硬件": "All hardware",
+        "引擎与工具": "Engines & tools",
+        "实测速度": "Benchmarks",
+        "年表": "Timeline"
+      };
+      const englishNotes = {
+        "r1": "DeepSeek also released distilled Qwen and Llama models. Sizes from 1.5B to 70B let users choose a model that fits their GPU memory.",
+        "lm": "AMD recommends LM Studio 0.3.8 or later. Its full GPU offload chart pairs the RX 7900 XTX with Qwen 32B and the 64 GB and 128 GB versions of the 395 with Llama 70B.",
+        "gem3": "Google released 1B, 4B, 12B and 27B models. Later HIP EP benchmarks on Strix Halo included the instruction-tuned 4B model.",
+        "l4": "Scout is a mixture-of-experts model. Memory must hold all 109B parameters, though each token activates only 17B.",
+        "oll6": "The release notes list Llama 4 and Qwen3. This date comes from GitHub. Model release dates follow the teams’ own announcements.",
+        "q3": "Qwen3 launched with dense and mixture-of-experts models. This timeline covers 30B-A3B on the 7900 XTX and 8B and 14B on the 9070 XT.",
+        "may": "These LM Studio runs used the same card and weights. The backend changed, and Flash Attention was off in both runs.",
+        "roc64": "This release of Radeon Software for Linux ships with ROCm 6.4.2. The compatibility list includes the RX 9070 XT and RX 7900 XTX.",
+        "vk": "An AMD preview driver and LM Studio expanded the memory available to llama.cpp’s Vulkan backend on Windows. A 128 GB 395 could now load Llama 4 Scout locally.",
+        "scout": "AMD reported this peak speed. The model has 109B total parameters and activates about 17B per step. AMD did not specify the quantization or context length.",
+        "oss": "Both sizes launched on the same day. AMD demonstrated 20B on the RX 9070 XT and 120B on a 128 GB Ryzen AI Max+ 395.",
+        "oll11": "Ollama added support for gpt-oss 20B and 120B. AMD’s launch demo used LM Studio. Community benchmarks with Ollama followed.",
+        "oss120": "AMD published a local deployment report on launch day. The peak comes from repeated runs of a fixed short prompt. The report also covers 20B on the RX 9070 XT.",
+        "framework": "lhl published separate tables for the best prefill and decode configurations. Both numbers here are decode rates. Backend and settings varied. The date is the report update.",
+        "win": "AMD announced native PyTorch support on Windows and Linux for selected Radeon RX 7000, RX 9000 and Ryzen AI devices. Coverage varies by OS and release.",
+        "lem": "AMD demonstrated coding with Qwen3-Coder on Radeon and loading large models on a 128 GB Ryzen AI Max+ 395.",
+        "roc72": "AMD updated Linux support for Radeon and Ryzen. The driver compatibility list includes the RX 7900 XTX and RX 9070 XT.",
+        "q35": "This date marks the release of 35B-A3B, 122B-A10B and 27B. The 9B model followed on March 2. Both AMD platforms later had public benchmarks.",
+        "visor": "Four of visorcraft’s seven containers used the same build. Values are three-run llama-bench tg128 means. AMDVLK decoded faster but reached just 358.27 tok/s in pp512.",
+        "oll18": "A community benchmark used this ROCm container to test several sizes of gpt-oss and Qwen on the RX 9070 XT.",
+        "march26": "The author warmed up each of three models before streaming on the same machine. The date comes from the March update to the v4b report. Test dates and quantizations were unspecified.",
+        "gem4": "AMD published launch-day instructions for LM Studio and Lemonade, including a preview llama.cpp ROCm package for the Radeon 8060S.",
+        "lemon4": "AMD showed how to point Lemonade at an architecture-specific preview build of llama.cpp for ROCm. The example used the gfx1151 package for the Radeon 8060S.",
+        "q36": "The 35B-A3B model launched on April 16 and the 27B model on April 22. The 395 community later tested Vulkan, different draft lengths and vocabulary pruning.",
+        "may26": "The 35B variant uses a mixture of experts. Both 9B and 35B ran entirely on the integrated GPU. For 122B, the GPU handled 61% and the CPU handled the rest.",
+        "hip1": "The project’s first tag used the name MorphiZen EP. It provided an ONNX Runtime execution provider for gfx1151 on Windows.",
+        "aug26": "The August 7 retest used a Ryzen 7 7800X3D and 32 GB of system RAM. The author ran each configuration twice. Drivers and builds can affect the outcome.",
+        "q38": "AMD tested Vulkan and multi-token prediction on the 395 with this dense 27B model. The community also developed Spark specifically for this model on the RX 9070 XT.",
+        "aug395": "AMD allocated 64 GB to the GPU and averaged at least three runs. This is the upper end of the preliminary results for the dense 27B model.",
+        "emberCode": "Ember is a C engine for DeepSeek-V4-Flash on Strix Halo. The date marks the test of the 2026.8.24 release candidate.",
+        "ember": "On the same 395, regular letter sequences were easier to predict. These release candidate results did not go through the project’s formal certification process.",
+        "flash": "This mixture-of-experts model previewed the Qwen4 architecture. The 395 community built dedicated servers and extended a single Vulkan session to a million tokens.",
+        "hg1": "Peonist released a dedicated server for the Radeon 8060S on Strix Halo. The first version ran Qwen3.8-Flash-Next. The container image and weights are separate downloads.",
+        "paiton13": "Eliovp-BV released Qwen3.8-27B Qronos W4A16 for the R9700. Later MXFP4 tests used different weights and a different drafter. The release notes document accuracy loss in the early fast decode path.",
+        "hgDepth": "These are mean decode speeds grouped by actual prompt length. The author also documented cases where MTP and serial outputs differed at the byte level.",
+        "paitonSep": "Both runs used identical weights, HIP settings and 5 GiB caches with up to 128 output tokens per request. Eight clients reached 281.90 and 154.78 tok/s in total. The report includes settings, JSON and HTML.",
+        "gufo1": "The first public development build offered native HIP kernels for Strix Halo, with support for Qwen3.8-27B, Flash-Next and DeepSeek-V4-Flash.",
+        "paiton27": "Twenty runs per category at temperature 0.7 with thinking off. KV precision and cache settings vary. The 262K figure is the serving window. Prefill reached 2,395 tok/s on about 184K input tokens.",
+        "hgAgent": "Swift generated tokens more slowly but finished agent tasks sooner. Both variants completed all 12 tasks in three trials each. Swift averaged 40.4 seconds per task and the base model averaged 53.3.",
+        "strataFlash": "zihaomu tested a single 32 GB R9700 on a dual EPYC 9334 host. Each run read the full input and generated 256 tokens with warm file and expert caches on a fixed experimental build.",
+        "s1": "vahpetr shared a 395 fork in the llama.cpp discussions. Sparse attention, MTP and disk caching let a 128 GB system hold a single 1M-token context.",
+        "tensorHip": "The team checked three Qwen models on a BOSGAME M5 with an 8060S. Qwen3.5-9B and Qwen3.6-35B-A3B passed repeated HTTP tests. Qwen3.8-27B failed three times. The results apply only to this build.",
+        "strata": "A community report recorded Qwen3.6-35B-A3B running on Strata’s own inference backend on the 395. The timeline uses the benchmark date.",
+        "oct": "Three inputs used identical settings. Speculative acceptance varied with content, as did throughput. The timeline highlights the English prompt.",
+        "rulithApp": "This local Windows server was formerly called Strix Llama. It adapts llama.cpp to load Flash-Next EXL3 weights on the 395.",
+        "rulith": "The integrated GPU received 64 GB of the system’s 128 GB. Each run started a fresh server. Short Q&A and long prompts ran three times each, and coding ran four times with 84% draft acceptance.",
+        "loom": "The first release included a compiler, runtime and tools for x86-64 Linux and Windows. Community developers later used it for engines tailored to a single card and model.",
+        "tensorFlash": "The Ryzen AI Max+ 395 ran with prompt caching off. Results are medians across two server starts. Dense layer bit widths differed. mix5 led on code, while 4-bit led on chat. The date follows the recipe commit.",
+        "taranis": "Only the 395 results are included. Five prompts ran three times apiece, timed from first to last chunk. The main GGUF had a common source, but draft and cache precision differed. Taranis was retested Nov 2, the others Oct 31.",
+        "talus1": "A Rust engine for Strix Halo. The community paired it with Strata’s vision frontend so that Strata could accept images while Talus generated text.",
+        "s1run": "The author filled one stream continuously and reported the slowest of three 128-token windows. A private draft head with a 65,536-token vocabulary may limit reproducibility. The date follows the v73 report.",
+        "talusDepth": "Strata handled images and Talus generated text. The draft head came from the original BF16 checkpoint, while the server used modified weights. Generated content can change acceptance at each depth.",
+        "strixite": "This series comes from the 0.7.0 curve in the project’s version comparison. Some lookup tables were on SSD, allowing a single 395 to handle long sessions. The date follows the release.",
+        "hip53": "This version added sparse attention and other operators for Qwen3.8-Flash-Next, optimized INT4 prefill on gfx1151 and included offline tuning tables for the RX 9070 XT.",
+        "fast13": "FastFlow added an integrated GPU path via HIP EP alongside NPU support. AMD’s HIP EP 0.5.3 test on Strix Halo reached 67.04 tok/s with Qwen3.5 35B-A3B and a 2,048-token input.",
+        "trio": "All three UD runs used the same Unsloth UD-Q4_K_XL weights. Halogen v2 used its own weights. Engines ran one at a time without repeating prompts. Date of publication.",
+        "gdn": "huppiflupp modified the halo-box decode kernel. Each request generated 512 tokens on one stream at temperature 0 with thinking off. The mean comes from the report.",
+        "loom3": "Common launchers can discover Loom Serve and connect OpenAI-compatible clients. Models can also stream weights while the device is working.",
+        "hg207": "MTP and prompt lookup can reuse existing text. File editing involves extensive copying and ran faster than writing fresh prose. The llama.cpp baseline used a different quantization.",
+        "hipEngine": "The author also measured 84.6 tok/s across four streams. The figure near 800 tok/s in the report measures prefill, a separate stage from response generation.",
+        "hg27": "Qwen3.8-27B moved from a separate distribution into the Flash-Next image. The update switched checkpoints and added support for images and LoRA adapters.",
+        "hg27run": "Each result averages three 395 systems. The tests used bench and sweep respectively. The older build also used different weights. The date follows the 0.21.0 announcement.",
+        "ornith": "Client-side measurements on a Framework Desktop, taking the faster of two runs. Loom without drafting led prefill at 2,920 tok/s with about 7,200 tokens.",
+        "b128": "The Spark author used this prebuilt Ubuntu Vulkan package as a baseline for long-context decode on the same 9070 XT with the same GGUF file.",
+        "sparkCode": "The first commit targeted an RX 9070 XT 16 GB and Qwen3.8-27B. Spark builds on AMD HRX Loom and ships a separate package for long contexts.",
+        "spark": "Same RX 9070 XT and GGUF file. These are medians of three decode runs. At 89K context, the two rates were 40.1 and 62.7 tok/s.",
+        "tensor138": "On Strix Halo, Qwen3.8-27B 4-bit matched 1.3.7 in output and speed. On Dec 15, the community tested this build with Qwen4 EXL3 on a single R9700.",
+        "rad35": "RAD extended ROCm architecture support. The project ran LFM3-1.7B on gfx1151 using a native Windows 11 build. The report identifies only the integrated GPU.",
+        "radWin": "Short prompts used 20 to 26 tokens. The report gives a range of decode speeds. At 492 input tokens, prefill was 2,461.8 tok/s and the first token took 199.9 ms. The date follows the first report commit.",
+        "inkling": "The same prompt produced identical 1,000-token replies. File rewrites trigger prompt lookup, so only fresh code generation is included.",
+        "q4": "The date comes from Qwen’s official weight release. Follow the links to tests on the 395, 7900 XTX and R9700, including six engines on the same R9700.",
+        "polyrel": "This version provides a HIP build for RDNA 3. Community testers later shared results for Qwen4-derived weights on the RX 7900 XTX.",
+        "gufo4": "Gufo added Qwen4-35B-A3B support and a DFlash2 drafter for Flash-Next. Community tests later compared quantization and cache settings on the same 395.",
+        "hip54": "AMD released this HIP EP package and an INT4 model for Qwen4. The benchmark article used main branch commit e51f6e6, which differs from the release package.",
+        "radianceHalo": "kyuz0 published a ROCm 10.1 container recipe. A 128 GB Strix Halo system handled 1,048,320 input and 256 output tokens with Qwen4 IQ8R-RTN and DFlash2. The report gives context capacity only.",
+        "lem4": "Strix Halo users can switch between the Loom build of Qwen4 and a llama.cpp GGUF build in the same Lemonade interface.",
+        "hg4": "The same image gained Qwen4-35B-A3B with native HT4 weights, lookup tables and a draft head. The first build supported text only. Version 0.22.2 added vision.",
+        "crucible4": "Crucible uses Rust and native HIP plugins. This release added two EXL3 weight sets for Qwen4 and improved batched decode. The date follows the GitHub release in UTC.",
+        "hgOfficial": "Two 128 GB systems ran independently. Coding and agent conversations were timed at the engine interface, excluding HTTP. Sampling used temperature 0.6, top-k 20 and top-p 0.95. A separate 64-stream greedy test totaled 436–449 tok/s.",
+        "hgGufo": "Halogen used HT4. Gufo used Q4_K_M and MTP. Gufo took the lead on edits, where it could copy earlier text. This test did not compare weight quality.",
+        "crucibleDepth": "The container ran alone with three slots configured. These single-request results have just one or two runs per cell. At 64K, prefill reached 3,142 tok/s and the first token took 16 seconds. Dated to the first report.",
+        "fast15": "FastFlow added Qwen4-35B-A3B. Users can pull the model from the command line or serve it locally through an OpenAI-compatible API.",
+        "poly": "SC117 modified weights on a 24 GiB discrete GPU. Each figure is the median of three runs for a different workload. The date is the test date in the report.",
+        "gufoDepth": "Q8 ran with prompt caching off. A follow-up Q4 test enabled caching and enlarged the window. Each prompt began with a random line. With one or two runs per cell, quantization alone cannot explain the gap. Dated to the follow-up.",
+        "gufoDraft": "Gufo lists a 128 GB Strix Halo system. Four modes ran in forward and reverse order. DFlash2 led on short answers. For summaries of roughly 30K input tokens, DFlash2 reached 107.9 tok/s and the built-in MTP led at 122.7 tok/s.",
+        "hon6": "A modified llama.cpp handled prefill and hand-written hon6t kernels handled decode. This is the single-stream result from the Dec 8 concurrency table, which omits quantization and repetition counts.",
+        "dec": "AMD reported three decode methods. DFlash2 used a single prompt and greedy generation of 256 tokens, averaged over three runs.",
+        "talus2": "Qwen4-35B-A3B defaults to DFlash2 and can switch to its own MTP head. The project also published chat, coding and editing results for several models.",
+        "radiance29": "StillDeadcode’s C++20 / HIP server ships distinct kernel libraries for Strix Halo and RDNA 4. The six-engine comparison used 2.9.0 with IQ4R-V4 weights. The single-card 6-bit comparison used 2.8.0. Dated to the Codeberg tag.",
+        "talusQ4": "The project used release defaults at about 125–148 W sustained. The 32K result averages two fresh server starts. Dated to the release.",
+        "radCode": "The project disabled prefix caching and cross-request suffix reuse. These figures cover new code at long context. The report also covers edits, verbatim recall and concurrent requests. Dated to the report update.",
+        "radianceQ6": "Both engines ran on the same R9700 with four short prompts, two rounds each and up to 512 output tokens. The 6-bit weights and KV precision differed. Radiance kept its n-gram table in host RAM. Each long-prompt depth had one reply.",
+        "lab": "hyukudan used stock power settings on a 128 GiB node. Only single-node results are included here. The report also covers two-node USB4 prefill and eight-client totals. The summary omits per-test run counts.",
+        "haloBase": "Radeon Arena repeated one prompt. Totals across 32 requests were 218, 56, 129 and 78 tok/s, respectively. Strata served up to four at once. Weights differed by engine. The figures were added in an update and retain the article date.",
+        "haloDraft": "With DFlash2, Radiance reached 159.2 tok/s on code and 70.0 on prose. Single-stream speed rose while throughput across 32 requests fell from 354 to 309 tok/s. The article specifies only Strix Halo. Dated to the article.",
+        "radianceDraft": "A single card ran with the n-gram table on disk. Seven steps led on single requests. Across 32 requests, seven steps delivered 1,173 tok/s and three steps led at 1,349 tok/s. Dated to the article.",
+        "strataDraft": "Tests toggled the MTP draft layer. UD-Q4_K_XL still made some predictions with drafting off. Ultra served one stream. The weights also behaved differently under concurrency. Dated to the article.",
+        "strata79": "Strata 0.2.30 shipped Qwen4 engine 0.1.79 for AMD GPUs on Windows and Linux. The app and engine use separate version numbers. The six-engine comparison lists the engine version.",
+        "asmCode": "The project merged dense Qwen3 inference for gfx1100. On the 7900 XTX it uses hand-written kernels and the Linux amdgpu / KFD interfaces.",
+        "assembly": "On the RX 7900 XTX, the author warmed up once and took the median of three runs. This experimental AMD path depends on the Linux driver. The report also covers Qwen3-0.6B.",
+        "paiton4": "This vLLM plugin targets a single 32 GB Radeon AI PRO R9700. The release includes 3-bit and 4-bit configurations. The project tested at 300 W and the six-engine community comparison ran at 210 W.",
+        "saber26": "GGZ14’s Rust engine for the R9700 supports FITQ, EXL3 v2 and D-Flash 2. The release lists single- and dual-card results. This entry uses the single-card TP=1 figures.",
+        "hg224": "Flash-Next and Qwen4 alternated on the same image, averaging two rounds each. These are the five Qwen4 generation tasks. The Dec 14 update did not retest 0.23.4, the latest version at the time.",
+        "saber300": "The project reported 656.3 tok/s across eight streams and 12,709 tok/s for 8K prefill on one card. A separate two-card test ran at 210 W per card.",
+        "paiton300": "The project disabled thinking and averaged runs in forward and reverse order. A separate community test used 4-bit weights at 210 W on a different host under different conditions.",
+        "rad84": "This release of metaspartan’s RAD expanded weight conversion to multiple output formats including GGUF. The community comparison used UD-Q4_K_XL. RAD and StillDeadcode’s Radiance are separate projects.",
+        "crucibleQ4": "Framework Desktop, 128 GB. Greedy decoding used temperature 0. Sampling settings varied by model. These are the Streams = 1 decode results. The report lists multi-stream throughput and 16K prefill separately.",
+        "crucibleFlash": "Framework Desktop, 128 GB. Greedy decoding used temperature 0. Sampling settings varied by model. These are the Streams = 1 decode results. The report lists multi-stream throughput and 16K prefill separately.",
+        "crucibleInk": "Framework Desktop, 128 GB. Greedy decoding used temperature 0. Sampling settings varied by model. These are the Streams = 1 decode results. The report lists multi-stream throughput and 16K prefill separately.",
+        "crucibleGlm": "Framework Desktop, 128 GB. Greedy decoding used temperature 0. Sampling settings varied by model. These are the Streams = 1 decode results. The report lists multi-stream throughput and 16K prefill separately.",
+        "six": "Each engine ran alone with cold prompts. Each task category had three warm-ups and ten timed runs. Medians were weighted by task. The engines used different weights. Figures come from the author’s chart. The six underlying HTML reports were unavailable.",
+        "crucibleDs": "Median of five paired runs, excluding the first token. The author observed different greedy output in all ten comparisons with default fast math. The two paths did not produce identical text. Dated to the release.",
+        "superRoc": "128 GB, ROCm 7.2.4 and temperature 0. The client sent one request at a time. Version 0.25.0 used only MTP and averaged 99.5 tok/s on the same coding prompts. Prompt content can also vary with length."
+      };
+      const term = (value) => englishTerms[value] ?? value;
+      const localized = new Map(entries.map((e) => {
+        const zh = { title: e.title, label: e.label, category: e.category, ref: e.ref, description: e.description };
+        if (e.stats) Object.assign(zh, { config: e.config, stats: e.stats, comparisonTerms: e.comparisonTerms });
+        const en = {
+          title: term(e.title), label: term(e.label), category: term(e.category), ref: term(e.ref),
+          description: englishNotes[e.id] ?? e.description,
+        };
+        if (e.stats) {
+          en.config = term(e.config);
+          en.stats = e.stats.map((values) => values.map((value, i) => i === 1 ? value : term(value)));
+          en.comparisonTerms = term(e.comparisonTerms);
+        }
+        return [e, { zh, en }];
+      }));
+
+      // Only bind the static markup. Dynamic records are redrawn from the same selection.
+      const bindings = [];
+      for (const attr of ['', 'aria-label', 'title', 'placeholder', 'content']) {
+        const key = attr ? 'data-en-' + attr : 'data-en';
+        for (const el of document.querySelectorAll('[' + key + ']')) {
+          const zh = attr ? el.getAttribute(attr) : el.textContent.trim();
+          const en = el.getAttribute(key);
+          bindings.push((lang) => {
+            const value = lang === 'en' ? en : zh;
+            if (attr) el.setAttribute(attr, value);
+            else el.textContent = value;
+          });
+        }
+      }
+      const preference = 'amd-local-ai-log.lang';
+      function initialLanguage() {
+        const lang = new URL(location.href).searchParams.get('lang');
+        if (lang === 'zh' || lang === 'en') return lang;
+        try {
+          if (localStorage.getItem(preference) === 'en') return 'en';
+        } catch { /* Storage may be disabled for local files. */ }
+        return 'zh';
+      }
+      let language, introText, timelineCaption;
+      const tr = (zh, en) => language === 'en' ? en : zh;
+      const displayName = (text) => tr(text, term(text));
+      function applyLanguage(lang) {
+        language = lang;
+        document.documentElement.lang = tr('zh-CN', 'en');
+        for (const render of bindings) render(lang);
+        for (const [e, variants] of localized) Object.assign(e, variants[lang]);
+        introText = $('intro').textContent;
+        timelineCaption = $('caption').textContent;
+        deviceNames.all = displayName('全部硬件');
+        const button = $('language');
+        button.textContent = tr('English', '中文');
+        button.lang = tr('en', 'zh-CN');
+        button.title = tr('Switch to English', '切换至中文');
+        button.setAttribute('aria-label', button.title);
+        updateFullscreenLabel();
+      }
+      applyLanguage(initialLanguage());
+      const deviceOrder = ['all', 'x', 'r', 'h', 'p'];
       entries.sort((a, b) => a.date.localeCompare(b.date));
       const byId = new Map(entries.map((e) => [e.id, e]));
       for (const e of entries) {
@@ -2290,13 +3625,20 @@
         e.x = (e.month + (day - 0.5) / new Date(year, month, 0).getDate()) / 24;
       }
       let device = 'all',
-        month = 23,
-        selected = byId.get('dec'),
+        selected = entries[0],
+        month = selected.month,
+        through = selected.x,
         activeView = 'timeline';
       let timer = null,
         rate = 1,
         pixels = 0;
-      const relevant = (e) => device === 'all' || e.hardware.includes(device);
+      // 点选与导览定位到记录当天，按月拖动则定位到月底。切换硬件保留当前时间。
+      function selectEvent(e) {
+        selected = e;
+        month = e.month;
+        through = e.x;
+      }
+      const relevant = (e) => device === 'all' || e.hardware.includes(device) || (device === 'h' && e.hardware.includes('s'));
       const visible = () => entries.filter(relevant);
       const hardware = (e) =>
         e.hardware
@@ -2305,7 +3647,10 @@
           .join(' · ');
       const startOfMonth = (i) => `${2025 + Math.floor(i / 12)}.${String((i % 12) + 1).padStart(2, '0')}`;
       const stamp = (e) => e.date.replaceAll('-', '.');
-      const short = (e) => (e.group === 'run' ? deviceNames[e.row] + ' · ' + e.label + ' tok/s' : e.title);
+      const short = (e) => {
+        if (e.id === 'six') return $('comparisonTitle').textContent;
+        return e.stats ? deviceNames[e.row] + ' · ' + e.label + ' tok/s' : e.title;
+      };
       function chipArt(e) {
         const canvas = $('art'),
           box = canvas.getBoundingClientRect();
@@ -2357,7 +3702,7 @@
             c.stroke();
           }
         }
-        const card = e.hardware === 'r' || e.hardware === 'x';
+        const card = ['x', 'r', 'p'].includes(e.hardware);
         function project(x, y, z) {
           return [x - y * 0.9, 0.38 * x + 0.44 * y - z];
         }
@@ -2544,6 +3889,133 @@
           }
         }
       }
+      // 月份密集时只合并桌面时间轴上的标记，原始记录仍可逐条访问。
+      function markers(list) {
+        if (list[0].group !== 'run') return list.map((e) => [e]);
+        const months = new Map();
+        for (const e of list) {
+          if (!months.has(e.month)) months.set(e.month, []);
+          months.get(e.month).push(e);
+        }
+        return [...months.values()].flatMap((runs) => runs.length >= 3 ? [runs] : runs.map((e) => [e]));
+      }
+      function animateArrival(element, delay) {
+        if (delay === undefined) return;
+        element.style.setProperty('--delay', delay + 'ms');
+        element.classList.add('arriving');
+      }
+      function chooseMonth(runs) {
+        stop();
+        $('monthTitle').textContent = startOfMonth(runs[0].month) + ' · ' + deviceNames[runs[0].row];
+        $('monthRuns').replaceChildren();
+        for (const e of [...runs].reverse()) {
+          const b = document.createElement('button');
+          b.className = 'record';
+          b.setAttribute('aria-current', e === selected);
+          b.innerHTML = `<time>${stamp(e).slice(5)}</time><span>${e.title}<small>${e.config.split('\n')[0]}</small><small>${e.stats[e.featured][0]}</small></span><b>${e.label}</b>`;
+          b.onclick = () => {
+            $('monthPicker').close();
+            goTo(e);
+          };
+          $('monthRuns').append(b);
+        }
+        $('monthPicker').showModal();
+        $('monthPicker').scrollTop = 0;
+      }
+      $('monthPicker').onclose = () => $('monthRuns').replaceChildren();
+      const englishProjects = {
+        Paiton: 'Eliovp-BV’s vLLM plugin for a single R9700. The project publishes detailed reports and configurations for Qwen3.8 in MXFP4 and W3A4 and for Qwen4 with 3-bit and 4-bit weights.',
+        Saber: 'GGZ14’s Rust engine for the R9700 supports FITQ, EXL3 v2 and D-Flash 2. This list covers one card. The release also reports dual-card results.',
+        RAD: 'A cross-platform engine by metaspartan. Tests include short prompts on the 8060S under Windows 11 and code generation on one R9700 under Linux.',
+        TensorFold: 'TensorFold tested several Flash-Next weight sets on the Max+ 395 via HIP. The R9700 comparison below uses Qwen4 and EXL3.',
+        Radiance: 'StillDeadcode’s C++20 / HIP server uses libhalo kernels for Strix Halo and libr4d for RDNA 4. Qwen4 .rad files can include weights, n-gram tables and draft models.',
+        Strata: 'Niko1221’s local inference app. The comparison lists Qwen4 engine 0.1.79, shipped with app 0.2.30. The records cover separate 395 and R9700 tests.',
+      };
+      const projectInfo = {
+        Paiton: 'Eliovp-BV 的 vLLM 插件。在单卡 R9700 上，从 Qwen3.8 的 MXFP4、W3A4 到 Qwen4 的 3 位和 4 位权重，项目附有分项报告和测试配置。',
+        Saber: 'GGZ14 为 R9700 写的 Rust 推理引擎，支持 FITQ、EXL3 v2 和 D-Flash 2。下面只列单卡，发布页另有双卡测试。',
+        RAD: 'metaspartan 的跨平台推理引擎。可查 Windows 11 上 8060S 的短提示测试，以及 Linux 上单卡 R9700 的代码生成测试。',
+        TensorFold: 'TensorFold 的 HIP 后端在 Max+ 395 上测试了多种 Flash-Next 权重。下方 R9700 横测使用 Qwen4 和 EXL3。',
+        Radiance: 'StillDeadcode 维护的 C++20 / HIP 推理服务。Strix Halo 使用 libhalo 内核，RDNA 4 使用 libr4d。Qwen4 的 .rad 文件可包含权重、n-gram 表和草稿模型。',
+        Strata: 'Niko1221 的本地推理应用。横测中的 0.1.79 是 Qwen4 引擎版本，对应应用 0.2.30。下方包含 395 和 R9700 的独立测试。',
+      };
+      // 横测按每行的引擎名归档，独立测试按运行配置归档，避免 RAD 匹配到 Radiance。
+      function projectFor(e, index = e.featured) {
+        const text = !e.stats ? e.title : e.comparisonTerms === null ? e.config : e.stats[index][0];
+        const first = text.split(/\s/)[0];
+        return Object.hasOwn(engineProjects, first) ? first : null;
+      }
+      function showProject(name) {
+        stop();
+        const [version, quant, decode, concurrent, prefill, ttft, p99] =
+          betterBench.find(([label]) => label.startsWith(name + ' '));
+        const repo = new URL(engineProjects[name]);
+        const [size, slots] = benchLoad[name];
+        $('profileTitle').textContent = name;
+        $('projectRepo').href = repo.href;
+        $('projectRepo').textContent = (repo.hostname === 'codeberg.org' ? 'Codeberg' : 'GitHub') + ' · ' + repo.pathname.slice(1) + ' ↗';
+        $('projectIntro').textContent = tr(projectInfo[name], englishProjects[name]);
+        $('projectMetrics').innerHTML = tr(`
+          <strong>${version} · ${quant}</strong>
+          <small>12.15 · R9700 单卡 210 W · ${qwen4}</small>
+          单流加权 ${decode} tok/s · 8 客户端合计 ${concurrent} tok/s<br>
+          约 47K 预填 ${prefill} tok/s · 首 token p50 ${ttft} ms<br>
+          更新间隔 p99 ${p99} ms
+          <small>模型文件合计 ${size} GiB · 256K 窗口下同时运行 ${slots} 路</small>`,
+          `<strong>${version} · ${quant}</strong>
+          <small>Dec 15 · One R9700 at 210 W · ${qwen4}</small>
+          Weighted decode ${decode} tok/s · 8 clients ${concurrent} tok/s total<br>
+          ~47K prefill ${prefill} tok/s · First token p50 ${ttft} ms<br>
+          Update gap p99 ${p99} ms
+          <small>Model files ${size} GiB · ${slots} slots at 256K</small>`,
+        );
+        const records = $('projectRecords');
+        records.replaceChildren();
+        for (const e of [...entries].reverse()) {
+          let index = e.featured;
+          if (projectFor(e) !== name) {
+            if (!e.stats) continue;
+            index = e.stats.findIndex((_, i) => projectFor(e, i) === name);
+            if (index < 0) continue;
+          }
+          const b = document.createElement('button');
+          const model = e.stats ? e.title + ' · ' + e.stats[index][0] : e.title;
+          const setup = e.stats ? e.config.split('\n')[0] : e.category;
+          const value = e.stats ? e.stats[index][1] + ' tok/s' : '→';
+          b.innerHTML = `<time>${stamp(e).slice(5)}</time><span>${model}<small>${hardware(e)} · ${setup}</small></span><b>${value}</b>`;
+          b.onclick = () => {
+            $('profile').close();
+            if (!relevant(e)) $('devices').firstElementChild.click();
+            window.scrollTo({ top: 0, behavior: 'instant' });
+            goTo(e, index);
+          };
+          records.append(b);
+        }
+        $('profile').showModal();
+        $('profile').scrollTop = 0;
+      }
+      $('profileCompare').onclick = showComparison;
+      $('benchSource').href = byId.get('six').url;
+      function showComparison() {
+        stop();
+        $('metricRows').replaceChildren();
+        const best = [Math.max, Math.max, Math.max, Math.min, Math.min].map((pick, i) =>
+          pick(...betterBench.map((row) => +row[i + 2])),
+        );
+        for (const [engine, quant, ...values] of betterBench) {
+          const row = $('metricRows').insertRow();
+          const name = engine.split(' ')[0];
+          const project = engineProjects[name];
+          row.innerHTML = `<th scope="row"><a href="${project}" target="_blank" rel="noopener noreferrer">${engine}</a><small>${quant}</small></th>`;
+          values.forEach((value, i) => {
+            const cell = row.insertCell();
+            cell.textContent = value;
+            cell.classList.toggle('best', +value === best[i]);
+          });
+          for (const value of benchLoad[name]) row.insertCell().textContent = value;
+        }
+        $('comparison').showModal();
+      }
       function drawTable() {
         if (mobile.matches) return;
         const labels = Array.from(
@@ -2551,7 +4023,7 @@
           (_, i) => `<span>${String(i + 1).padStart(2, '0')}</span>`,
         ).join('');
         $('table').innerHTML =
-          `<div class="axis"><div class="axisLabel">年　／　月</div>${[2025, 2026].map((y) => `<div class="year">${y}<div class="months">${labels}</div></div>`).join('')}</div>`;
+          `<div class="axis"><div class="axisLabel">${tr('年　／　月', 'Year / Month')}</div>${[2025, 2026].map((y) => `<div class="year">${y}<div class="months">${labels}</div></div>`).join('')}</div>`;
         const events = visible();
         const width = $('table').clientWidth - $('table').querySelector('.axisLabel').offsetWidth;
         if (width < 1) return;
@@ -2559,87 +4031,118 @@
         groups.forEach((g) => {
           const group = document.createElement('div');
           group.className = 'group ' + g.id;
-          group.innerHTML = `<div class="cat">${g.title}</div><div class="rows"></div>`;
+          group.innerHTML = `<div class="cat">${g.id === 'model' ? tr(g.title, 'Models') : displayName(g.title)}</div><div class="rows"></div>`;
+          if (!events.some((e) => e.group === g.id)) return;
           $('table').append(group);
-          for (const row of g.rows) {
-            const list = events.filter((e) => e.row === row);
-            if (!list.length) continue;
-            const rail = document.createElement('div');
-            rail.className = 'rail';
-            const name = row === 'h' ? 'AI Max+ 395' : deviceNames[row] || row;
-            rail.innerHTML = `<div class="name">${name}</div><div class="track"></div>`;
-            group.lastChild.append(rail);
-            const track = rail.lastChild;
-            if (g.id !== 'run') {
-              list.forEach((e, i) => {
-                const end = list[i + 1]?.x || 1;
-                track.insertAdjacentHTML(
-                  'beforeend',
-                  `<div class="band" data-mid="${e.month}" style="left:${e.x * 100}%;width:${(end - e.x) * 100}%"></div>`,
-                );
-              });
-            }
-            const nodes = list.map((e) => {
-              const b = document.createElement('button');
-              b.className = 'node';
-              b.dataset.key = e.id;
-              const t = [stamp(e), e.title, e.group === 'run' ? e.label + ' tok/s' : '']
-                .join(' · ')
-                .replace(/ · $/, '');
-              b.setAttribute('aria-label', t);
-              b.title = t;
-              b.innerHTML = `<i class="dot"></i><span class="text">${e.label}</span>`;
-              b.onclick = () => goTo(e);
-              track.append(b);
-              return { b, x: e.x * width, size: b.lastChild.offsetWidth };
-            });
-            // Pack labels to either side of their true date, adding a second line only when needed.
-            function pack(lanes) {
-              const rights = Array(lanes).fill(-2);
-              const placed = [];
-              function place(n) {
-                if (n === nodes.length) return true;
-                const { x, size } = nodes[n];
-                for (let lane = 0; lane < lanes; lane++) {
-                  for (let side of [1, -1]) {
-                    const left = side === 1 ? x - 4 : x - size - 9;
-                    const right = side === 1 ? x + size + 9 : x + 4;
-                    const prev = rights[lane];
-                    if (left < prev + 2 || right > width + 1) continue;
-                    rights[lane] = right;
-                    placed[n] = { lane, left, right, side };
-                    if (place(n + 1)) return true;
-                    rights[lane] = prev;
-                  }
-                }
-                return false;
-              }
-              return place(0) ? placed : null;
-            }
-            let lanes = 1,
-              positions = pack(1);
-            while (!positions && lanes < nodes.length) positions = pack(++lanes);
-            rail.dataset.lanes = lanes;
-            nodes.forEach(({ b, x, size }, i) => {
-              const { lane, left, right, side } = positions?.[i] || {
-                lane: i,
-                left: Math.max(0, Math.min(width - size - 14, x - 4)),
-                right: Math.min(width, x + size + 9),
-                side: 1,
-              };
-              Object.assign(b.style, {
-                left: left + 'px',
-                width: right - left + 'px',
-                top: (lane / lanes) * 100 + '%',
-                height: 100 / lanes + '%',
-              });
-              b.firstChild.style.left = x - left + 'px';
-              b.lastChild.style.transform = `translateX(${side * 4.5}px)`;
-            });
-          }
+          if (g.id === 'eng') group.hidden = true;
+          else drawRows(group, g.rows, events);
         });
         $('table').insertAdjacentHTML('beforeend', '<div class="cursor"></div>');
+      }
+
+      // 只用已经出现的版本计算行高和标签位置。首次有记录时才添加该行。
+      function syncSoftware(history, arrivals) {
+        const group = $('table').querySelector('.eng');
+        if (!group) return;
+        const software = history.filter((e) => e.group === 'eng');
+        const keys = software.map((e) => e.id).join(' ');
+        if (group.dataset.versions === keys) return;
+        group.dataset.versions = keys;
+        const focusKey = group.contains(document.activeElement) && document.activeElement.dataset.keys;
+        group.lastChild.replaceChildren();
+        group.hidden = !software.length;
+        if (software.length) {
+          const rows = [...new Set(software.map((e) => e.row))];
+          drawRows(group, rows, software, arrivals);
+          if (focusKey) group.querySelector(`[data-keys="${focusKey}"]`)?.focus({ preventScroll: true });
+        }
         fitRows();
+      }
+      function drawRows(group, rows, events, arrivals = new Map()) {
+        const width = pixels;
+        for (const row of rows) {
+          const list = events.filter((e) => e.row === row);
+          if (!list.length) continue;
+          const rail = document.createElement('div');
+          rail.className = 'rail';
+          const name = row === 'h' ? 'AI Max+ 395' : deviceNames[row] || displayName(row);
+          rail.innerHTML = `<div class="name">${name}</div><div class="track"></div>`;
+          group.lastChild.append(rail);
+          const track = rail.lastChild;
+          animateArrival(rail, arrivals.get(list[0].id));
+          if (list[0].group !== 'run') {
+            list.forEach((e, i) => {
+              const end = list[i + 1]?.x || 1;
+              track.insertAdjacentHTML(
+                'beforeend',
+                `<div class="band" data-entry="${e.id}" style="left:${e.x * 100}%;width:${(end - e.x) * 100}%"></div>`,
+              );
+              if (i) animateArrival(track.lastChild, arrivals.get(e.id));
+            });
+          }
+          const nodes = markers(list).map((items) => {
+            const e = items[0];
+            const grouped = items.length > 1;
+            const label = grouped ? items.length + tr(' 组', ' tests') : e.label;
+            const b = document.createElement('button');
+            b.className = 'node';
+            if (e !== list[0]) animateArrival(b, arrivals.get(e.id));
+            b.dataset.keys = items.map((item) => item.id).join(' ');
+            if (grouped) b.setAttribute('aria-haspopup', 'dialog');
+            const t = grouped
+              ? startOfMonth(e.month) + ' · ' + deviceNames[row] + ' · ' + label + tr('实测', '')
+              : [stamp(e), e.title, e.stats && e.config.split('\n')[0], e.stats && label + ' tok/s'].filter(Boolean).join(' · ');
+            b.setAttribute('aria-label', t);
+            b.title = t;
+            b.innerHTML = `<i class="dot"></i><span class="text">${label}</span>`;
+            b.onclick = () => grouped ? chooseMonth(items) : goTo(e);
+            track.append(b);
+            return { b, x: (grouped ? (e.month + 0.5) / 24 : e.x) * width, size: b.lastChild.offsetWidth };
+          });
+          // Pack labels to either side of their true date, adding a second line only when needed.
+          function pack(lanes) {
+            const rights = Array(lanes).fill(-2);
+            const placed = [];
+            function place(n) {
+              if (n === nodes.length) return true;
+              const { x, size } = nodes[n];
+              for (let lane = 0; lane < lanes; lane++) {
+                for (let side of [1, -1]) {
+                  const left = side === 1 ? x - 4 : x - size - 9;
+                  const right = side === 1 ? x + size + 9 : x + 4;
+                  const prev = rights[lane];
+                  if (left < prev + 2 || right > width + 1) continue;
+                  rights[lane] = right;
+                  placed[n] = { lane, left, right, side };
+                  if (place(n + 1)) return true;
+                  rights[lane] = prev;
+                }
+              }
+              return false;
+            }
+            return place(0) ? placed : null;
+          }
+          let lanes = 1,
+            positions = pack(1);
+          while (!positions && lanes < nodes.length) positions = pack(++lanes);
+          rail.dataset.lanes = lanes;
+          nodes.forEach(({ b, x, size }, i) => {
+            const { lane, left, right, side } = positions?.[i] || {
+              lane: i,
+              left: Math.max(0, Math.min(width - size - 14, x - 4)),
+              right: Math.min(width, x + size + 9),
+              side: 1,
+            };
+            Object.assign(b.style, {
+              left: left + 'px',
+              width: right - left + 'px',
+              top: (lane / lanes) * 100 + '%',
+              height: 100 / lanes + '%',
+            });
+            b.firstChild.style.left = x - left + 'px';
+            b.lastChild.style.transform = `translateX(${side * 4.5}px)`;
+          });
+        }
       }
       function fitRows() {
         const table = $('table');
@@ -2648,28 +4151,43 @@
         const extra = allRows.reduce((sum, r) => sum + (+r.dataset.lanes - 1), 0);
         const n = allRows.length;
         const axisHeight = table.querySelector('.axis').offsetHeight;
-        let target =
+        const target =
           innerHeight -
           $('timeline').offsetTop -
           $('timeline').querySelector('.timebar').offsetHeight -
           axisHeight -
           $('timeline').querySelector('.credits').offsetHeight -
           47;
-        const layer = innerHeight < 850 ? 19 : 21;
-        const min = innerHeight < 850 ? 20 : 22;
-        const rowHeight = innerWidth <= 1030 ? 30 : Math.max(min, Math.min(52, (target - extra * layer) / n));
+        // 越接近年末标签越密，按实际行数计算两层标签之间的距离。
+        const layer = Math.max(16, Math.min(21, Math.floor(target / (n + extra))));
+        const min = 16;
+        let rowHeight = innerWidth <= 1030 ? 30 : Math.max(min, Math.min(68, (target - extra * layer) / n));
+        // 初期只有一两行软件记录，竖排标题需要额外高度。
+        const software = table.querySelector('.eng:not([hidden])');
+        if (software && innerWidth > 1030) {
+          const count = software.querySelectorAll('.rail').length;
+          const style = getComputedStyle(software.firstChild);
+          const labelHeight = (parseFloat(style.fontSize) + parseFloat(style.letterSpacing)) *
+            software.firstChild.textContent.length + parseFloat(style.paddingTop);
+          if (count * rowHeight < labelHeight && count < n) {
+            rowHeight = Math.max(min, Math.min(rowHeight, (target - extra * layer - labelHeight) / (n - count)));
+          }
+        }
         for (const rail of allRows) {
           rail.style.height = rowHeight + (+rail.dataset.lanes - 1) * layer + 'px';
         }
-        if (device !== 'all') table.querySelector('.run .cat').textContent = '速度';
+        if (device !== 'all') table.querySelector('.run .cat').textContent = tr('速度', 'Speed');
       }
-      let lastShown;
-      function detail(e) {
-        if (e === lastShown) {
+      let lastShown, lastDevice, lastReading, lastThrough;
+      function detail(e, reading = e.featured) {
+        if (e === lastShown && lastDevice === device && lastReading === reading && lastThrough === through) {
           chipArt(e);
           return;
         }
         lastShown = e;
+        lastReading = reading;
+        lastDevice = device;
+        lastThrough = through;
         $('eventDate').textContent = stamp(e);
         $('kind').textContent = e.category;
         $('kind').style.color = e.group === 'eng' ? '#83d4bf' : '#ff9c7f';
@@ -2678,10 +4196,10 @@
           e.group === 'run'
             ? 'AMD ' + deviceNames[e.row]
             : e.group === 'model'
-              ? e.row + '  /  模型'
-              : '软件  /  ' + e.row;
+              ? e.row + tr('  /  模型', '  /  Model')
+              : tr('软件  /  ', 'Software  /  ') + displayName(e.row);
         $('config').innerText =
-          e.config || (e.group === 'model' ? '发布方记录　·　' + stamp(e) : '关联硬件　·　' + hardware(e));
+          e.config || (e.group === 'model' ? tr('发布方记录　·　', 'Released · ') + stamp(e) : tr('关联硬件　·　', 'Hardware · ') + hardware(e));
         $('note').textContent = e.description;
         const values = $('values');
         values.replaceChildren();
@@ -2689,21 +4207,48 @@
         if (e.stats) {
           const max = Math.max(...e.stats.map((a) => +a[1]));
           values.innerHTML =
-            '<div class="valueHead"><span>生成速度</span><span>tok/s</span></div>' +
+            `<div class="valueHead"><span>${tr('生成速度', 'Decode speed')}</span><span>tok/s</span></div>` +
             e.stats
               .map(
                 ([key, value], i) =>
-                  `<div class="valueRow"><div><span>${key}</span><b style="${i === e.featured ? 'font-weight:800;color:#ff997b' : ''}">${value}</b></div><div class="bar"><i style="width:${(Number(value) * 100) / max}%;${i !== e.featured ? 'background:#a6b5ae' : ''}"></i></div></div>`,
+                  `<div class="valueRow"><div><span>${key}</span><b style="${i === reading ? 'font-weight:800;color:#ff997b' : ''}">${value}</b></div><div class="bar"><i style="width:${(Number(value) * 100) / max}%;${i !== reading ? 'background:#a6b5ae' : ''}"></i></div></div>`,
               )
               .join('');
         }
+        if (e.id === 'six') {
+          // 从每条读数打开对应项目。
+          values.querySelectorAll('.valueRow span').forEach((label, i) => {
+            const b = document.createElement('button');
+            b.textContent = label.textContent;
+            b.setAttribute('aria-haspopup', 'dialog');
+            b.onclick = () => showProject(projectFor(e, i));
+            label.replaceWith(b);
+          });
+        }
         const links = $('links');
         links.replaceChildren();
+        const project = projectFor(e, reading);
+        if (project && e.id !== 'six') {
+          const open = document.createElement('button');
+          open.innerHTML = `<span>${project} · ${tr('项目仓库和全部记录', 'Repository and records')}</span><em>→</em>`;
+          open.onclick = () => showProject(project);
+          links.append(open);
+        }
+        if (e.id === 'six') {
+          const compare = document.createElement('button');
+          compare.innerHTML = `<span>${tr('查看六引擎吞吐、预填与延迟', 'Compare throughput, prefill and latency')}</span><em>→</em>`;
+          compare.onclick = showComparison;
+          links.append(compare);
+        }
         const related = e.related.map((id) => byId.get(id)).filter(relevant);
-        for (const rel of related.slice(0, e.stats ? 2 : 4)) {
+        for (const rel of related.slice(0, e.id === 'six' ? 0 : e.stats ? 2 : 4)) {
           const b = document.createElement('button');
-          b.innerHTML = `<span>${rel.group === 'run' ? '实测' : rel.group === 'eng' ? '软件' : '发布'}　${short(rel)}</span><em>→</em>`;
-          b.onclick = () => goTo(rel);
+          const title = rel.group === 'eng' && rel.x > through ? stamp(rel) + tr(' · 后续适配', ' · Later support') : short(rel);
+          b.innerHTML = `<span>${rel.group === 'run' ? tr('实测', 'Test') : rel.group === 'eng' ? tr('软件', 'Software') : tr('发布', 'Release')}　${title}</span><em>→</em>`;
+          b.onclick = () => {
+            const i = project ? rel.stats?.findIndex((_, i) => projectFor(rel, i) === project) : -1;
+            goTo(rel, i >= 0 ? i : rel.featured);
+          };
           links.append(b);
         }
         if (!e.url) {
@@ -2719,7 +4264,7 @@
         $('detail').scrollTop = 0;
         chipArt(e);
       }
-      function renderMobile(entriesToShow) {
+      function renderMobile(entriesToShow, arrivals) {
         $('mobileList').replaceChildren();
         let year = '';
         for (const e of [...entriesToShow].reverse()) {
@@ -2729,74 +4274,129 @@
           }
           const b = document.createElement('button');
           b.className = 'eventLine' + (e === selected ? ' active' : '');
-          b.innerHTML = `<time>${stamp(e).slice(5)}</time><span><strong>${e.title}</strong><small>${e.category}${e.stats ? ' · ' + deviceNames[e.row] : ''}</small></span><b>${e.stats ? e.label + ' tok/s' : '↗'}</b>`;
+          animateArrival(b, arrivals.get(e.id));
+          const summary = e.id === 'six' ? tr('六引擎横测', 'Six engines compared') : e.group === 'eng' ? displayName(e.row) + ' · ' + e.category : e.category;
+          b.innerHTML = `<time>${stamp(e).slice(5)}</time><span><strong>${e.title}</strong><small>${e.stats ? deviceNames[e.row] + ' · ' : ''}${summary}</small></span><b>${e.stats ? e.label + ' tok/s' : '↗'}</b>`;
           b.onclick = () => goTo(e);
           $('mobileList').append(b);
         }
         if (!entriesToShow.length)
-          $('mobileList').innerHTML = '<p style="margin:24px 0">截至本月，当前硬件暂无收录节点。</p>';
+          $('mobileList').innerHTML = `<p style="margin:24px 0">${tr('截至本月，当前硬件暂无收录节点。', 'No events for this hardware yet.')}</p>`;
       }
-      function paint() {
+      function paint(reading) {
         const list = visible();
-        const history = list.filter((e) => e.month <= month);
+        const history = list.filter((e) => e.x <= through);
+        // 按日期依次引入这次跨过的版本，回退、筛选和调整窗口时不重播。
+        const additions = history.filter((e) => e.group === 'eng' && e.x > lastThrough);
+        const stagger = Math.min(110, 1200 / Math.max(1, additions.length));
+        const arrivals = new Map(additions.map((e, i) => [e.id, i * stagger]));
+        $('latest').disabled = through === 1;
         $('slider').value = month;
-        $('slider').setAttribute('aria-valuetext', startOfMonth(month));
-        $('date').textContent = startOfMonth(month);
+        const day = entries.find((e) => e.x === through);
+        $('date').textContent = day ? stamp(day) : startOfMonth(month);
+        $('slider').setAttribute('aria-valuetext', $('date').textContent);
         $('slider').previousElementSibling.style.setProperty('--end', (month / 23) * 100 + '%');
         $('prev').disabled = selected === list[0] || !history.length;
         $('next').disabled = selected === list.at(-1);
         $('counts').innerHTML = groups
-          .map(
-            (g) =>
-              `<b>${history.filter((e) => e.group === g.id).length}</b> ${g.id === 'run' ? '组实测' : g.id === 'eng' ? '项软件记录' : '次模型发布'}`,
-          )
-          .join('　 /　');
-        if (mobile.matches) renderMobile(history);
+          .map((g) => {
+            const count = history.filter((e) => e.group === g.id).length;
+            const zh = { run: '组实测', eng: '项软件记录', model: '次模型发布' };
+            const en = { run: 'test', eng: 'software event', model: 'model release' };
+            return `<b>${count}</b> ${tr(zh[g.id], en[g.id] + (count === 1 ? '' : 's'))}`;
+          })
+          .join(tr('　 /　', '  /  '));
+        if (mobile.matches) renderMobile(history, arrivals);
         else {
+          syncSoftware(history, arrivals);
           $('table')
             .querySelectorAll('.node')
             .forEach((b) => {
-              const e = byId.get(b.dataset.key);
-              b.classList.toggle('future', e.month > month);
-              b.classList.toggle('active', e === selected);
-              b.classList.toggle('related', !!selected?.related.includes(e.id) && e.month <= month);
-              b.setAttribute('aria-pressed', e === selected);
+              const ids = b.dataset.keys.split(' ');
+              const future = byId.get(ids[0]).x > through;
+              const active = ids.includes(selected?.id);
+              b.classList.toggle('future', future);
+              b.classList.toggle('active', active);
+              b.classList.toggle('related', !future && !active && ids.some((id) => selected?.related.includes(id)));
+              b.setAttribute('aria-pressed', active);
             });
           $('table')
             .querySelectorAll('.band')
             .forEach((b) => {
-              const future = +b.dataset.mid > month;
+              const future = byId.get(b.dataset.entry).x > through;
               b.classList.toggle('future', future);
               const visibleLength =
-                (((month + 1) * 100) / 24 - parseFloat(b.style.left)) / parseFloat(b.style.width);
-              b.style.clipPath = 'inset(0 ' + (future ? 0 : 100 - Math.min(1, visibleLength) * 100) + '% 0 0)';
+                (through * 100 - parseFloat(b.style.left)) / parseFloat(b.style.width);
+              b.style.clipPath = 'inset(0 ' + (future ? 0 : 100 - Math.max(0, Math.min(1, visibleLength)) * 100) + '% 0 0)';
             });
           const c = $('table').querySelector('.cursor');
           if (c) {
-            c.style.left = `calc(var(--gutter) + ${(pixels * (month + 1)) / 24}px - 1px)`;
-            c.hidden = month === 23;
+            c.style.left = `calc(var(--gutter) + ${pixels * through}px - 1px)`;
+            c.hidden = through === 1;
           }
         }
-        if (selected) detail(selected);
+        if (selected) detail(selected, reading);
         else
           detail({
             date: startOfMonth(month).replace('.', '-'),
-            title: '本月之前暂无收录',
-            row: '年表',
-            category: '收录范围',
+            title: tr('本月之前暂无收录', 'No records yet'),
+            row: tr('年表', 'Timeline'),
+            category: tr('收录范围', 'Coverage'),
             hardware: device,
-            description: '继续拖动月份，或点击下方的首个相关节点。',
-            config: '当前筛选　·　' + deviceNames[device],
+            description: tr('继续拖动月份，或点击下方的首个相关节点。', 'Move the slider forward or select the first relevant event below.'),
+            config: tr('当前筛选　·　', 'Filter · ') + deviceNames[device],
             related: [list[0].id],
             group: 'eng',
           });
       }
       // 每站停留 5 秒。按硬件选用不同的讲解顺序。
       const tours = {
-        all: ['lm', 'may', 'oss120', 'march26', 'loom', 'spark', 'lem4', 'dec'],
+        all: ['lm', 'may', 'oss120', 'march26', 'trio', 'spark', 'hgGufo', 'six'],
         x: ['lm', 'may', 'oll11', 'lem', 'poly', 'assembly'],
         r: ['q3', 'oss', 'march26', 'aug26', 'loom', 'spark'],
-        h: ['lm', 'scout', 'oss120', 'may26', 'hip1', 'oct', 'lem4', 'dec'],
+        h: ['framework', 'visor', 'ember', 'hgDepth', 'tensorFlash', 'trio', 'hgGufo', 'haloDraft', 'crucibleQ4', 'superRoc'],
+        p: ['paitonSep', 'paiton27', 'strataFlash', 'tensor138', 'radCode', 'radianceDraft', 'saber300', 'paiton300', 'six'],
+      };
+      const englishStories = {
+        "lm": "Start with the distilled R1 models. How large a model will fit in VRAM?",
+        "q3": "Qwen3 launched in several sizes. Public results for 8B and 14B on this card followed.",
+        "may": "The same 7900 XTX and Qwen3 weights delivered different speeds as the backend changed.",
+        "oss": "On launch day, AMD showed how to run gpt-oss 20B on the RX 9070 XT.",
+        "oll11": "Ollama added gpt-oss support soon after the model launched.",
+        "scout": "Driver and software updates freed enough memory for a 109B model on a 128 GB 395.",
+        "oss120": "At launch, the 9070 XT ran gpt-oss 20B and a 128 GB 395 handled 120B.",
+        "lem": "Lemonade brought local models into everyday tools, including code editors.",
+        "march26": "The community tested several models in one Ollama setup on a 16 GB 9070 XT.",
+        "may26": "The 9B, 35B and 122B models all ran. The CPU and iGPU weight split affected speed.",
+        "aug26": "Backend performance depends on the hardware and model. Vulkan led this Qwen3-8B retest.",
+        "hip1": "A new backend let ONNX Runtime use the integrated GPU in the 395.",
+        "framework": "The community was already comparing HIP and Vulkan on an early Framework prototype.",
+        "visor": "On the same 395, AMDVLK decoded faster but lagged in prefill across container backends.",
+        "ember": "Ember, built for DeepSeek, sped up predictable sequences more than code.",
+        "hgDepth": "As prompts grew from short questions to ~126K, Halogen slowed from 44.66 to 38.03 tok/s.",
+        "trio": "Halogen, Gufo and Strata ran the same short prompts, including a test with identical UD weights.",
+        "hgGufo": "On this 395, Halogen wrote new code faster and Gufo edited existing files faster.",
+        "crucibleQ4": "Crucible compared standard decode, MTP and DFlash2 on the same EXL3 weights.",
+        "superRoc": "Super Roc added DFlash2 and averaged 126 tok/s across six code prompts.",
+        "tensorFlash": "TensorFold tested three sets of weights on the 395. Different setups led on code and chat.",
+        "haloDraft": "DFlash2 sped up single-stream Radiance on Strix Halo. Total throughput fell at 32 streams.",
+        "paitonSep": "Paiton tested sustained generation and concurrent Qwen3.8-27B serving in an 8K window.",
+        "strataFlash": "Strata tested one card with inputs from 1K to 128K, running each depth three times.",
+        "tensor138": "TensorFold released 1.3.8. The community later used it for Qwen4 on one R9700.",
+        "radCode": "RAD disabled cross-request reuse and tested two weight sets on new code at long context.",
+        "radianceDraft": "Radiance led with seven draft steps on one stream and three steps across 32 streams.",
+        "saber300": "On a single card at 300 W, Saber reported a median of 316.9 tok/s for one stream.",
+        "paiton27": "Paiton compared two context window and KV cache configurations on one R9700.",
+        "paiton4": "Paiton r2.4 shipped two low-bit weight options for Qwen4 on a single R9700.",
+        "paiton300": "At a 300 W power cap, the project measured 355 tok/s weighted decode on one 4-bit stream.",
+        "six": "At 210 W, Paiton led decode, Saber led prefill and Radiance delivered the first token fastest.",
+        "oct": "The community tuned multi-token prediction. Code and English prose ran at different speeds.",
+        "loom": "Loom opened its compiler and runtime. A community engine for one GPU and model followed.",
+        "spark": "Spark targeted the 9070 XT and Qwen3.8-27B. The author measured 67.4 tok/s at 128K.",
+        "lem4": "By the Qwen4 launch, 395 users could switch between Loom and llama.cpp in one app.",
+        "dec": "The same 395 ran Qwen4 with standard decode, multi-token prediction or an external draft model.",
+        "poly": "The 7900 XTX gained speculative decoding for a Qwen4 variant.",
+        "assembly": "Hand-written RDNA 3 assembly also ran Qwen3 on the 7900 XTX via the Linux driver."
       };
       const stories = {
         lm: '从 R1 蒸馏版开始。显存能装下多大的模型，是第一道选择题。',
@@ -2811,6 +4411,26 @@
         may26: '9B、35B、122B 都能运行，权重分给核显和 CPU 的比例也会改变速度。',
         aug26: '后端的选择要看硬件和模型。这次 Qwen3-8B 复测里，Vulkan 领先。',
         hip1: '面向 395 核显的执行后端出现，ONNX Runtime 多了一条本地运行路径。',
+        framework: '早期 Framework 工程机上，社区已在对比 HIP 和 Vulkan 的速度。',
+        visor: '同一台 395 换容器后端，AMDVLK 生成较快，预填却落后。',
+        ember: 'DeepSeek 专用引擎 Ember 在规律序列上得到的加速比写代码更大。',
+        hgDepth: '把提示从短问答填到约 126K，Halogen 的生成速度从 44.66 降到 38.03 tok/s。',
+        trio: '同一组短提示，Halogen、Gufo、Strata 还可以换成同一份 UD 权重比较。',
+        hgGufo: '在这台 395 上，Halogen 写新代码更快，Gufo 编辑已有文件更快。',
+        crucibleQ4: 'Crucible 在同一份 EXL3 权重上比较了常规解码、MTP 和 DFlash2。',
+        superRoc: 'Super Roc 加入 DFlash2。六条代码提示的平均速度达到 126 tok/s。',
+        tensorFlash: 'TensorFold 在 395 上测试三套权重，代码和对话各有不同的最快配置。',
+        haloDraft: '在 Strix Halo 上，Radiance 开启 DFlash2 提高了单路速度，32 路总吞吐下降。',
+        paitonSep: 'Paiton 在 8K 窗口测试了 Qwen3.8-27B 的连续生成和并发服务。',
+        strataFlash: 'Strata 的单卡记录覆盖 1K 到 128K 输入，每档各测了三次。',
+        tensor138: 'TensorFold 发布 1.3.8。社区后来用这版测试单卡 R9700 上的 Qwen4。',
+        radCode: 'RAD 关闭跨请求复用，测试两种权重在长上下文中新写代码的速度。',
+        radianceDraft: 'Radiance 用 7 步草稿时单路更快，改成 3 步时 32 路总吞吐更高。',
+        saber300: 'Saber 在 300 W 单卡上测得单流中位数 316.9 tok/s。',
+        paiton27: '在单卡 R9700 上，Paiton 比较了两种窗口和 KV 缓存配置。',
+        paiton4: 'Paiton r2.4 推出两套低位宽权重，让一张 R9700 跑起 Qwen4。',
+        paiton300: '项目方使用 300 W 功耗上限。4 位权重单流加权解码为 355 tok/s。',
+        six: '210 W 六引擎横测里，Paiton 生成最快，Saber 预填最快，Radiance 首次响应最快。',
         oct: '社区开始优化多词预测。相同配置下，写代码和生成英文的速度也有差别。',
         loom: 'Loom 开放编译器和运行时。接下来，社区用它为一张卡和一款模型写出专用引擎。',
         spark: '锁定 9070 XT 和 Qwen3.8-27B。在作者的 128K 测试里，Spark 录得 67.4 tok/s。',
@@ -2829,17 +4449,21 @@
               ' / ' +
               String(tours[device].length).padStart(2, '0') +
               '　' +
-              stories[selected.id];
+              tr(stories[selected.id], englishStories[selected.id]);
         if (activeView === 'timeline') $('intro').textContent = !compact && text ? text : introText;
         $('tourNote').hidden = !compact || !text;
         $('tourNote').textContent = text;
+      }
+      function updatePlayLabel() {
+        $('play').lastElementChild.textContent = timer
+          ? tr('暂停', 'Pause') : tourIndex >= 0 ? tr('继续', 'Resume') : tr('导览', 'Tour');
       }
       function stop(pause = false) {
         clearTimeout(timer);
         timer = null;
         $('play').firstElementChild.classList.remove('running');
         if (!pause) tourIndex = -1;
-        $('play').lastElementChild.textContent = pause ? '继续' : '导览';
+        updatePlayLabel();
         showTourNote();
       }
       function closeSheet() {
@@ -2853,22 +4477,20 @@
         $('timeline').firstElementChild.inert = true;
         $('hideDetail').focus({ preventScroll: true });
       }
-      function goTo(e) {
+      function goTo(e, reading) {
         stop();
         if (activeView === 'archive') switchView('timeline', false);
-        selected = e;
-        month = e.month;
+        selectEvent(e);
         if (mobile.matches) openSheet();
-        paint();
+        paint(reading);
         if (!mobile.matches && innerWidth <= 1030)
           $('detail').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
       }
       function scrub(m) {
         stop();
         month = m;
-        selected = visible()
-          .filter((e) => e.month <= m)
-          .at(-1);
+        through = (month + 1) / 24;
+        selected = visible().findLast((e) => e.x <= through);
         paint();
         if (mobile.matches && $('timeline').getBoundingClientRect().top < 0)
           $('timeline').scrollIntoView({ block: 'start' });
@@ -2885,16 +4507,16 @@
         }
         const tour = tours[device];
         $('play').firstElementChild.classList.add('running');
-        $('play').lastElementChild.textContent = '暂停';
         function advance() {
           if (++tourIndex >= tour.length) {
             stop();
+            // 导览结束时保留已展开的年表。
             month = 23;
+            through = 1;
             paint();
             return;
           }
-          selected = byId.get(tour[tourIndex]);
-          month = selected.month;
+          selectEvent(byId.get(tour[tourIndex]));
           showTourNote();
           paint();
           if (innerWidth <= 1030) $('timeline').scrollIntoView({ block: 'start' });
@@ -2903,48 +4525,87 @@
         }
         if (tourIndex < 0) advance();
         else timer = setTimeout(advance, 5000 / rate);
+        updatePlayLabel();
+      }
+      // Keep per-engine comparisons scoped to the current reading in both languages.
+      function archiveFields(id, record, index) {
+        const [key, , setupNote] = record.stats[index];
+        const [setup, conditions] = record.config.split('\n');
+        const multi = id === 'march26' || id === 'may26';
+        const name = id === 'march26' ? key : id === 'may26' ? 'Qwen3.5 ' + key : record.title;
+        const config = multi ? setup : key;
+        const subtext = setupNote || (multi || record.comparisonTerms !== null ? conditions : setup);
+        const keywords = [name, config, subtext, conditions, record.category, record.comparisonTerms ?? setup + ' ' + record.ref];
+        return { name, config, subtext, keywords };
       }
       function drawArchive() {
-        const word = $('query').value.toLowerCase().trim();
+        const words = $('query').value.toLowerCase().trim().split(/\s+/);
         let count = 0;
+        const headings = tr(
+          ['记录日期', '硬件', '模型', '运行配置', '来源', '生成 tok/s'],
+          ['Date', 'Hardware', 'Model', 'Configuration', 'Source', 'Decode tok/s'],
+        );
         $('recordList').innerHTML =
-          '<div class="record"><span>记录日期</span><span>硬件</span><span>模型</span><span>运行配置</span><span>来源</span><span>生成 tok/s</span><span></span></div>';
+          `<div class="record">${headings.map((label) => `<span>${label}</span>`).join('')}<span></span></div>`;
         for (const e of visible().reverse()) {
           if (!e.stats) continue;
-          e.stats.forEach(([key, value]) => {
-            const multi = e.id === 'march26' || e.id === 'may26';
-            const name = e.id === 'march26' ? key : e.id === 'may26' ? 'Qwen3.5 ' + key : e.title;
-            const config = multi ? e.config.split('\n')[0] : key;
+          const { zh, en } = localized.get(e);
+          const byEngine = e.comparisonTerms !== null;
+          const notes = (zh.description + ' ' + en.description).toLowerCase();
+          e.stats.forEach(([, value], index) => {
+            const project = projectFor(e, index);
+            const chinese = archiveFields(e.id, zh, index);
+            const english = archiveFields(e.id, en, index);
+            const { name, config, subtext } = tr(chinese, english);
             const search = [
               stamp(e),
               deviceNames[e.row],
-              name,
-              config,
-              e.config,
-              e.ref,
-              e.category,
-              e.description,
+              e.row === 'h' || e.row === 's' ? 'Strix Halo gfx1151 8060S' : e.row === 'p' ? 'Radeon AI PRO R9700 gfx1201' : '',
+              project && engineProjects[project],
+              ...chinese.keywords,
+              ...english.keywords,
             ]
               .join(' ')
               .toLowerCase();
-            if (!word.split(/\s+/).every((w) => search.includes(w))) return;
+            const matches = words.every((w) => {
+              if (w === 'rad') return project === 'RAD';
+              // 正文中的功耗对照、预填读数等数字不应匹配到另一张卡。
+              return search.includes(w) || (!byEngine && !/\d/.test(w) && notes.includes(w));
+            });
+            if (!matches) return;
             count++;
             const row = document.createElement('button');
             row.className = 'record';
-            row.innerHTML = `<span>${stamp(e)}</span><span>${deviceNames[e.row]}</span><span>${name}</span><span>${config}<small>${e.config.split('\n')[multi ? 1 : 0]}</small></span><span>${e.category}</span><b>${value}</b><em>↗</em>`;
+            row.innerHTML = `<span>${stamp(e)}</span><span>${deviceNames[e.row]}</span><span>${name}</span><span>${config}<small>${subtext}</small></span><span>${e.category}</span><b>${value}</b><em>↗</em>`;
             row.onclick = () => {
               window.scrollTo({ top: 0, behavior: 'instant' });
-              goTo(e);
+              goTo(e, index);
             };
             $('recordList').append(row);
           });
         }
-        $('hits').textContent = `${count} 条读数`;
+        $('hits').textContent = tr(`${count} 条读数`, `${count} reading${count === 1 ? '' : 's'}`);
         if (!count)
           $('recordList').insertAdjacentHTML(
             'beforeend',
-            '<p style="padding-top:26px">没有匹配的实测记录。试试其他硬件或关键词。</p>',
+            `<p style="padding-top:26px">${tr('没有匹配的实测记录。试试其他硬件或关键词。', 'No matching tests. Try another device or keyword.')}</p>`,
           );
+      }
+      function updateViewText() {
+        if (activeView === 'archive') {
+          $('intro').textContent = tr(
+            '按日期倒序浏览全部实测。点击任一行，回到年表查看完整条件和原始出处。',
+            'Newest tests first. Select a reading to see its setup and source on the timeline.',
+          );
+          $('caption').textContent = tr(
+            '每一行是一条公开读数。不同模型、上下文或量化方案的结果仅作个案展示。',
+            'Each row is a published reading. Check the model, context and quantization before comparing results.',
+          );
+        } else {
+          $('caption').textContent = timelineCaption;
+          showTourNote();
+        }
+        updatePlayLabel();
       }
       function switchView(view, redraw = true) {
         stop();
@@ -2955,12 +4616,7 @@
         $('archiveTab').setAttribute('aria-pressed', archive);
         $('timeline').hidden = archive;
         $('archive').hidden = !archive;
-        $('intro').textContent = archive
-          ? '按日期倒序浏览全部实测。点击任一行，回到年表查看完整条件和原始出处。'
-          : introText;
-        $('caption').textContent = archive
-          ? '每一行是一条公开读数。不同模型、上下文或量化方案的结果仅作个案展示。'
-          : '横带从收录节点开始。速度单位为 tok/s，点击数字查看模型、测试条件与出处。';
+        updateViewText();
         if (archive) drawArchive();
         else {
           drawTable();
@@ -2969,15 +4625,14 @@
       }
       for (const key of deviceOrder) {
         const b = document.createElement('button');
-        b.textContent = deviceNames[key];
+        b.textContent = key === 'h' ? '395 / Strix Halo' : deviceNames[key];
         b.setAttribute('aria-pressed', key === device);
         b.onclick = () => {
           stop();
           device = key;
           for (const item of $('devices').children) item.setAttribute('aria-pressed', item === b);
-          const list = visible().filter((e) => e.month <= month);
-          selected =
-            key === 'all' && month === 23 ? byId.get('dec') : list.filter((e) => e.stats).at(-1) || list.at(-1);
+          const list = visible().filter((e) => e.x <= through);
+          selected = list.at(-1);
           if (activeView === 'archive') drawArchive();
           else {
             drawTable();
@@ -2994,6 +4649,7 @@
       $('prev').onclick = () => step(-1);
       $('next').onclick = () => step(1);
       $('slider').oninput = (e) => scrub(+e.target.value);
+      $('latest').onclick = () => scrub(23);
       $('about').onclick = () => {
         stop();
         $('guide').showModal();
@@ -3023,15 +4679,36 @@
       $('expand').hidden = !document.fullscreenEnabled;
       $('expand').onclick = () =>
         document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
-      document.addEventListener('fullscreenchange', () => {
-        $('expand').title = document.fullscreenElement ? '退出全屏' : '全屏演示';
+      function updateFullscreenLabel() {
+        $('expand').title = document.fullscreenElement ? tr('退出全屏', 'Exit full screen') : tr('全屏演示', 'Full screen');
         $('expand').setAttribute('aria-label', $('expand').title);
-      });
+      }
+      document.addEventListener('fullscreenchange', updateFullscreenLabel);
+      $('language').onclick = () => {
+        const reading = selected === lastShown ? lastReading : undefined;
+        applyLanguage(tr('en', 'zh'));
+        try {
+          localStorage.setItem(preference, language);
+        } catch { /* The page still works without storage. */ }
+        const url = new URL(location.href);
+        url.searchParams.set('lang', language);
+        try {
+          history.replaceState(history.state, '', url);
+        } catch { /* Some browsers restrict local file URLs. */ }
+        $('devices').firstElementChild.textContent = deviceNames.all;
+        lastShown = null;
+        updateViewText();
+        if (activeView === 'archive') drawArchive();
+        else {
+          drawTable();
+          paint(reading);
+        }
+      };
       document.addEventListener('keydown', (e) => {
+        if (document.querySelector('dialog[open]')) return;
         if (e.key === 'Escape' && mobile.matches) closeSheet();
         if (
           activeView !== 'timeline' ||
-          $('guide').open ||
           e.target.tagName === 'INPUT' ||
           e.altKey ||
           e.metaKey ||
@@ -3051,7 +4728,7 @@
           showTourNote();
           if (activeView === 'timeline') {
             drawTable();
-            paint();
+            paint(selected === lastShown ? lastReading : undefined);
           }
         });
       });

@@ -1,0 +1,90 @@
+# AMD 本地推理社区与测试来源
+
+[English](COMMUNITY.en.md) · [中文年表](https://zihaomu.github.io/amd-local-ai-log/?lang=zh)
+
+整理于 2026-12-16。以 Ryzen AI Max+ 395（Strix Halo，Radeon 8060S，gfx1151）单机为主。文末另列 Radeon AI PRO R9700 单卡。下列读数引用测试者报告，本站未在本地复测。
+
+[交互年表](https://zihaomu.github.io/amd-local-ai-log/)中的引擎按各自的首条收录记录出现。点击「最新」查看所有已收录的引擎和版本。打开 R9700 六引擎横测，在详情中点击引擎名可查看仓库、版本与实测。「实测档案」可搜 `Halogen 395`、`Radiance Strix Halo`、`R9700 Saber` 或仓库名 `paiton-vllm-plugin`。日期优先取实测日，缺失时使用报告、版本或更新日期。点击每条记录可查看当时的配置和原文。
+
+## 395 上值得先看的四组对照
+
+| 要回答的问题 | 原始观测 | 怎么读 |
+|---|---|---|
+| 同一份 Flash-Next 权重换引擎会怎样？ | [Johnny-dai-git，11 月 13 日](https://github.com/Johnny-dai-git/strix-halo-llm-bench/blob/224657c03cb80d8c3c145cea0feaabf59023de8b/README.md#speed)用 UD-Q4_K_XL 测得 Gufo 49.0、Halogen 47.6、Strata 34.0 tok/s。Halogen 换原生 v2 后为 66.7。 | 同一台 EVO-X3，三条短提示均值，开启 MTP。草稿头和 KV 设置有别。报告还提供显存、困惑度和正确率。 |
+| 新写代码和改文件，谁快？ | [chandotnet，12 月 6 日](https://github.com/chandotnet/strix-halo-notes/blob/8d85449c9184d9c419a02da8e4a8976924e58dfe/posts/2026-12-05-qwen4-35b-a3b.md#update-2-qwen4-on-halogen-0220)测 Qwen4，Halogen / Gufo 新写代码为 142 / 96，编辑为 228 / 305 tok/s。 | 同一台 Framework Desktop，顺序交叉、两轮均值。Halogen HT4 和 Gufo Q4_K_M 权重不同。编辑能复用已出现的文本。 |
+| 同一个引擎，改解码方式能快多少？ | [Crucible，12 月 15 日](https://github.com/jaedync/crucible-strix-halo/blob/822b6fc7dd36942370cb8c25e57062795c6b6bcf/docs/BENCHMARKS.md#unified-v04428-sweep)测 Qwen4 EXL3 4.08 bpw，单路贪心为常规 80.73、MTP-7 128.04、DFlash2 137.39 tok/s。 | 项目自测，128 GB、120 W 持续功耗。这些数值仅对应其请求集。采样、并发另有表格。 |
+| 生成快就能更早完成任务吗？ | [lessing-systems，10 月 6 日](https://github.com/lessing-systems/llm-bench-strixhalo/blob/b3bc3a4e4a1b7a8e0de0aaa7ab7f6bffae8a7a55/README.md)用 Halogen 0.16.2 测 Swift-1.5 和基础 Flash-Next。代码生成分别为 43.2、51.3 tok/s，任务平均用时却为 40.4、53.3 秒。 | 12 项任务各重复三次，两者都完成 36 次。派生版生成的 token 更少，完成任务更早。 |
+
+### Halogen 的 161、159 和 99 都在测什么
+
+- [Peonist 的 0.22.0 测试](https://github.com/peonist-ai/halogen-flash-server/blob/986567c6bf0bbb1e759d78184bcc14577f04f37d/docs/performance.md#0220-qwen4-35b-a3b-new-flash-next-qwen38-27b)在两台 128 GB、约 85 W 的 395 上分别运行。每台单流贪心两轮均值落在 161–163 tok/s。输入 3,840，输出 3,200，内容来自代码和智能体会话，计时不含 HTTP。64 路的 436–449 是合计吞吐。
+- [chandotnet 的 0.22.4 复测](https://github.com/chandotnet/strix-halo-notes/blob/8d85449c9184d9c419a02da8e4a8976924e58dfe/posts/2026-12-05-qwen4-35b-a3b.md#update-3-qwen4-becomes-my-default-on-halogen)采用客户端计时。新写代码 159、写文章 99、编辑文件 236 tok/s。版本、负载和计时位置都变了，不能用它们计算版本提升。
+
+## 395 与 Strix Halo 的引擎和优化分支
+
+| 项目 | 追踪方向 | 可核查的材料 |
+|---|---|---|
+| [Radiance](https://codeberg.org/StillDeadcode/radiance) | AMD HIP 推理服务，Strix Halo 使用 libhalo，Qwen4 使用 .rad 容器 | [kyuz0 的 ROCm 10.1 配方](https://github.com/kyuz0/amd-strix-halo-toolboxes/blob/8e838c7a7065bd4f3ea2c8287393d609077dde7a/README.md#radiance-rocm-101-toolbox)在 128 GB Strix Halo 上用 2.6.0 完成 1,048,320 输入和 256 输出。另见 [2.9.0 源码](https://codeberg.org/StillDeadcode/radiance/src/tag/v2.9.0)。 |
+| [TensorFold](https://github.com/ashhart/TensorFold) | 单机 395，原生 HIP、MLX 权重、MTP | [BOSGAME M5 兼容性记录](https://github.com/ashhart/TensorFold/blob/2baf7e0fab48fd1e07d7fc1468d9997ab2f9e966/docs/receipts/gfx1151-qwen-833bbfcb/README.md)与 [Flash-Next 三种权重对照](https://github.com/ashhart/TensorFold/blob/2baf7e0fab48fd1e07d7fc1468d9997ab2f9e966/docs/recipes/qwen3.8-flash-next.md#native-hip-on-a-strix-halo-igpu)。mix5 写代码 51.3、对话 41.4 tok/s，MLX 4-bit 分别为 50.0、44.0。 |
+| [RAD](https://github.com/metaspartan/rad) | Windows 11 原生 ROCm，8060S 上的 LFM3-1.7B | [项目测试](https://github.com/metaspartan/rad/blob/e1ae05f22c6759a9f32363cf8162a726ebe2366a/docs/benchmarks.md#windows-11-native-amd-radeon-8060s-gfx1151-rdna-35-rocm-71)用 492 token 提示测得解码 94.0 tok/s。原文只列出核显。 |
+| [Halogen Flash Server](https://github.com/peonist-ai/halogen-flash-server) | Flash-Next、27B、Qwen4。镜像和专用权重单独分发 | [版本测速](https://github.com/peonist-ai/halogen-flash-server/blob/main/docs/performance.md)、[早期 27B 仓库](https://github.com/peonist-ai/halogen-server) |
+| [Gufo](https://github.com/gufo-org/gufo) | 多模型 HIP 引擎，MTP、DFlash2、DSpark | [Qwen4 草稿头对照和长短提示](https://github.com/gufo-org/gufo/blob/5b58d311ac1c3271141e2989ea91e15b53aae679/docs/internal/models/qwen4-35b-a3b/BENCHMARKS.md#updated-mtp-head-and-dflash2-gguf)、[Framework 讨论](https://community.frame.work/t/gufo-the-all-in-one-strix-halo-inference-engine/85083) |
+| [Crucible](https://github.com/jaedync/crucible-strix-halo) | EXL3、批处理、推测解码。另测 GLM、Inkling、DeepSeek | [测试协议](https://github.com/jaedync/crucible-strix-halo/blob/main/docs/BENCHMARKS.md)、[结果 JSON](https://github.com/jaedync/crucible-strix-halo/blob/main/docs/results.json)。DeepSeek 1214 默认快速数学模式有输出差异 |
+| [Strata](https://github.com/Niko1221/Strata) | HIP 路径和模型打包 | [Strix Halo 配置](https://github.com/Niko1221/Strata/blob/main/docs/STRIX_HALO.md)、[halo-tuning 调优记录](https://github.com/nsbradley88/halo-tuning) |
+| [Talus](https://github.com/nsbradley88/talus-public) | Rust 引擎，对话、写代码和编辑负载分列 | [0.1.3 与 Strata 前端联用](https://github.com/tomasreminek/strix-halo/blob/main/docs/talus-vision-production-20261104.md)、[2.0 项目自测](https://github.com/nsbradley88/talus-public/blob/1f58b127681670a459307ef69253874de531eb7a/README.md) |
+| [Taranis](https://github.com/VincentBailly/taranis) | Flash-Next，HIP / ROCr，与四个引擎同源 GGUF 对照 | [五引擎测试](https://github.com/VincentBailly/taranis/blob/main/BENCHMARKS.md#strix-halo)，395 和 495 的表格分开看 |
+| [Strixite](https://github.com/shawnshekari/strixite) | Flash-Next，长上下文、多层缓存和 SSD 查找表 | [版本曲线及方法](https://github.com/shawnshekari/strixite/blob/dd3c5e009e62fd75a97ba4cc58be563989b97b78/README.md) |
+| [Rulith Inference](https://github.com/rulith-dev/rulith-inference) | Windows 桌面端，原名 Strix Llama | [逐次结果和命令](https://github.com/rulith-dev/rulith-inference/blob/main/docs/results.md) |
+| [S1](https://github.com/vahpetr/llama.cpp-s1-fork) | llama.cpp Vulkan，Flash-Next 百万上下文 | [作者讨论](https://github.com/ggml-org/llama.cpp/discussions/30282)、[v73 数据](https://github.com/vahpetr/llama.cpp-s1-fork/blob/3a7fbf90464b95d0554ec04fbe9904c9d978df59/README.md)。测速使用未发布的裁剪词表 |
+| [halo-box](https://github.com/halo-box/strix-llama.cpp) | Vulkan 优化和社区实验构建 | [huppiflupp 原始 CSV](https://github.com/huppiflupp/strix-halo-llm-speeds/blob/main/models.csv)，留意作者自行追加的补丁 |
+| [hon6](https://github.com/hon6/hon6-qwen4-inference) | Qwen4，llama.cpp 读入与手写 HIP 解码 | [中文实验记录](https://github.com/hon6/hon6-qwen4-inference/blob/main/README.md#多路2026-12-08)，多路表按合计速度展示 |
+| [Super Roc](https://github.com/kingjones30/superroc) | ROCmFP4、DFlash2 与 MTP 组合 | [0.26.0 单路测试](https://github.com/kingjones30/superroc/blob/60db8b331918aee74a7327a706b6f3b00abed91f/README.md#qwen4-35b-a3b) |
+| [Strix Halo Engine Lab](https://github.com/hyukudan/strix-halo-engine-lab) | HIP，单机、USB4 双机和其他 GPU 的不同路径 | [结果表](https://github.com/hyukudan/strix-halo-engine-lab#results)，本次只取 1 node、Single request |
+| [Ember](https://github.com/otheru-ai/ember) | DeepSeek-V4-Flash 专用 C 引擎 | [候选版数据](https://github.com/otheru-ai/ember/blob/b9287bd31a9ed5c601b796ee8dedbb0290cf5557/README.md)，按代码和规则序列区分 |
+| [hipEngine](https://github.com/shisa-ai/hipEngine) | RDNA 3、3.5 原生推理 | [社区 HTTP 测试](https://github.com/chandotnet/strix-halo-notes/blob/main/posts/2026-11-24-inference-engines-compared.md)，区分提示处理与生成 |
+
+### 更多项目和复测入口
+
+这些项目值得继续跟踪。以下链接本身不计作新增测速，后续可按具体版本、实机和可复核的测量口径逐项补齐。
+
+- **专用引擎与分支**　[Chlorine](https://github.com/Heretek-AI/chlorine-server) 独立实现早期 Halogen 27B 路径，[Strycast](https://github.com/slimsami/strycast) 扩展 Gufo 的模型和内存配置，[Atlas](https://github.com/Atlas-Inf/atlas) 同时覆盖 Strix Halo 和 GB10。要分别确认实际运行硬件。
+- **超出统一内存容量的模型**　[libosmos](https://github.com/mrsirg97-rgb/libosmos)、[Project Maya](https://github.com/mw00/project-maya)、[tomasreminek 的单机记录](https://github.com/tomasreminek/strix-halo)。查清 SSD、专家流式加载、量化与权重组合，再判断速度能否复现。
+- **环境与基线**　[kyuz0 的 llama.cpp 容器](https://github.com/kyuz0/amd-strix-halo-toolboxes)、[vLLM 容器](https://github.com/kyuz0/amd-strix-halo-vllm-toolboxes)、[lhl 的早期 Framework 测试](https://github.com/lhl/strix-halo-testing/tree/main/llm-bench)、[visorcraft 多后端测试](https://github.com/visorcraft/strix-halo-llm-perf)、[matnum 的功耗与吞吐数据](https://github.com/matnum/local-llm-benchmarks)。
+- **对照与复测**　[sergeant82d 的结果、脚本和缓存补测](https://github.com/sergeant82d/strix-halo-llm-tests)、[Johnny-dai-git 中文报告](https://github.com/Johnny-dai-git/strix-halo-llm-bench/blob/main/README.zh-CN.md)、[chandotnet 单机笔记](https://github.com/chandotnet/strix-halo-notes)、[huppiflupp 多模型数据库](https://huppiflupp.github.io/strix-halo-llm-speeds/)、[多请求吞吐测试](https://github.com/botAGI/strix-halo-multislot)。相同作者的论坛帖与原始仓库算同一组证据。
+- **社区讨论**　[Framework Desktop 395 测速串](https://community.frame.work/t/amd-strix-halo-ryzen-ai-max-395-gpu-llm-performance-tests/72521)、[r/StrixHalo 三引擎实测讨论](https://www.reddit.com/r/StrixHalo/comments/1yelm4i/halogen_vs_gufo_vs_crucible_on_a_395_128_gb/)、[llama.cpp 的百万上下文讨论](https://github.com/ggml-org/llama.cpp/discussions/30282)。
+
+## 六个项目各自的测试记录
+
+[Radeon Arena 的 Qwen4 报告](https://radeon-arena.com/blog/model-qwen4-35b-a3b/)分别测了 Strix Halo 和单卡 R9700。四项任务为代码、文章、解释和 SQL。Strix Halo 上，Radiance 单请求从 49.7 提高到 123.2 tok/s，32 个请求的合计吞吐从 354 降到 309 tok/s。Strata 单请求从 46.7 提高到 73.1 tok/s。文章只标注了平台，这些记录在年表里归到 Strix Halo，单独搜索 395 时会排除它们。
+
+下列报告的任务与功耗不同。要比较同一轮的结果，请看文末横测。
+
+| 项目和版本 | 数据出处及条件 | 生成结果 |
+|---|---|---|
+| [Radiance 2.8.0](https://codeberg.org/StillDeadcode/radiance/src/tag/v2.8.0) | [kr4ckhe4d 的 6 位对照](https://github.com/kr4ckhe4d/local-llm-benchmarks/blob/1240516e347c7df69dfd5624c987ab885eff1b22/radiance-qwen4.md)在 R9700 单卡上用 80K 窗口，短提示共八次回复 | IQ6R 固定 MTP 2 为 217.4，自适应最多六步为 220.9 tok/s。llama.cpp 分支用 UD-Q6_K_XL 为 133.3 tok/s。 |
+| [Paiton · Eliovp-BV/paiton-vllm-plugin](https://github.com/Eliovp-BV/paiton-vllm-plugin) | [9 月 16 日](https://github.com/Eliovp-BV/paiton-vllm-plugin/blob/e403cbe99a150d8a6fdb030f2373c81fbcd708b7/models/Qwen3.8-MXFP4-DFlash2/benchmarks/2026-09-16-betterbench/README.md)的 Qwen3.8-27B MXFP4、[10 月 1 日](https://github.com/Eliovp-BV/paiton-vllm-plugin/blob/e403cbe99a150d8a6fdb030f2373c81fbcd708b7/models/Qwen3.8-MXFP4-DFlash2/benchmarks/2026-10-01-262k/README.md)的 W3A4、[Qwen4 r2.4](https://github.com/Eliovp-BV/paiton-vllm-plugin/releases/tag/qwen4-35b-a3b-rocm10-vllm029-20261214-r2.4) | R9700 单卡 8K 窗口加权 98.57，换 W3A4、262K 窗口为 174.3 tok/s。另见下方 Qwen4 报告。 |
+| [Saber 26.12.4.1](https://github.com/GGZ14/saber-engine/releases/tag/26.12.4.1) | Qwen4、FITQ v1.0.3、D-Flash 2 t6，取 R9700 单卡 300 W 的 TP=1 行 | 单流中位数 316.9，8 路合计 656.3 tok/s。双卡结果另列在版本页。 |
+| [RAD 0.84.0](https://github.com/metaspartan/rad/releases/tag/v0.84.0) | 另有 [0.77.2 单卡冷提示测试](https://github.com/metaspartan/rad/blob/e1ae05f22c6759a9f32363cf8162a726ebe2366a/docs/benchmarks.md#amd-radeon-ai-pro-r9700-single-card-32-gb-rocm-gfx1201)，关闭跨请求复用 | 0.77.2 使用 EXL3-INT8 和 DFlash2 新写代码，16K 时 398.9，128K 时 350.3 tok/s。 |
+| [TensorFold 1.3.8](https://github.com/ashhart/TensorFold/releases/tag/v1.3.8) | 发布页核对了 Strix Halo 上 Qwen3.8-27B 的输出。395 的 Flash-Next 数据取自上文的独立测试 | 这个版本在 R9700 上的 Qwen4 读数取自下表。项目的多卡测试另有配置。 |
+| [Strata 0.2.30](https://github.com/Niko1221/Strata/releases/tag/v0.2.30) | 应用附带的 Qwen4 引擎为 0.1.79。更早的 [zihaomu 单卡报告](https://github.com/Niko1221/Strata/blob/51c71e19b53e8628e2c54809a497d2d75525a7c5/docs/bench-results/2026-10-08-community-r9700-linux/README.md)使用 0.1.40.3 实验版、Flash-Next IQ3_S | 1K、4K、32K、128K 各取三次中位数，依次为 101.9、96.4、95.6、87.6 tok/s。 |
+
+## Radeon AI PRO R9700 六引擎横测
+
+[Max 于 2026-12-15 发布的图表](https://x.com/TheTokenVoyager/status/2132727029955023233)使用单张 32 GB R9700（gfx1201），限功耗 210 W，主机为 Ryzen 9 9900X。模型为 Qwen4-35B-A3B，窗口 256K，开启视觉。各引擎独占显卡依次运行。按公开图表转录，未取得这一轮的六份 BetterBench HTML。引擎链接供查项目，表内数字统一来自同一轮横测。
+
+| 引擎及版本 | 权重 | 加权解码¹ | 8 客户端合计¹ | 预填¹ | 首 token p50² | 更新间隔 p99² | 文件 GiB³ | 256K 槽位 |
+|---|---|---:|---:|---:|---:|---:|---:|---:|
+| [Paiton r2.4](https://github.com/Eliovp-BV/paiton-vllm-plugin) | W4A8 4-bit FNQ | 320.7 | 711 | 9,377 | 53.9 | 13.6 | 41.5 | 8 |
+| [Saber 26.12.4.1](https://github.com/GGZ14/saber-engine) | FITQ v1.0.3 | 301.6 | 575 | 9,694 | 62.8 | 16.6 | 30.9 | 8 |
+| [RAD 0.84.0](https://github.com/metaspartan/rad) | UD-Q4_K_XL | 288.9 | 363 | 3,462 | 105.5 | 21.7 | 34.6 | 8 |
+| [TensorFold 1.3.8](https://github.com/ashhart/TensorFold) | EXL3 4.36 bpw | 219.1 | 353 | 9,160 | 56.2 | 22.5 | 59.6 | 8 |
+| [Radiance 2.9.0](https://codeberg.org/StillDeadcode/radiance) | IQ4R-V4 .rad | 218.5 | 596 | 8,192 | 38.8 | 12.1 | 39.8 | 8 |
+| [Strata 0.1.79](https://github.com/Niko1221/Strata) | UD-Q4_K_XL trunk | 110.9 | 109 | 4,157 | 231.6 | 16.9 | 36.7 | 2 |
+
+¹ 速度单位为 tok/s。BetterBench 26.12.1.1，语料 v1.0，29 条提示、8 类任务，种子 42。单流解码每类预热 3 次取 10 次中位数，代码权重 30%，推理 20%，文章与 JSON 各 15%，编辑与摘要各 10%。并发每档 48 个请求，Strata 只能同时跑 2 路，图中合计值取整。标称 64K 的预填实际输入约 47,073 token，预热 2 次取 8 次中位数。
+
+² 延迟单位为 ms，越小越好。RAD 的更新间隔按作者图注取流式更新的 p99。各引擎量化、草稿模型和运行设置不同。
+
+³ 文件大小包含权重、n-gram / PLE 表、草稿模型和视觉编码器，排除 KV 和提示缓存。部分数据可在主存或磁盘中，不能从文件大小推算显存占用。
+
+另见 [Paiton 项目方的 300 W 报告](https://github.com/Eliovp-BV/paiton-vllm-plugin/blob/e403cbe99a150d8a6fdb030f2373c81fbcd708b7/README.md#qwen4-35b-a3b-head-to-head-on-one-r9700)。其中 4 位配置的加权解码为 355 tok/s，主机、功耗上限和运行顺序与上表有别。
