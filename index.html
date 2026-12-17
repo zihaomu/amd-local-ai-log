@@ -6,7 +6,7 @@
     <meta name="theme-color" content="#f8f7f2" />
     <title data-en="AMD Local AI Log · Local Inference Timeline">AMD Local AI Log · AMD 本地推理编年史</title>
     <meta name="application-name" content="AMD Local AI Log" />
-    <meta name="description" content="按时间浏览 AMD 本地 AI 硬件上的模型发布、推理引擎适配和公开实测记录。" data-en-content="Explore model releases, inference software and public benchmarks on AMD hardware by date." />
+    <meta name="description" content="按模型、AMD 硬件和目标速度查找推理引擎仓库与实测原文，或浏览模型发布和软件适配年表。" data-en-content="Find inference repositories and original benchmarks by model, AMD hardware and target speed. Explore the timeline of releases and engine support." />
     <link rel="canonical" href="https://zihaomu.github.io/amd-local-ai-log/" />
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='4' fill='%23c43b24'/%3E%3Cpath d='M7 25L10 16M13 25L18 10M19 25L25 6' stroke='%23fff6e5' stroke-width='3'/%3E%3C/svg%3E" />
     <meta property="og:title" content="AMD Local AI Log · AMD 本地推理编年史" data-en-content="AMD Local AI Log · Local Inference Timeline" />
@@ -2202,6 +2202,402 @@
           font-size: 14px;
         }
       }
+
+      /* The speed dashboard shares the dataset but does not inherit a timeline cutoff. */
+      #dashboard {
+        --paper: #fffefa;
+        --muted: #646860;
+        --fine: #e7e7df;
+      }
+      #dashDevices { flex-wrap: wrap; }
+      #dashDevices button { padding-inline: clamp(8px, .85vw, 14px); }
+      .dashGrid {
+        display: grid;
+        grid-template-columns: clamp(258px, 22vw, 352px) minmax(0,1fr);
+        gap: clamp(14px, 1.5vw, 24px);
+        height: max(540px, calc(100dvh - 227px));
+      }
+      #catalog, #speedPanel {
+        position: static;
+        display: flex;
+        flex-direction: column;
+        background: var(--paper);
+        color: var(--ink);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        min-height: 0;
+        overflow: hidden;
+        height: auto;
+        padding: 0;
+      }
+      .catalogHead, .speedHead { padding: 20px; }
+      .catalogHead { border-bottom: 1px solid var(--fine); }
+      .catalogLine, .speedLine, .modelHeading, .speedTools, .targetRate, .hasRepo, .dashModes,
+      .speedNote, .engineCell, .runLinks, .runLinks a {
+        display: flex;
+        align-items: center;
+      }
+      .catalogLine, .speedLine, .speedNote { justify-content: space-between; gap: 10px; }
+      .catalogLine { margin-bottom: 14px; }
+      .catalogLine strong { font-size: 16px; }
+      #modelCount, .modelQty {
+        font: 500 12px var(--mono);
+        color: var(--muted);
+      }
+      #modelCount { margin-left: 3px; }
+      #catalogOrder, #speedOrder, #dashReset { font-size: 12px; font-weight: 550; }
+      #catalogOrder { color: var(--muted); }
+      #catalogOrder:hover, #speedOrder:hover { color: var(--red); }
+      .dashSearch { position: relative; min-width: 0; }
+      .dashSearch::before, .dashSearch::after {
+        content: '';
+        position: absolute;
+        pointer-events: none;
+      }
+      .dashSearch::before {
+        width: 10px;
+        height: 10px;
+        border: 1.6px solid #81857d;
+        border-radius: 50%;
+        top: 10px;
+        left: 12px;
+      }
+      .dashSearch::after {
+        width: 7px;
+        height: 1.6px;
+        top: 23px;
+        left: 22px;
+        background: #81857d;
+        transform: rotate(45deg);
+      }
+      .dashSearch input, #dashMetric, .targetRate {
+        height: 38px;
+        border: 1px solid #d5d7ce;
+        border-radius: 6px;
+        background: #fffefa;
+        font-size: 13px;
+        min-width: 0;
+      }
+      .dashSearch input { width: 100%; padding: 0 10px 0 36px; }
+      #catalogList, #speedRows {
+        overflow: auto;
+        overflow-x: hidden;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        scrollbar-color: #d2d5ca transparent;
+        flex: 1;
+      }
+      #speedRows:focus-visible { outline: 2px solid #df8a42; outline-offset: -3px; }
+      #catalogList { padding: 7px; }
+      .modelPick {
+        width: 100%;
+        min-height: 43px;
+        padding: 10px 12px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        text-align: left;
+        gap: 8px;
+        border-radius: 5px;
+        font-size: 13px;
+        font-weight: 550;
+        overflow-wrap: anywhere;
+      }
+      .modelPick:hover { background: #f7f6f0; }
+      .modelPick[aria-pressed="true"] {
+        background: #f9eae3;
+        box-shadow: inset 3px 0 var(--red);
+        font-weight: 700;
+        color: #a33120;
+      }
+      .modelPick[aria-pressed="true"] .modelQty { color: inherit; font-weight: 650; }
+      #chooseModel { display: none; }
+      .speedHead { padding-inline: 24px; }
+      .modelHeading { gap: 8px; }
+      #speedName {
+        font: 720 clamp(20px, 1.8vw, 29px)/1.2 -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+        letter-spacing: -.035em;
+        overflow-wrap: anywhere;
+      }
+      #copyView {
+        width: 28px;
+        height: 28px;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        border-radius: 5px;
+        color: var(--green);
+      }
+      #copyView:hover { background: #e8f2ed; }
+      #dashSummary { color: var(--muted); font-size: 13px; margin-top: 5px; font-variant-numeric: tabular-nums; }
+      .dashModes {
+        background: #f0f0e9;
+        border-radius: 7px;
+        padding: 3px;
+        flex-shrink: 0;
+      }
+      .dashModes button {
+        border-radius: 5px;
+        padding: 6px 12px;
+        font-size: 13px;
+        font-weight: 550;
+        color: var(--muted);
+      }
+      .dashModes button[aria-pressed="true"] {
+        color: var(--ink);
+        box-shadow: 0 1px 3px #22251c21, 0 0 0 1px #23231f08;
+        background: white;
+      }
+      .speedTools { margin-top: 18px; gap: 12px; flex-wrap: wrap; }
+      .speedTools .dashSearch { flex: 1 1 180px; }
+      #dashMetric { padding: 0 10px; cursor: pointer; }
+      .targetRate { padding: 0 10px; color: var(--muted); gap: 6px; }
+      .targetRate:focus-within { outline: 2px solid #df8a42; outline-offset: 1px; }
+      .targetRate input {
+        width: 58px;
+        background: transparent;
+        text-align: right;
+        border: 0;
+        outline: 0;
+        padding: 0;
+        color: var(--ink);
+        font: 600 14px var(--mono);
+        appearance: textfield;
+      }
+      .targetRate input::-webkit-inner-spin-button { appearance: none; }
+      .hasRepo { gap: 6px; font-size: 13px; cursor: pointer; white-space: nowrap; padding: 5px 0; }
+      .hasRepo input { margin: 0; accent-color: var(--green); width: 15px; height: 15px; cursor: pointer; }
+      .speedCols {
+        --cols: minmax(0, 1.36fr) minmax(100px, .66fr) minmax(135px, 1fr) 144px;
+        display: grid;
+        grid-template-columns: var(--cols);
+        gap: 18px;
+        padding-inline: 24px;
+        align-items: center;
+      }
+      .speedLabels {
+        min-height: 38px;
+        background: #f4f4ef;
+        border-block: 1px solid var(--fine);
+        font-size: 12px;
+        font-weight: 550;
+        color: var(--muted);
+      }
+      .speedLabels > :last-child { text-align: right; }
+      #speedOrder { justify-self: stretch; color: var(--blue); text-align: left; }
+      .speedItem { border-bottom: 1px solid var(--fine); }
+      .speedEntry { position: relative; padding-block: 11px; min-height: 68px; }
+      .speedEntry:hover { background: #f9f9f4; }
+      .speedEntry:has([aria-expanded=true]) {
+        background: #f1f5f1;
+        position: sticky;
+        top: 0;
+        z-index: 1;
+      }
+      .engineCell {
+        gap: 10px;
+        min-width: 0;
+        text-align: left;
+        align-self: stretch;
+        line-height: 1.4;
+        font-weight: 650;
+      }
+      .engineCell::before { content: ''; position: absolute; inset: 0; }
+      .engineCell::after {
+        content: '';
+        flex: none;
+        order: -1;
+        width: 6px;
+        height: 6px;
+        border-right: 1.7px solid #747970;
+        border-bottom: 1.7px solid #747970;
+        transform: rotate(-45deg);
+        margin: 0 2px 0 1px;
+      }
+      .engineCell[aria-expanded=true]::after { transform: rotate(45deg); }
+      .engineCell > span { min-width: 0; overflow-wrap: anywhere; }
+      .engineCell small, .testDetails p {
+        display: block;
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 400;
+        margin-top: 4px;
+      }
+      .engineCell small {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+      }
+      .engineCell sup { white-space: nowrap; font-size: 11px; font-weight: 450; color: var(--muted); margin-left: 7px; vertical-align: 1px; }
+      .runSystem { font-size: 13px; font-weight: 520; overflow-wrap: anywhere; }
+      .speedValue { color: var(--blue); font: 700 16px/1.2 var(--mono); }
+      .speedTrack { display: block; margin-top: 7px; height: 6px; background: #e6eaf0; border-radius: 2px; }
+      .speedTrack i { display: block; min-width: 1px; height: 100%; border-radius: inherit; background: #506fa9; }
+      .runLinks { justify-content: flex-end; gap: 13px; font-size: 13px; white-space: nowrap; }
+      .runLinks a {
+        position: relative;
+        text-decoration: none;
+        color: var(--green);
+        gap: 4px;
+        min-height: 32px;
+        font-weight: 600;
+      }
+      .runLinks a.repoLink { padding: 0 9px; border: 1px solid #c6dad3; border-radius: 5px; }
+      .runLinks a.repoLink:hover { background: #e8f2ed; color: var(--green); }
+      .runLinks a:hover { color: var(--red); }
+      .runLinks a svg { width: 13px; height: 13px; }
+      .missingRepo { color: var(--muted); font-size: 12px; }
+      .testDetails { background: #f7f8f4; border-left: 3px solid #9ebfb6; padding: 4px 22px; }
+      .testDetails > div {
+        display: grid;
+        align-items: center;
+        grid-template-columns: minmax(0,1fr) max-content max-content;
+        gap: 22px;
+        padding: 13px 0;
+        font-size: 13px;
+        overflow-wrap: anywhere;
+      }
+      .testDetails > div + div { border-top: 1px solid #ddded7; }
+      .testDetails .speedValue { font-size: 14px; }
+      .testDetails small { display: block; font-size: 12px; margin-top: 3px; color: #51554e; }
+      .testDetails > a {
+        display: inline-block;
+        color: var(--green);
+        font: 600 12px/1.5 var(--mono);
+        margin: 8px 0 0;
+        overflow-wrap: anywhere;
+      }
+      .testDetails summary { color: var(--green); font-size: 12px; cursor: pointer; width: fit-content; }
+      .testDetails details { margin-top: 4px; }
+      .speedNote {
+        border-top: 1px solid var(--fine);
+        padding: 12px 22px;
+        font-size: 12px;
+        color: var(--muted);
+      }
+      #dashReset, .dashEmpty button { flex-shrink: 0; color: var(--green); }
+      .dashEmpty { text-align: center; padding: 40px 15px; color: var(--muted); }
+      .dashEmpty button { display: block; margin: 10px auto; text-decoration: underline; }
+
+      @media (max-width: 1150px) {
+        .speedCols { --cols: minmax(0,1.15fr) minmax(92px,.6fr) minmax(96px,.68fr) 127px; gap: 12px; padding-inline: 16px; }
+        .runLinks { gap: 9px; font-size: 12px; }
+        .runLinks a.repoLink { padding-inline: 7px; }
+        .speedHead, .catalogHead { padding: 16px; }
+        .dashGrid { height: max(535px, calc(100dvh - 250px)); }
+        .speedTools { gap: 8px; }
+        .speedTools .dashSearch { flex-basis: 155px; }
+        .targetRate input { width: 42px; }
+      }
+      @media (min-width: 761px) and (max-width: 970px) {
+        header .wrap { gap: 18px; }
+        nav, .tools { gap: 15px; }
+        .brand strong { font-size: 18px; }
+        #about span { display: none; }
+      }
+      @media (max-width: 940px) {
+        .dashGrid { display: block; height: auto; }
+        #catalog { display: none; margin-bottom: 10px; }
+        #catalog.open { display: flex; }
+        #catalogList { max-height: 40vh; flex: none; }
+        #chooseModel {
+          display: flex;
+          width: 100%;
+          padding: 10px 14px;
+          justify-content: space-between;
+          background: var(--paper);
+          border: 1px solid var(--line);
+          border-radius: 6px;
+          font-size: 14px;
+          font-weight: 600;
+          margin-bottom: 10px;
+          text-align: left;
+          gap: 10px;
+        }
+        #chooseModel::after { content: '⌄'; color: var(--green); }
+        #chooseModel[aria-expanded=true]::after { transform: rotate(180deg); }
+        #speedRows { overflow: visible; flex: auto; }
+        .speedNote { order: -1; padding: 9px 16px; border-bottom: 1px solid var(--fine); border-top: 0; }
+        .speedHead { order: -2; }
+        #dashDevices { width: 100%; display: grid; grid-template-columns: repeat(4,1fr); }
+        #dashDevices button { grid-column: auto; padding: 6px 3px; }
+        #dashDevices button:first-child { grid-row: span 2; align-self: stretch; }
+        #dashDevices button[aria-pressed=true] { background: var(--ink); color: #fff; }
+      }
+      @media (max-width: 760px) {
+        header .wrap { gap: 10px; }
+        nav { font-size: 12px; gap: 12px; }
+        #dashDevices button { font-size: 12px; }
+        #dashboard .titlebar { margin: 18px 0 12px; gap: 12px; }
+        #dashboard .intro { margin-top: 5px; }
+        .dashSearch input, .targetRate input, #dashMetric { font-size: 16px; }
+        #dashMetric { font-size: 13px; }
+        .speedLine { flex-wrap: wrap; }
+        .speedHead { padding: 14px; }
+        .selectedModel { min-width: 0; }
+        #speedName { font-size: 20px; }
+        #dashSummary { font-size: 12px; }
+        .speedCols { padding-inline: 14px; }
+        .speedTools { margin-top: 13px; }
+        .speedTools .dashSearch { flex-basis: 100%; }
+        .speedTools .dashSearch input::placeholder, #findModel::placeholder { font-size: 14px; }
+        .speedTools #dashMetric { flex: 1; color: var(--ink); opacity: 1; }
+        .targetRate input { width: 52px; }
+        .hasRepo { margin-left: auto; }
+        .testDetails { padding: 2px 14px; }
+      }
+      @media (max-width: 630px) {
+        .brand strong, #about span { display: none; }
+        .speedLabels > span:nth-child(2), .speedLabels > span:last-child { display: none; }
+        .speedCols { grid-template-columns: minmax(0,1fr) 121px; gap: 6px 10px; }
+        .speedEntry { padding-block: 12px 8px; }
+        .speedEntry .runSystem { grid-area: 2 / 1; padding-left: 17px; font-size: 12px; }
+        .speedValue { text-align: right; }
+        .speedLabels #speedOrder { text-align: right; }
+        .engineCell { gap: 8px; }
+        .engineCell small {
+          display: -webkit-box;
+          -webkit-line-clamp: 2;
+          -webkit-box-orient: vertical;
+          white-space: normal;
+        }
+        .runLinks { gap: 10px; }
+        .testDetails > div { grid-template-columns: minmax(0, 1fr) max-content; gap: 4px 10px; }
+        .testDetails .runLinks { grid-column: 2; }
+        .testDetails .runData { grid-row: span 2; }
+        .speedTools .dashSearch { grid-column: 1 / -1; }
+        #dashMetric { width: 100%; }
+        .dashModes button { font-size: 12px; padding: 5px 9px; white-space: nowrap; }
+        .speedHead { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 10px; }
+        .speedLine, .speedTools { display: contents; }
+        .selectedModel { grid-column: 1 / -1; }
+        .dashModes { width: fit-content; max-width: 100%; }
+        .hasRepo { grid-row: 2; grid-column: 2; font-size: 12px; }
+        .targetRate { padding: 0 8px; gap: 4px; font-size: 12px; }
+        .speedNote { align-items: flex-start; font-size: 11px; padding: 8px 14px; }
+        .speedNote button { font-size: 11px; }
+      }
+      @media (max-width: 480px) {
+        #dashDevices { grid-template-columns: repeat(3,minmax(0,1fr)); }
+        #dashDevices button { white-space: normal; font-size: 11px; }
+        #dashDevices button:first-child { grid-row: auto; grid-column: 1 / -1; }
+        nav { gap: 10px; }
+        html:lang(en) nav { gap: 8px; font-size: 11px; }
+        .brand .emblem { width: 22px; }
+      }
+      @media (max-width: 380px) {
+        header .wrap { gap: 6px; }
+        nav, html:lang(en) nav { gap: 6px; font-size: 11px; }
+        .tools { gap: 6px; }
+        html:lang(en) .brand { display: none; }
+        #dashMetric { padding: 0 4px; font-size: 12px; }
+        .targetRate input { width: 39px; }
+        .dashModes button { padding-inline: 5px; font-size: 11px; }
+        .hasRepo { font-size: 11px; }
+        .speedHead { padding-inline: 10px; gap: 8px; }
+        .speedCols { padding-inline: 10px; }
+      }
+
       @media (prefers-reduced-motion: reduce) {
         *, *::before, *::after {
           animation: none !important;
@@ -2223,6 +2619,7 @@
         </div>
         <nav aria-label="视图" data-en-aria-label="View">
           <button id="timelineTab" aria-pressed="true" data-en="Timeline">交互年表</button>
+          <button id="dashboardTab" aria-pressed="false" data-en="Dashboard">速度看板</button>
           <button id="archiveTab" aria-pressed="false" data-en="Benchmarks">实测档案</button>
         </nav>
         <div class="tools">
@@ -2233,7 +2630,7 @@
       </div>
     </header>
     <main class="wrap">
-      <div class="titlebar">
+      <div class="titlebar" id="logTitle">
         <div>
           <h1><b>AMD</b><span data-en=" Local AI Timeline">本地推理编年史</span></h1>
           <p class="intro" id="intro" data-en="Select a model for benchmarks. Hover over a point and follow ↗ to its source.">
@@ -2285,6 +2682,74 @@
             <div id="links"></div>
           </div>
         </aside>
+      </section>
+      <section id="dashboard" hidden aria-labelledby="dashTitle">
+        <div class="titlebar">
+          <div>
+            <h1 id="dashTitle" data-en="Model speed dashboard">模型速度看板</h1>
+            <p class="intro" data-en="Pick a model and a speed target. Open the engine repository or the original test.">选模型，按目标速度筛选，直达引擎仓库和实测原文。</p>
+          </div>
+          <div class="switch" id="dashDevices" role="group" aria-label="选择硬件" data-en-aria-label="Choose hardware"></div>
+        </div>
+        <div class="dashGrid">
+          <button id="chooseModel" aria-controls="catalog" aria-expanded="false"><span></span></button>
+          <div id="catalog" role="region" aria-labelledby="catalogLabel">
+            <div class="catalogHead">
+              <div class="catalogLine">
+                <strong id="catalogLabel"><span data-en="Models">模型目录</span> <span id="modelCount"></span></strong>
+                <button id="catalogOrder" type="button"></button>
+              </div>
+              <div class="dashSearch">
+                <input id="findModel" type="search" placeholder="搜索模型" data-en-placeholder="Find a model" aria-label="搜索模型" data-en-aria-label="Find a model" autocomplete="off" />
+              </div>
+            </div>
+            <div id="catalogList"></div>
+          </div>
+          <section id="speedPanel" aria-labelledby="speedName">
+            <div class="speedHead">
+              <div class="speedLine">
+                <div class="selectedModel">
+                  <div class="modelHeading">
+                    <h2 id="speedName"></h2>
+                    <button id="copyView" aria-label="复制筛选链接" data-en-aria-label="Copy filtered link" title="复制筛选链接" data-en-title="Copy filtered link">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+                        <path d="M10 13a5 5 0 0 0 7 .2l3-3a5 5 0 1 0-7-7l-2 2M14 11a5 5 0 0 0-7-.2l-3 3a5 5 0 1 0 7 7l2-2"/>
+                      </svg>
+                    </button>
+                  </div>
+                  <p id="dashSummary" role="status"></p>
+                </div>
+                <div class="dashModes" role="group" aria-label="读数分组" data-en-aria-label="Group readings">
+                  <button id="dashGroup" data-en="By engine" aria-pressed="true">引擎汇总</button>
+                  <button id="dashAll" data-en="All readings" aria-pressed="false">全部读数</button>
+                </div>
+              </div>
+              <div class="speedTools">
+                <div class="dashSearch">
+                  <input id="findEngine" type="search" placeholder="引擎、量化或配置" data-en-placeholder="Engine, quant or setup" aria-label="筛选引擎、量化或配置" data-en-aria-label="Filter by engine, quant or setup" autocomplete="off" />
+                </div>
+                <select id="dashMetric" aria-label="速度口径" data-en-aria-label="Speed metric"></select>
+                <label class="targetRate">
+                  <span data-en="Min.">最低</span>
+                  <input id="rateFloor" type="number" inputmode="decimal" min="0" step="any" placeholder="0" aria-label="最低速度 tok/s" data-en-aria-label="Minimum speed in tok/s"/>
+                  <span>tok/s</span>
+                </label>
+                <label class="hasRepo"><input id="repoOnly" type="checkbox"/><span data-en="With repo">仅看有仓库</span></label>
+              </div>
+            </div>
+            <div class="speedCols speedLabels">
+              <span data-en="Engine / setup">引擎与配置</span>
+              <span data-en="Hardware">硬件</span>
+              <button id="speedOrder"></button>
+              <span data-en="Links">项目与原文</span>
+            </div>
+            <div id="speedRows" tabindex="0" role="region" aria-label="速度列表" data-en-aria-label="Speed results"></div>
+            <div class="speedNote">
+              <span id="dashHint"></span>
+              <button id="dashReset" data-en="Reset filters">清空筛选</button>
+            </div>
+          </section>
+        </div>
       </section>
       <section id="archive" hidden aria-label="实测档案" data-en-aria-label="Benchmarks">
         <div class="filters">
@@ -2395,7 +2860,9 @@
     </dialog>
     <dialog id="guide">
       <button class="close" aria-label="关闭说明" data-en-aria-label="Close guide" onclick="this.closest('dialog').close()">×</button>
-      <h2 data-en="How to read the timeline">怎样读这卷年表</h2>
+      <h2 data-en="How to use the site">使用说明</h2>
+      <h3 data-en="Find an engine in Dashboard">在速度看板找引擎</h3>
+      <p data-en="Pick a device and a model, then set a minimum rate in tok/s. Each summary links to the highest matching reading for that engine and device. Open a row for settings, other runs and their sources. Repo opens the project, which may require a particular fork, patch or model file to reproduce the reported speed. Source opens the original report, even when the repository is unknown.">选定硬件和模型，输入期望的最低速度。每组显示该引擎在该设备上的最高匹配读数，点行展开其他实测。「仓库」前往项目，复现可能需要特定分支、补丁或权重。「原文」打开测试报告，仓库待核的记录也能查看来源。</p>
       <p data-en="Choose hardware, then start the tour or drag the slider to a month. Select a model for all its benchmarks. Select a reading for the setup or ↗ to open the original report in a new tab. Use the left and right arrow keys to step through events. On phones, the newest events appear first.">
         选一款硬件，点「导览」回放精选节点，或拖动月份查看当时的记录。点击模型查看该模型历次实测，点读数展开条件，点 ↗ 在新标签页打开原文。左右方向键可逐项浏览年表。手机上按时间倒序列出节点。
       </p>
@@ -5139,6 +5606,51 @@
       for (const e of entries) e.url = linkToLine(e.url);
       for (const [id, links] of Object.entries(readingSources)) readingSources[id] = links.map(linkToLine);
       const sourceUrl = (entry, index) => readingSources[entry.id]?.[index] ?? entry.url;
+
+      // A benchmark may originate in a different repository from the software it tests.
+      // Match the actual row for cross-engine comparisons. Never infer an engine from the host.
+      const dashboardRepos = {
+        'llama.cpp': 'ggml-org/llama.cpp', 'strix-llama.cpp': 'halo-box/strix-llama.cpp',
+        'S1': 'vahpetr/llama.cpp-s1-fork', 'strixhalo-verified': 'AIdevsmartdata/strixhalo-verified',
+        'vLLM': 'vllm-project/vllm', 'vLLM · libstrix': 'asf0/libstrix',
+        'vLLM · kyuz0': 'kyuz0/amd-strix-halo-vllm-toolboxes', 'llama.cpp · kyuz0': 'kyuz0/amd-strix-halo-toolboxes',
+        'vllm-sly-radiance': 'SlyBase/vllm-sly-radiance', 'SGLang': 'sgl-project/sglang',
+        'FreeToken': 'FlashML-org/FreeToken', 'Project Maya': 'mw00/project-maya',
+        'Halogen': halogen, 'Gufo': 'gufo-org/gufo', 'Gufo-win': 'jaacMusic/gufo-win',
+        'Almond': 'vincalkr/Almond', 'Ollama': 'ollama/ollama', 'Lemonade': 'lemonade-sdk/lemonade',
+        'Crucible': crucible, 'Kyojin': 'Yamz-Labs/kyojin', 'CIRU IU4': 'https://huggingface.co/ciruai/Qwen4-35B-A3B-CIRU-STRIX-IU4',
+        'libosmos': 'mrsirg97-rgb/libosmos', 'Lucebox': 'Luce-Org/lucebox', 'WHIRL': 'tsaipifong/whirl-llm',
+        'DeepRiver': 'BlackRiver-AI/DeepRiver-Flash-Server', 'Talus': 'nsbradley88/talus-public',
+        'q38rocm': 'julianmb/q38rocm', 'Unholy': 'ewtodd/unholy', 'Bubo': 'haloforge-labs/bubo',
+        'Strixite': 'shawnshekari/strixite', 'Ember': 'otheru-ai/ember', 'Super Roc': 'kingjones30/superroc',
+        'HRX Loom': 'ROCm/hrx-system', 'Abyss': 'zephel01/Abyss', 'HIP EP': 'ROCm/hip-ep',
+        'Strix Halo Engine Lab': 'hyukudan/strix-halo-engine-lab', 'Brilliance': 'adamczhang/Brilliance',
+        'Rulith': 'rulith-dev/rulith-inference', 'hon6': 'hon6/hon6-qwen4-inference',
+        'PolyStrata': 'simplexai-labs/PolyStrata', 'Spark': 'manito-systems/manito-spark',
+        'ds4fa': 'julianmb/ds4fa', 'llm.asm': 'alesha-pro/llm.asm', 'hipEngine': 'shisa-ai/hipEngine',
+        'Taranis': 'VincentBailly/taranis', '2stroke': 'SkootrAI/2stroke', 'Unsloth Studio': 'unslothai/unsloth',
+        'DwarfStar': 'antirez/ds4', 'Magnitude': 'magnitudedev/magnitude',
+        'ROCmFPX': 'ROCmFPX/ROCmFPX', ...engineProjects,
+      };
+      const dashboardAliases = {
+        '原版': 'llama.cpp', Stock: 'llama.cpp', LM: 'LM Studio', Project: 'Project Maya', Strix: 'Strix Halo Engine Lab',
+        Super: 'Super Roc', HRX: 'HRX Loom', Loom: 'HRX Loom', ONNX: 'HIP EP', kyuz0: 'llama.cpp · kyuz0', Loculus: 'Loculus Core',
+        Unsloth: 'Unsloth Studio', GGUF: '', 'GLM-5.3-Flash': '', '参考后端': '', Reference: '',
+      };
+      function dashboardProject(e, index) {
+        const setup = e.comparisonTerms !== null || e.id === 'spark' ? e.stats[index][0] : e.config;
+        const token = setup.split(/\s/)[0];
+        let name = dashboardAliases[token] ?? token;
+        if (e.id === 'kevAgent') name = 'strixhalo-verified';
+        if (e.id === 'vToolbox') name = 'vLLM · kyuz0';
+        if (token === 'vLLM' && setup.includes('libstrix')) name = 'vLLM · libstrix';
+        if (token === 'CIRU' && setup.includes('IU4')) name = 'CIRU IU4';
+        if (e.id === 'n5Chad' || (e.id === 'n5Moe' && index === 1)) name = 'ROCmFP4 fork';
+        const repo = dashboardRepos[name];
+        const href = repo ? (repo.startsWith('https://') ? repo : 'https://github.com/' + repo) : '';
+        return { name, href, archived: name === 'vllm-sly-radiance' };
+      }
+
       // Classify the reading's own permalink, not the engine or the report title.
       function sourceType({ hostname, pathname, hash }) {
         if (hostname === 'github.com') {
@@ -5633,7 +6145,7 @@
         } catch { /* Storage may be disabled for local files. */ }
         return 'zh';
       }
-      let language, introText, timelineCaption;
+      let language, introText, timelineCaption, timelineTitle;
       const tr = (zh, en) => language === 'en' ? en : zh;
       const displayName = (text) => tr(text, term(text));
       function applyLanguage(lang) {
@@ -5643,6 +6155,7 @@
         for (const [e, variants] of localized) Object.assign(e, variants[lang]);
         introText = $('intro').textContent;
         timelineCaption = $('caption').textContent;
+        timelineTitle = document.title;
         deviceNames.all = displayName('全部硬件');
         deviceNames.m = displayName('多卡 / 多机');
         const button = $('language');
@@ -6863,6 +7376,298 @@
         }
         target.scrollTop = 0;
       }
+
+      // The dashboard uses exact benchmark model names, independent of release families.
+      const modelIndex = new Map();
+      const engineNames = new Set();
+      for (const item of readings) {
+        const name = item.en.name;
+        if (!modelIndex.has(name)) modelIndex.set(name, []);
+        modelIndex.get(name).push(item);
+        item.engineProject = dashboardProject(item.e, item.index);
+        if (item.engineProject.name) engineNames.add(item.engineProject.name.toLowerCase());
+      }
+      const dashHardware = ['all','h','s','x','r','p','m'];
+      const dashState = { name: '', hardware: 'all', grouped: true, ascending: false, alphabetical: false };
+      const dashKeys = ['view','model','hw','min','engine','metric','repo','rows','sort'];
+      const dashCatalogNarrow = matchMedia('(max-width:940px)');
+      const dashEscape = value => String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+      const norm = value => value.toLowerCase().replace(/[\s._·+-]+/g, '');
+      const dashName = key => key === 'h' ? 'Max+ 395' : key === 's' ? tr('仅注明 Strix Halo','Strix Halo only') : deviceNames[key];
+      const fitsHardware = ({ e }) => dashState.hardware === 'all' || e.row === dashState.hardware;
+      const matchingModel = () => (modelIndex.get(dashState.name) ?? []).filter(fitsHardware);
+      function initDashboard(params) {
+        const name = params.get('model');
+        dashState.name = modelIndex.has(name) ? name : readingsFor(name)[0]?.en.name;
+        dashState.hardware = dashHardware.includes(params.get('hw')) ? params.get('hw') : 'all';
+        dashState.grouped = params.get('rows') !== 'all';
+        dashState.ascending = params.get('sort') === 'asc';
+        $('findEngine').value = params.get('engine') ?? '';
+        $('rateFloor').value = +params.get('min') > 0 ? params.get('min') : '';
+        $('repoOnly').checked = params.get('repo') === '1';
+        dashState.metric = params.get('metric') === 'output' ? 'output' : 'decode';
+      }
+      function dashURL() {
+        const url = new URL(location.href);
+        for (const key of [...dashKeys,'q','source']) url.searchParams.delete(key);
+        const updates = {
+          view: 'dashboard', model: dashState.name, hw: dashState.hardware !== 'all' && dashState.hardware,
+          min: +$('rateFloor').value > 0 && $('rateFloor').value, engine: $('findEngine').value.trim(),
+          metric: dashState.metric === 'output' && 'output', repo: $('repoOnly').checked && '1',
+          rows: !dashState.grouped && 'all', sort: dashState.ascending && 'asc',
+        };
+        for (const [key,value] of Object.entries(updates)) if (value) url.searchParams.set(key, value);
+        return url;
+      }
+      function dashSelect(name) {
+        dashState.name = name;
+        if (dashCatalogNarrow.matches) toggleCatalog(false);
+        for (const el of $('catalogList').querySelectorAll('.modelPick')) {
+          el.setAttribute('aria-pressed', el.dataset.model === name);
+        }
+        drawSpeeds();
+      }
+      function toggleCatalog(expanded) {
+        $('catalog').classList.toggle('open', expanded);
+        $('chooseModel').setAttribute('aria-expanded', expanded);
+        if (expanded) $('findModel').focus();
+        else if (dashCatalogNarrow.matches) $('chooseModel').focus({ preventScroll: true });
+      }
+      function drawCatalog() {
+        const search = norm($('findModel').value);
+        const choices = [];
+        for (const [name, items] of modelIndex) {
+          const count = items.filter(fitsHardware).length;
+          if (count) choices.push({ name, count });
+        }
+        choices.sort((a,b) => (!dashState.alphabetical && b.count-a.count) ||
+          a.name.localeCompare(b.name,'en',{numeric: true}));
+        if (!choices.some(({name}) => name === dashState.name)) dashState.name = choices[0]?.name ?? '';
+        const list = choices.filter(({name}) => norm(name).includes(search));
+        $('modelCount').textContent = list.length;
+        $('catalogOrder').textContent = dashState.alphabetical ? 'A → Z' : tr('实测数 ↓','Readings ↓');
+        $('catalogOrder').setAttribute('aria-label',dashState.alphabetical ? tr('按实测数排序','Sort by readings') : tr('按名称排序','Sort by name'));
+        $('chooseModel').firstElementChild.textContent = tr('选择模型','Choose model')+' · '+choices.length;
+        const root = $('catalogList');
+        root.replaceChildren(...list.map(({name,count}) => {
+          const b = document.createElement('button');
+          b.className = 'modelPick';
+          b.dataset.model = name;
+          b.setAttribute('aria-pressed', name === dashState.name);
+          b.innerHTML = `<span>${dashEscape(name)}</span><span class="modelQty">${count}</span>`;
+          b.onclick = () => dashSelect(name);
+          return b;
+        }));
+        if (!list.length) {
+          root.innerHTML = `<div class="dashEmpty">${tr('没有匹配的模型','No matching model')}<button>${tr('清除搜索','Clear search')}</button></div>`;
+          root.querySelector('button').onclick = () => { $('findModel').value = ''; drawCatalog(); };
+        }
+        root.scrollTop = 0;
+        const active = root.querySelector('[aria-pressed=true]');
+        if (!search && active) {
+          const offset = active.getBoundingClientRect().top - root.getBoundingClientRect().top;
+          if (offset + active.offsetHeight > root.clientHeight) root.scrollTop = offset - root.clientHeight / 3;
+        }
+      }
+      function drawDashboard() {
+        $('dashDevices').replaceChildren(...dashHardware.map(key => {
+          const b = document.createElement('button');
+          b.textContent = dashName(key);
+          b.setAttribute('aria-pressed',key === dashState.hardware);
+          b.onclick = () => {
+            dashState.hardware = key;
+            $('findModel').value = '';
+            drawDashboard();
+          };
+          return b;
+        }));
+        drawCatalog();
+        drawSpeeds();
+      }
+      const dashArrow = '<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M3 13 13 3M4 3h9v9"/></svg>';
+      function dashboardLink(href,label,description,cls='') {
+        return `<a class="${cls}" href="${dashEscape(href)}" target="_blank" rel="noopener noreferrer" title="${dashEscape(description)}" aria-label="${dashEscape(label+' · '+description)}">${dashEscape(label)}${dashArrow}</a>`;
+      }
+      function dashSource({e,index,value}) {
+        const url = sourceUrl(e,index);
+        const label = [sourceRef(e,index), new URL(url).hostname, stamp(e), displayRate(e,value)+' tok/s'].join(' · ');
+        return dashboardLink(url,tr('原文','Source'),label,'testSource');
+      }
+      function dashRepo({engineProject: {name,href,archived}}) {
+        if (name === 'LM Studio') return dashboardLink('https://lmstudio.ai/',tr('官网','Site'),name,'siteLink');
+        const label = archived ? tr('已归档','Archived') : tr('仓库','Repo');
+        return href ? dashboardLink(href,label,name+' · '+href.replace('https://',''),'repoLink')
+          : `<span class="missingRepo" title="${tr('尚未确认引擎仓库','No verified repository link')}">${tr('仓库待核','Unlinked')}</span>`;
+      }
+      function dashSetup(item) {
+        const {e,index} = item;
+        const [setup,condition] = e.config.split('\n');
+        const [test,,note] = e.stats[index];
+        // A comparison has shared settings and a separate engine or version on every row.
+        const fields = e.comparisonTerms !== null || e.id === 'spark'
+          ? [test,note,setup,condition] : [setup,test,condition];
+        return [...new Set(fields.filter(Boolean))].join(' · ');
+      }
+      function dashDetails(items) {
+        const details = document.createElement('div');
+        details.className = 'testDetails';
+        const repo = items[0].engineProject.href;
+        const repoName = repo.split('/').slice(-2).join('/');
+        const link = repo ? `<a href="${dashEscape(repo)}" target="_blank" rel="noopener noreferrer">${dashEscape(repoName)} ↗</a>` : '';
+        details.innerHTML = link + items.map(item => {
+          const {e,index,value} = item;
+          const cite = [stamp(e), sourceRef(e,index), metricName(e)].join(' · ');
+          const note = `<p>${dashEscape(e.description)}</p>`;
+          return `<div><div class="runData">
+            <strong>${dashEscape(dashSetup(item))}</strong>
+            <small>${dashEscape(cite)}</small>
+            ${items.length === 1 ? note : `<details><summary>${tr('测试说明','Test notes')}</summary>${note}</details>`}
+            </div><span class="speedValue">${displayRate(e,value)}</span><span class="runLinks">${dashSource(item)}</span></div>`;
+        }).join('');
+        return details;
+      }
+      function speedItem(items, ceiling) {
+        const item = items[0];
+        const { e, value, engineProject } = item;
+        const block = document.createElement('div');
+        block.className = 'speedItem';
+        const name = engineProject.name || tr('未注明引擎','Unspecified engine');
+        const setup = dashSetup(item);
+        const short = setup.startsWith(name + ' ') ? setup.slice(name.length).replace(/^[ ·]+/,'') : setup;
+        const count = items.length > 1 ? `<sup>${readingCount(items.length)}</sup>` : '';
+        block.innerHTML = `<div class="speedCols speedEntry">
+          <button class="engineCell" aria-expanded="false" title="${dashEscape(setup)}">
+            <span>${dashEscape(name)}${count}<small>${dashEscape(short)}</small></span>
+          </button>
+          <span class="runSystem">${dashEscape(systemName(e))}</span>
+          <span class="speedValue">${displayRate(e,value)}<span class="speedTrack"><i style="width:${100*Number(value)/ceiling}%"></i></span></span>
+          <div class="runLinks">${dashRepo(item)}${dashSource(item)}</div>
+        </div>`;
+        const toggle = block.querySelector('.engineCell');
+        toggle.onclick = () => {
+          const details = block.querySelector('.testDetails');
+          toggle.setAttribute('aria-expanded', !details);
+          if (details) details.remove();
+          else {
+            block.append(dashDetails(items));
+            const head = block.firstElementChild;
+            if (dashCatalogNarrow.matches) {
+              if (head.getBoundingClientRect().bottom + 140 > innerHeight) head.scrollIntoView({ block: 'start' });
+            } else {
+              const list = $('speedRows');
+              const offset = head.getBoundingClientRect().top - list.getBoundingClientRect().top;
+              if (offset < 0 || offset + 200 > list.clientHeight) list.scrollTop += offset;
+            }
+          }
+        };
+        return block;
+      }
+      function drawSpeeds() {
+        const {name, grouped, ascending} = dashState;
+        $('speedName').textContent = name;
+        document.title = name + tr(' · 速度看板',' · Dashboard') + ' · AMD Local AI Log';
+        $('dashGroup').setAttribute('aria-pressed',grouped);
+        $('dashAll').setAttribute('aria-pressed',!grouped);
+        const readingsOnDevice = matchingModel();
+        const metrics = [
+          ['decode',tr('解码速度','Decode'),readingsOnDevice.filter(r => !r.e.outputRate)],
+          ['output',tr('单路输出','Output rate'),readingsOnDevice.filter(r => r.e.outputRate)],
+        ].filter(([, ,items]) => items.length);
+        const [metric, ,pool] = metrics.find(([id]) => id === dashState.metric) ?? metrics[0];
+        dashState.metric = metric;
+        $('dashMetric').replaceChildren(...metrics.map(([id,label,items]) => new Option(label+' · '+items.length,id)));
+        $('dashMetric').value = metric;
+        $('dashMetric').disabled = metrics.length === 1;
+        const query = $('findEngine').value.trim().toLowerCase();
+        const words = query.split(/\s+/);
+        const min = Math.max(0, Number($('rateFloor').value));
+        const repos = $('repoOnly').checked;
+        const list = pool.filter(item => {
+          if (+item.value < min || (repos && !item.engineProject.href)) return false;
+          if (!query) return true;
+          const {e,index,engineProject} = item;
+          // A report can mention other engines. An engine name should match the tested row.
+          const engine = engineProject.name.toLowerCase();
+          const matches = term => engine === term || engine.startsWith(term + ' · ');
+          if (engineNames.has(query)) return matches(query);
+          const str = [engine,engineProject.href,sourceRef(e,index),item.en.engine,item.en.task,
+            item.zh.engine,item.zh.task,dashSetup(item),systemName(e),sourceUrl(e,index)].join(' ').toLowerCase();
+          return words.every(word => engineNames.has(word) ? matches(word) : str.includes(word));
+        });
+        // Choose a real reading per project and rig after applying every filter.
+        // Sorting the summaries never changes which reading supplies its source link.
+        list.sort((a,b) => +b.value - +a.value);
+        const bundles = new Map();
+        const engines = new Set();
+        for (const item of list) {
+          const {engineProject,e,index} = item;
+          if (engineProject.name) engines.add(engineProject.name);
+          const engine = engineProject.name || e.id;
+          const key = grouped ? [engine,e.row,e.rig].join('|') : e.id+'|'+index;
+          if (!bundles.has(key)) bundles.set(key,[]);
+          bundles.get(key).push(item);
+        }
+        const rows = [...bundles.values()];
+        if (ascending) rows.reverse();
+        const label = tr(engines.size+' 个引擎',engines.size+(engines.size === 1?' engine':' engines'));
+        $('dashSummary').textContent = (engines.size ? label+' · ' : '') + readingCount(list.length);
+        $('speedOrder').textContent = (grouped ? tr('最高 ','Max ') : '')+'tok/s '+(ascending?'↑':'↓');
+        $('dashHint').textContent = (grouped
+          ? tr('每组显示最高读数，点行展开。','Top match per engine and device. Expand for details. ')
+          : tr('每行是一条实测，点行查看完整条件。','One reading per row. Expand for test details. ')) +
+          (metric === 'output' ? tr('单路输出可能含首字等待。','Output rates can include time to first token.')
+            : tr('不同量化与任务会影响速度。','Quantization and workload vary.'));
+        const root = $('speedRows');
+        root.replaceChildren(...rows.map(items => speedItem(items, +list[0].value)));
+        if (!rows.length) {
+          root.innerHTML = `<div class="dashEmpty">${tr('没有符合当前条件的读数。','No readings match these filters.')}<button>${tr('清除速度和引擎筛选','Clear speed and engine filters')}</button></div>`;
+          root.querySelector('button').onclick = resetSpeedFilters;
+        }
+        root.scrollTop = 0;
+        try { history.replaceState(history.state,'',dashURL()); } catch { /* Local file URLs may be read-only. */ }
+      }
+      function resetSpeedFilters() {
+        $('findEngine').value = $('rateFloor').value = '';
+        $('repoOnly').checked = false;
+        drawSpeeds();
+      }
+      $('findModel').oninput = drawCatalog;
+      $('catalogOrder').onclick = () => { dashState.alphabetical = !dashState.alphabetical; drawCatalog(); };
+      $('chooseModel').onclick = () => toggleCatalog(!$('catalog').classList.contains('open'));
+      $('findModel').onkeydown = ev => {
+        if (ev.key === 'Enter' && !ev.isComposing) {
+          ev.preventDefault(); // Focus returns to the mobile toggle on selection.
+          $('catalogList').querySelector('.modelPick')?.click();
+        }
+        if (ev.key === 'Escape' && !$('findModel').value) toggleCatalog(false);
+      };
+      $('dashReset').onclick = resetSpeedFilters;
+      $('findEngine').oninput = $('rateFloor').oninput = $('repoOnly').onchange = drawSpeeds;
+      $('dashGroup').onclick = () => { dashState.grouped = true; drawSpeeds(); };
+      $('dashAll').onclick = () => { dashState.grouped = false; drawSpeeds(); };
+      $('dashMetric').onchange = () => { dashState.metric = $('dashMetric').value; drawSpeeds(); };
+      $('speedOrder').onclick = () => { dashState.ascending = !dashState.ascending; drawSpeeds(); };
+      $('copyView').onclick = async () => {
+        const url = dashURL();
+        if (url.protocol === 'file:') {
+          const site = new URL(document.querySelector('link[rel="canonical"]').href);
+          site.search = url.search;
+          url.href = site.href;
+        }
+        try {
+          await navigator.clipboard.writeText(url.href);
+          const b = $('copyView');
+          const icon = b.querySelector('svg');
+          if (icon && !icon.style.display) {
+            icon.style.display = 'none';
+            const tick = document.createElement('span');
+            tick.textContent = '✓';
+            b.append(tick);
+            setTimeout(() => { tick.remove(); icon.style.display = ''; }, 1400);
+          }
+        } catch { window.prompt(tr('复制看板链接','Copy dashboard link'),url.href); }
+      };
+
       function drawArchive() {
         const kind = $('sourceType').value;
         const filtered = readings.filter(({ e, source }) => relevant(e) && (!kind || source === kind));
@@ -6935,7 +7740,11 @@
         setUrlOption('model', null);
       };
       function updateViewText() {
-        if (activeView === 'archive') {
+        if (activeView !== 'dashboard') document.title = timelineTitle;
+        if (activeView === 'dashboard') {
+          $('caption').textContent = tr('速度来自公开报告，本站未逐项复测。仓库链接指向项目，原文链接定位到所选读数的出处。',
+            'We collect public measurements. Check the original report for test conditions. Repo links open projects and Source links open reports.');
+        } else if (activeView === 'archive') {
           $('intro').textContent = tr(
             '点读数回到年表查看测试条件，点右侧 ↗ 直接打开原文。',
             'Select a reading for its setup on the timeline or ↗ to open the original report.',
@@ -6953,18 +7762,26 @@
       function switchView(view, redraw = true) {
         stop();
         closeSheet();
+        if (activeView === 'dashboard' && view !== 'dashboard') {
+          const url = new URL(location.href);
+          for (const key of dashKeys) url.searchParams.delete(key);
+          try { history.replaceState(history.state, '', url); } catch { /* Local file URL. */ }
+        }
         activeView = view;
         const archive = view === 'archive';
+        const dashboard = view === 'dashboard';
         if (!archive) {
           setUrlOption('q', null);
           setUrlOption('source', null);
         }
-        $('timelineTab').setAttribute('aria-pressed', !archive);
-        $('archiveTab').setAttribute('aria-pressed', archive);
-        $('timeline').hidden = archive;
-        $('archive').hidden = !archive;
+        for (const id of ['timeline','dashboard','archive']) {
+          $(id + 'Tab').setAttribute('aria-pressed', view === id);
+          $(id).hidden = view !== id;
+        }
+        $('logTitle').hidden = dashboard;
         updateViewText();
-        if (archive) drawArchive();
+        if (dashboard) drawDashboard();
+        else if (archive) drawArchive();
         else {
           drawTable();
           if (redraw) paint();
@@ -7023,6 +7840,7 @@
         window.scrollTo({ top: 0, behavior: 'instant' });
       }
       $('archiveTab').onclick = $('showBench').onclick = () => openArchive($('query').value);
+      $('dashboardTab').onclick = () => switchView('dashboard');
       $('timelineTab').onclick = () => switchView('timeline');
       $('query').oninput = $('sourceType').onchange = drawArchive;
       $('expand').hidden = !document.fullscreenEnabled;
@@ -7051,7 +7869,8 @@
         deviceOrder.forEach((key, i) => $('devices').children[i].textContent = deviceLabel(key));
         lastShown = null;
         updateViewText();
-        if (activeView === 'archive') drawArchive();
+        if (activeView === 'dashboard') drawDashboard();
+        else if (activeView === 'archive') drawArchive();
         else {
           drawTable();
           paint(reading);
@@ -7089,16 +7908,21 @@
         if (selected) chipArt(selected);
       });
       artObserver.observe($('art'));
-      showTourNote();
-      drawTable();
-      paint();
       const params = new URL(location.href).searchParams;
-      const requestedModel = params.get('model');
-      if (requestedModel && readingsFor(requestedModel).length) showModel(requestedModel);
-      else if (params.get('q') || params.get('source')) {
-        const kind = params.get('source');
-        if ([...$('sourceType').options].some(o => o.value === kind)) $('sourceType').value = kind;
-        openArchive(params.get('q') || '');
+      if (params.get('view') === 'dashboard') {
+        initDashboard(params);
+        switchView('dashboard');
+      } else {
+        showTourNote();
+        drawTable();
+        paint();
+        const requestedModel = params.get('model');
+        if (requestedModel && readingsFor(requestedModel).length) showModel(requestedModel);
+        else if (params.get('q') || params.get('source')) {
+          const kind = params.get('source');
+          if ([...$('sourceType').options].some(o => o.value === kind)) $('sourceType').value = kind;
+          openArchive(params.get('q') || '');
+        }
       }
     </script>
   </body>

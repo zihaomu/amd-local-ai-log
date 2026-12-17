@@ -1,7 +1,7 @@
 // Run the same data definitions as the offline page. This checks coverage,
 // not the availability or the factual content of third-party reports.
 import assert from 'node:assert/strict';
-import { entries, sourceUrl, sourceType, sourceRef, readingSources, additionalSources } from './timeline-data.mjs';
+import { entries, sourceUrl, sourceType, sourceRef, readingSources, additionalSources, dashboardProject } from './timeline-data.mjs';
 
 function checkLink(id, href) {
   const url = new URL(href);
@@ -19,6 +19,8 @@ const points = new Map();
 let readings = 0;
 let runs = 0;
 let outputRates = 0;
+let withRepo = 0;
+const repositories = new Set();
 const threadLinks = new Set();
 const coverage = new Map();
 for (const entry of entries) {
@@ -39,6 +41,13 @@ for (const entry of entries) {
     const link = sourceUrl(entry, index);
     const key = id + '[' + index + ']';
     checkLink(key, link);
+    const project = dashboardProject(entry, index);
+    if (project.href) {
+      assert.ok(project.name.trim(), key + ' has an unnamed project');
+      assert.match(project.href, /^https:\/\/(?:github\.com|codeberg\.org|huggingface\.co)\/[\w.-]+\/[\w.-]+$/, key + ' needs a repository root');
+      repositories.add(project.href);
+      withRepo++;
+    }
     const url = new URL(link);
     const kind = sourceType(url);
     if (kind === 'x') assert.match(url.pathname, /^\/\w+\/status\/\d+$/, key);
@@ -64,6 +73,19 @@ for (const entry of entries) {
     readings++;
   }
 }
+// Cross-engine reports, baseline rows and third-party tests need their own project mapping.
+for (const [id, index, href] of [
+  ['six', 0, 'https://github.com/Eliovp-BV/paiton-vllm-plugin'],
+  ['six', 4, 'https://codeberg.org/StillDeadcode/radiance'],
+  ['whirlHs0', 0, 'https://github.com/tsaipifong/whirl-llm'],
+  ['whirlHs3', 0, 'https://github.com/ggml-org/llama.cpp'],
+  ['fwGufo', 0, 'https://github.com/gufo-org/gufo'],
+  ['fwGufo', 6, 'https://github.com/ggml-org/llama.cpp'],
+  ['libServe63', 0, 'https://github.com/asf0/libstrix'],
+  ['xBoxGlm', 0, ''],
+]) {
+  assert.equal(dashboardProject(points.get(id), index).href, href, id + '[' + index + '] incorrect project');
+}
 for (const { id, related } of entries) {
   for (const other of related) assert.ok(points.has(other), id + ' points to missing event ' + other);
 }
@@ -80,6 +102,7 @@ for (const [id, links] of Object.entries(additionalSources)) {
 }
 assert.ok(points.size && readings, 'Empty dataset');
 console.log(`Checked ${points.size} events, ${runs} benchmark groups and ${readings} readings.`);
+console.log(`Dashboard: ${withRepo} readings with links to ${repositories.size} repositories, ${readings - withRepo} without repositories.`);
 console.log(`${outputRates} single-stream output rates. ${threadLinks.size} distinct GitHub issue, PR or comment links for benchmarks.`);
 for (const [kind, group] of [...coverage].sort(([a], [b]) => a.localeCompare(b))) {
   console.log(kind, group.count, 'readings,', group.urls.size, 'distinct links');

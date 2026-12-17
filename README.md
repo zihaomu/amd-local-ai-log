@@ -1,14 +1,25 @@
 # AMD Local AI Log
 
-[**中文年表**](https://zihaomu.github.io/amd-local-ai-log/?lang=zh)　·　[**English timeline**](https://zihaomu.github.io/amd-local-ai-log/?lang=en)　·　[补充记录或纠错 / Report an issue](https://github.com/zihaomu/amd-local-ai-log/issues/new)
+[**速度看板**](https://zihaomu.github.io/amd-local-ai-log/?lang=zh&view=dashboard)　·　[**Dashboard**](https://zihaomu.github.io/amd-local-ai-log/?lang=en&view=dashboard)　·　[中文年表](https://zihaomu.github.io/amd-local-ai-log/?lang=zh)　·　[English timeline](https://zihaomu.github.io/amd-local-ai-log/?lang=en)　·　[补充记录或纠错 / Report an issue](https://github.com/zihaomu/amd-local-ai-log/issues/new)
 
-同一台机器，去年能跑哪些模型？换个推理后端，速度会差多少？这份中英文交互年表把模型发布、软件适配和公开实测放在同一条时间轴上，覆盖 Radeon RX 7900 XTX、RX 9070 XT、Ryzen AI Max+ 395 和 Radeon AI PRO R9700，另列多卡与多机协作测试。
+想在自己的 AMD 设备上跑一个模型，哪些引擎达到过目标速度？打开速度看板，选模型和硬件，输入最低 tok/s。也可以回到交互年表，查看模型发布、软件适配和公开实测的演变。
 
-Explore model releases, engine updates and public benchmarks on AMD hardware in English or Chinese. Open a record to inspect the setup and source. See the [English guide](#english-guide) and [community index](COMMUNITY.en.md).
+Pick a model, AMD device and minimum speed to find engine repositories and original reports. The timeline tracks releases and software support. See the [English guide](#english-guide) and [community index](COMMUNITY.en.md).
+
+[![模型速度看板，左侧选择模型，右侧按速度查找引擎仓库和实测原文](速度看板.png)](https://zihaomu.github.io/amd-local-ai-log/?lang=zh&view=dashboard)
+
+<details>
+<summary>展开交互年表预览 / Preview the timeline</summary>
 
 [![AMD 本地推理编年史界面预览](年表预览.png)](https://zihaomu.github.io/amd-local-ai-log/)
 
+</details>
+
 ## 从哪里开始
+
+- **按目标速度找仓库**　试试 [Max+ 395 上 Qwen4-35B-A3B 解码至少 100 tok/s 的项目](https://zihaomu.github.io/amd-local-ai-log/?lang=zh&view=dashboard&model=Qwen4-35B-A3B&hw=h&min=100&repo=1)。看板按具体模型名列出实测，手机上点「选择模型」打开目录。可以继续搜索引擎、量化或配置，点模型名旁的链接图标分享筛选结果。
+- **核对速度**　「引擎汇总」显示每个引擎在各硬件上符合条件的最高读数。展开查看各次测试，或切换到「全部读数」。解码与可能包含首字等待的单路输出分开筛选。量化、上下文、任务和功耗都会影响结果。
+- **打开项目或原文**　「仓库」打开项目主页，具体版本、分支和测试条件请看「原文」。仅有官网或仓库待核的记录仍保留原文，勾选「仅看有仓库」可将其隐藏。
 
 - **切换语言**　点击右上角的 English 或中文，保留当前日期、硬件、选中的读数和搜索词。浏览器会记住手动选择，带有 `?lang=zh` 或 `?lang=en` 的链接优先使用指定语言。
 - **点模型看实测**　点击年表上方的模型，直接查看该模型的历次实测。点读数展开配置，点右侧的来源或 ↗ 直接打开报告。点击窗口标题可换模型。试试 [Qwen4](https://zihaomu.github.io/amd-local-ai-log/?lang=zh&model=q4)、[Flash-Next](https://zihaomu.github.io/amd-local-ai-log/?lang=zh&model=flash) 或 [DeepSeek-R1](https://zihaomu.github.io/amd-local-ai-log/?lang=zh&model=r1)。
@@ -52,12 +63,15 @@ Explore model releases, engine updates and public benchmarks on AMD hardware in 
 
 查找增量线索时，可以用 GitHub CLI 和 Node.js 运行 `node scripts/find-reports.mjs 2026-12-14`，也可以在日期后指定一个或多个仓库，如 `FlashML-org/FreeToken`。脚本按更新时间搜索 Issue、PR 正文和讨论评论，输出待核对的原帖链接。`indexed` 表示该链接已经用于读数，仍可能有更新。候选列表可能含误报，脚本不会修改年表。
 
-更新后可运行 `node scripts/check-sources.mjs`，离线检查每个节点和每条读数的来源标注与链接格式，并按来源统计读数和不同链接的数量。请另行打开原文，核对链接是否可访问、数据是否一致。
+更新后可运行 `node scripts/check-sources.mjs`，离线检查来源标注、链接格式及跨引擎对照组的仓库映射，统计各类来源和仓库覆盖量。请另行打开原文，核对链接是否可访问、数据是否一致。
 
 还可运行 `node scripts/verify-readings.mjs`，通过 GitHub CLI 在线比对带行号的固定版本、Issue、PR 和评论。脚本检查所指范围内有无相同数值。请另行核对列名、设备和计时口径。网页、图片等其余来源会单列为未检查。
 
 ## English guide
 
+- **Find a repository by speed.** Try [Qwen4-35B-A3B on Max+ 395 at 100 tok/s or more](https://zihaomu.github.io/amd-local-ai-log/?lang=en&view=dashboard&model=Qwen4-35B-A3B&hw=h&min=100&repo=1). Select a model from the catalog or tap **Choose model** on mobile. Filter by engine, quantization or setup. Copy the filtered link beside the model name.
+- **Check the numbers.** The dashboard shows the highest matching reading per engine and hardware configuration. Expand a row or select **All readings** for individual results. Output rates can include time to first token and are listed separately from decode speeds. Workload, quantization, context and power settings vary.
+- **Follow the links.** **Repo** opens the project. **Source** opens the original test for the exact version, branch and setup. **With repo** hides results with only a product website or an unconfirmed repository.
 - **Choose a language.** The switch in the header keeps your date, hardware, selected reading and search. The browser remembers manual choices when storage is available. The links above override that preference.
 - **Explore the timeline.** Start the tour or use the arrow keys to step through events. Each engine appears on the date of its first record. Drag the slider for a month-end view or select Latest for the entire timeline. On phones the newest records appear first.
 - **Select a model.** Open [Qwen4](https://zihaomu.github.io/amd-local-ai-log/?lang=en&model=q4), [Flash-Next](https://zihaomu.github.io/amd-local-ai-log/?lang=en&model=flash) or any model on the timeline to see its readings across dates. Use the title to switch models. Select a row for test details or the source arrow to open the report in a new tab.
@@ -80,7 +94,7 @@ Results come from publishers and community testers. We have not independently re
 
 Open [index.html](index.html) directly for offline use. GitHub Pages serves the root of `main`. To contribute, include the source, date, hardware, model and software version. For tests, add input and output lengths, quantization, decoding settings and how you summarized repeated runs.
 
-Run `node scripts/check-sources.mjs` to check attribution and link format for all events and readings offline. It also counts readings and distinct links by source. Open the original reports separately to verify availability and values.
+Run `node scripts/check-sources.mjs` to check attribution, URL formats and repository mappings in cross-engine tests offline. It also reports source and repository coverage. Open the original reports separately to verify availability and values.
 
 With Node.js and the GitHub CLI, run `node scripts/find-reports.mjs 2026-12-14` to find candidate issues, PRs and conversation comments updated since that date. Optionally append repositories such as `FlashML-org/FreeToken`. An `indexed` link already has a reading and may contain later edits. The script only prints leads for review.
 
