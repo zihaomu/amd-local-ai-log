@@ -6,6 +6,27 @@ Updated December 17, 2026. This collection focuses on single systems with a Ryze
 
 Each engine appears with its first recorded event. Select **Latest** for all versions. In the R9700 comparison, select an engine to find its repository, releases and tests. In **Benchmarks**, try `Halogen 395`, `Radiance Strix Halo`, `R9700 Saber` or `paiton-vllm-plugin`. Entries use the test date when available, otherwise the report, release or update date. Select a reading for its setup and source.
 
+## Find the original report
+
+As of December 17, 2026, 1,956 readings point to 821 distinct links. The first column filters the archive. The last opens a primary source. A comment counts separately from the opening post. Different line anchors within one file count as distinct links. A single experiment can cover multiple settings, lengths or repetitions.
+
+| Source | Readings | Distinct links | Example report |
+|---|---:|---:|---|
+| [X](https://zihaomu.github.io/amd-local-ai-log/?lang=en&source=x) | 52 | 27 | [Four engines on the same 395 by thrawling](https://x.com/thrawling/status/2125584509173461295) |
+| [Reddit](https://zihaomu.github.io/amd-local-ai-log/?lang=en&source=reddit) | 44 | 8 | [Five Qwen4 quantizations from Q3 to Q8](https://www.reddit.com/r/StrixHalo/comments/1ycvq4o/qwen435b_on_the_halo_every_quant_from_q3_to_q8/) |
+| [Community forums](https://zihaomu.github.io/amd-local-ai-log/?lang=en&source=forum) | 36 | 8 | [Gufo, DFlash2 and llama.cpp on a Framework Desktop](https://community.frame.work/t/gufo-the-all-in-one-strix-halo-inference-engine/85083/17) |
+| [GitHub issue bodies](https://zihaomu.github.io/amd-local-ai-log/?lang=en&source=github-issue) | 105 | 26 | [DeepSeek V4.1 Flash 1214 on one R9700](https://github.com/zephel01/Abyss/issues/78) |
+| [GitHub PR descriptions](https://zihaomu.github.io/amd-local-ai-log/?lang=en&source=github-pr) | 268 | 38 | [Single-user vLLM logs with the PLE table on disk on a 395](https://github.com/vllm-project/vllm/pull/69479) |
+| [GitHub comments](https://zihaomu.github.io/amd-local-ai-log/?lang=en&source=github-comment) | 133 | 21 | [Independent RX 9070 XT test in a reply to Strata #2492](https://github.com/Niko1221/Strata/pull/2492#issuecomment-7681769390) |
+| [GitHub files and docs](https://zihaomu.github.io/amd-local-ai-log/?lang=en&source=github-file) | 1,248 | 678 | [WHIRL tests of the 395 iGPU and a USB4 R9700, run separately](https://github.com/tsaipifong/whirl-llm/blob/fc42f1f583cf8670f8520938ee55a2e1bbe3128e/docs/benchmarks.md?plain=1#L117) |
+| [Hugging Face](https://zihaomu.github.io/amd-local-ai-log/?lang=en&source=huggingface) | 7 | 4 | [CIRU target-only and short MTP tests](https://huggingface.co/ciruai/Qwen4-35B-A3B-CIRU-STRIX-IU4/blob/eef396829a5c4a5485c045f6526002cf6e8e26f3/benchmarks/README.md#L23) |
+| [Zenn / Qiita](https://zihaomu.github.io/amd-local-ai-log/?lang=en&source=articles) | 34 | 2 | [Eight Lemonade configurations and four tasks](https://zenn.dev/anjn/articles/05cbd04f980f56) |
+| [Other sources](https://zihaomu.github.io/amd-local-ai-log/?lang=en&source=other) | 29 | 9 | [Radeon Arena engine comparison](https://radeon-arena.com/blog/model-qwen4-35b-a3b/) |
+
+**Scope of the December 17 scan**　Hardware names, GPU targets and project names returned 960 GitHub PRs and 760 issues. We screened their descriptions and retrieved 862 comments from 228 selected threads. Access restrictions prevented reading comments in two more threads. We also checked project docs, model folders, benchmark files and public posts on X, Reddit, Framework, Level1Techs, Hugging Face, Zenn and Qiita. Public links led to individual X posts and replies. Date filters, pagination and incomplete indexing limit coverage. Private groups, deleted posts and image-only results may be missing.
+
+**Reading the figures**　When a reply and a later edit give the same results, we prefer the original report. X entries use the post date. Ranges stay out of the point data, and approximate rates retain an approximation sign. For example, [this SGLang reply](https://x.com/sincoice/status/2125654634387919240) reports 118.38 tok/s on two R9700s for one stream. The 450.83 tok/s figure covers eight streams and is excluded. [This 27B result on the AMD forum](https://devcommunity.amd.com/t/amd-radeon-ai-pro-r9700-32gb-local-27b-ai-coding-at-39-5-tok-s-over-rocm-wsl2/1477) names two possible models, so it remains unassigned.
+
 ## DeepSeek V4 and upstream benchmarks
 
 The left column opens the archive. The right column links to tables, pull requests and individual comments. Try `FreeToken #980` or `vLLM comment` in Benchmarks. Select **395 / Strix Halo** for integrated graphics alone. Setups with extra cards and clusters appear under **Multi-device**.

@@ -1085,15 +1085,23 @@
         justify-content: space-between;
         color: var(--light);
       }
+      #sourceType {
+        color: var(--ink);
+      }
       #hits {
+        margin-left: auto;
         font-variant-numeric: tabular-nums;
       }
-      @media (max-width: 550px) {
+      @media (max-width: 760px) {
         .filters {
           display: grid;
-          grid-template-columns: minmax(0, 1fr);
+          grid-template-columns: minmax(0, 1fr) auto;
           gap: 8px;
           margin-bottom: 9px;
+        }
+        #query {
+          grid-column: 1 / -1;
+          width: 100%;
         }
         #hits {
           font-size: 12px;
@@ -1245,7 +1253,7 @@
       #modelRelease:hover {
         text-decoration: underline;
       }
-      .benchFilters > :is(input, select) {
+      #sourceType, .benchFilters > :is(input, select) {
         border: 1px solid #d1d3c9;
         border-radius: 6px;
         background-color: #fffefb;
@@ -1254,7 +1262,7 @@
         min-width: 0;
         padding: 0 10px;
       }
-      .benchFilters select {
+      #sourceType, .benchFilters select {
         cursor: pointer;
       }
       .benchFilters .search {
@@ -2284,9 +2292,22 @@
             type="search"
             id="query"
             class="search"
-            placeholder="搜索模型、引擎、PR 或 Issue，如 FreeToken #980" data-en-placeholder="Search models, engines, PRs or issues, e.g. FreeToken #980"
+            placeholder="搜索模型、引擎、作者或帖子编号" data-en-placeholder="Model, engine, author or post number"
             aria-label="搜索实测记录" data-en-aria-label="Search benchmarks"
           />
+          <select id="sourceType" aria-label="按原始来源筛选" data-en-aria-label="Filter by original source">
+            <option value="" data-en="All sources">全部来源</option>
+            <option value="x">X</option>
+            <option value="reddit">Reddit</option>
+            <option value="forum" data-en="Community forums">社区论坛</option>
+            <option value="github-issue" data-en="GitHub issue bodies">GitHub Issue 正文</option>
+            <option value="github-pr" data-en="GitHub PR descriptions">GitHub PR 正文</option>
+            <option value="github-comment" data-en="GitHub comments">GitHub 评论</option>
+            <option value="github-file" data-en="GitHub files and docs">GitHub 文档与数据文件</option>
+            <option value="huggingface">Hugging Face</option>
+            <option value="articles">Zenn / Qiita</option>
+            <option value="other" data-en="Other sources">其他来源</option>
+          </select>
           <span id="hits"></span>
         </div>
         <div id="recordList"></div>
@@ -3747,7 +3768,7 @@
       function sample(id, date, hardware, model, setup, stats, featured, source, related, zh, en, outputRate = false) {
         const [ref, url, category] = source;
         const device = rigs[hardware] ? 'm' : hardware;
-        result(id, '2026-' + date, device, model, setup, stats, featured, zh, ref, url, related, category);
+        result(id, date.length === 10 ? date : '2026-' + date, device, model, setup, stats, featured, zh, ref, url, related, category);
         const item = entries.at(-1);
         item.rig = rigs[hardware];
         item.outputRate = outputRate;
@@ -4644,6 +4665,458 @@
           'Issue 作者在 395 上交替测试四轮，取均值。Llama 3.1 稠密模型为对照。', 'Mean of four alternating rounds on a 395, reported in a feature request. Dense Llama 3.1 served as a control.');
       }
 
+      // Each social post is dated to publication (UTC). A cross-engine comparison
+      // keeps engine names on individual rows so filtering one cannot match its peers.
+      function communityRun(id, date, device, model, setup, stats, source, related, zh, en, comparison = false, output = false) {
+        sample(id, date, device, model, setup, stats, 0, source, related, zh, en, output);
+        if (comparison) entries.at(-1).comparisonTerms = source[0];
+      }
+      const xPost = (user, status) => ['@' + user + ' · X', 'https://x.com/' + user + '/status/' + status];
+      communityRun('xIq4','10-08','h',flashNext,'IQ4_XS · 85 W\n8K → 128 · 395',
+        [['Halogen 0.17.2 · MTP','34.3'],['Strata · MTP','47.7'],['llama.cpp · HIP','23.2']],
+        xPost('no_stp_on_snek','2108296174994088177'),['flash'],
+        '同机各测一次。Halogen 和 Strata 开启 MTP，首 token 分别等了 5.2 和 11.8 秒。','One run per engine. Halogen and Strata used MTP with first-token times of 5.2 and 11.8 seconds.',true);
+      communityRun('xRomero','10-13','s',flashNext,'Strix Halo · 128 GB\nMean generation',
+        [['Halogen','38.0'],['llama.cpp · earlier','13.9']],
+        xPost('hijoseromero','2109796264665870720'),['flash'],
+        '作者对比了两次配置不同的测试，差异不能单独归因于引擎。','The author compared two configurations. The engine was only one of the changes.',true);
+      communityRun('xBoxGlm','10-09','p',glm,'GLM-5.3-Flash · 321B\n1× R9700',
+        [['Decode','28']],
+        xPost('boxwrenchx','2108433602614792226'),['glm53'],
+        '原帖同时报告了多款设备。只取 R9700 解码速度，800 tok/s 为预填。','The post covers several devices. This is R9700 decode. The 800 tok/s figure measures prefill.');
+      communityRun('xStrataQ2','09-30','p',flashNext,'Strata · Q2_0\nPR #262 · gfx1201',
+        [['Before','58'],['After','104']],
+        xPost('TechPractice1','2105338176055509376'),['flash'],
+        '作者公布的内核优化前后读数。未计入另报的瞬时峰值。','Kernel changes measured by the contributor. The separate peak is omitted.');
+      communityRun('xSglTP','10-22','pp',flashNext,'SGLang · ROCm · TP2\nEXL3 3.05 bpw',
+        [['Sequential','130.6'],['Concurrency 1','147.3']],
+        xPost('dad__vibes','2113402407183057228'),['flash'],
+        '同一台双卡主机，顺序测试和并发设置为 1 的测试分别列出。','Two different tests on the same pair of GPUs, sequential and concurrency set to one.');
+      communityRun('xKirei','11-02','s2',ds41,'GGUF 2-bit · Trellis 6.5-bit\n2× Strix Halo · AR',
+        [['AR','35.3']],
+        xPost('KireiStudios','2117225185677824092'),['v41'],
+        '两节点协作。只记录自回归解码，推测解码只给了区间。','Two nodes. The post gives one autoregressive rate and only a range for speculative decoding.');
+      communityRun('xOsmos','11-05','s',ds41,'libosmos · 128 GB\nSpeculative · peak',
+        [['Peak','38']],
+        xPost('torch_market','2118168205189390704'),['v41'],
+        '作者给出带草稿的最高解码速度，未公布平均值。','Peak with a drafter. The author did not give a mean.');
+      communityRun('xMAlgo','11-20','s',flashNext,'Strata · Q4\nWindows 11 · 128 GB',
+        [['Mean','46']],
+        xPost('M_AlgoSystems','2123739658932625730'),['flash'],
+        '用户报告的平均值，未注明提示长度。','User-reported average with no prompt length specified.');
+      communityRun('xM5','11-24','h','Gemma 4 26B A4B','llama.cpp b12670 · Bosgame M5\n128 GB · tg128',
+        [['ROCm','59.8'],['Vulkan','47.9']],
+        xPost('itrimble','2125240678829494390'),['gem4'],
+        '同一台 M5 上各跑三次，取中位数。','Median of three runs per backend on the same M5.');
+      communityRun('xSly','11-26','p',inkMini,'vllm-sly-radiance 1.14.0\n210 W · DFlash2',
+        [['Code','233']],
+        xPost('slybase_com','2126010324415664457'),['ink2'],
+        '项目公布的单卡代码解码。300 W 数据仅涉及预填。','Single-card code decode reported by the project. The 300 W figure refers to prefill.');
+      communityRun('xSglB1','11-25','pp',flashNext,'SGLang · ROCm 7.2\n2× R9700 · B=1',
+        [['Single stream','118.38']],
+        xPost('sincoice','2125654634387919240'),['flash'],
+        '作者在回复里澄清，450.83 是八路总吞吐，这里只取单路。','The reply identifies 450.83 as aggregate throughput at batch eight. Only the single stream is listed.');
+      communityRun('xSq20','11-24','s',inkMini,'Strata · SQ-20\n128 GB · chat / agent',
+        [['Chat','31.8'],['Agent','28.6']],
+        xPost('gadgetrip','2125277282029965759'),['ink2'],
+        '分别记录对话和智能体解码，未合入并行请求。','Separate chat and agent decode rates. Parallel requests are excluded.');
+      communityRun('xNeedle','11-27','pp',inkMini,'flash-engine · Q4_0_SOA\n1M depth · 16 slots',
+        [['1M','36.50']],
+        xPost('sincoice','2126292341539688784'),['ink2'],
+        '双卡长上下文检索测试，只收录 1,048,576 token 深度的解码。','Dual-card retrieval test at a depth of 1,048,576 tokens. The other rate measures cold prefill.');
+      communityRun('xHyB1','11-27','pp',hy4,'flash-engine · TP2 · DFly2-B6\n512K · 8 slots · B=1',
+        [['Wall clock','57.28']],
+        xPost('sincoice','2126292748882088090'),['hy4'],
+        '短文本的单路墙钟吞吐，作者另列了四路和八路数据。','Wall-clock rate for one short-text stream. The author also reports four and eight concurrent requests.',false,true);
+      communityRun('xFour','11-25','h',flashNext,'Max+ 395 · 128 GB\n2,048 · T=0 · 1 stream',
+        [['Halogen','62.94'],['Osmos','45.57'],['Gufo','28.74'],['Strata','20.40']],
+        xPost('thrawling','2125584509173461295'),['flash'],
+        '固定提示、单路，四个引擎依次运行。原帖没有列出各自量化。','Same prompt, one engine at a time. The post does not list per-engine quantization.',true);
+      communityRun('xBasalt','11-27','p',inkMini,'Basalt 0.5.7 · HIP fork\nNVFP4-DQ8 · DFlash 2 · FP8 KV',
+        [['Conversation','154.5'],['Structured','303.8'],['Prose','136.4']],
+        xPost('losingle','2126347995490963790'),['ink2'],
+        '社区分支按任务报告三组生成速度。9,749 是 16K 预填。','The fork reports generation by task. The 9,749 figure is 16K prefill.');
+      communityRun('xCiru','11-29','h',inkMini,'CIRU 1.7.0\nROG Flow Z13 · 395',
+        [['Decode','95.6']],
+        xPost('tripnotix','2127093717521899677'),['ink2'],
+        '作者在 Z13 上公布的解码速度。8K 长度对应预填测试。','Z13 decode rate. The 8K length in the post describes prefill.');
+      communityRun('xRad','12-05','p',qwen4,'7 prompts · R9700\n512 / 32K · writing',
+        [['RAD 0.60.0 · 512','207'],['Strata 0.2.28 · 512','108'],['RAD 0.60.0 · 32K','173'],['Strata 0.2.28 · 32K','98']],
+        xPost('TheTokenVoyager','2129294979474641219'),['q4','six'],
+        '同一组七条提示。Strata 使用 q4_lite 0.1.74.1。128K 只给出约数。','Seven shared prompts. Strata used q4_lite 0.1.74.1. The 128K comparison is approximate.',true);
+      communityRun('xModder','12-06','r',qwen4,'Strata 0.1.75.1 · Linux ROCm\n16 GB + 96 GB DDR5',
+        [['Mean','127.1'],['16K','101.3']],
+        xPost('IAModder99','2129557645145292803'),['q4'],
+        '作者分别给出平均速度和 16K 上下文读数，峰值未计入。','Reported average and separate 16K reading. The peak is excluded.');
+      communityRun('xStrokep','12-07','p',qwen4,'2stroke 2026.12.07\nQwen4-35B-A3B-premix',
+        [['Premix','159.1'],['Plain','119.4']],
+        xPost('SkootrAI','2130012843219026114'),['q4'],
+        '跨平台版本测试按硬件拆分。原帖只在 R9700 上列出 plain 对照。','Split by hardware. The release post gives a plain baseline only for the R9700.');
+      communityRun('xStrokes','12-07','s',qwen4,'2stroke 2026.12.07\nQwen4-35B-A3B-premix',
+        [['Premix','93.1']],
+        xPost('SkootrAI','2130012843219026114'),['q4'],
+        '跨平台版本测试按硬件拆分。原帖只在 R9700 上列出 plain 对照。','Split by hardware. The release post gives a plain baseline only for the R9700.');
+      communityRun('xBriTP','12-10','pp',qwen4,'Brilliance 0.4.2 · IQ6R\nWindows 11 · MTP · 1 request',
+        [['Preview','228.9']],
+        xPost('dad__vibes','2130825592182566955'),['q4'],
+        '只收录作者自己的单请求测试，原帖引用的 vLLM 使用不同提示和量化。','The author ran one request. The quoted vLLM result used different prompts and weights.');
+      communityRun('xTf','12-10','r',inkMini,'TensorFold 1.4.2 · TFQ3\nRX 9070 XT · 16 GB',
+        [['Decode','125.1']],
+        xPost('LOREbeginning','2130845945613234373'),['ink2'],
+        '12 月 10 日复测，只计本次测量。','December 10 retest. Only the new measurement is included.');
+      communityRun('xBriInk','12-11','p',inkMini,'Brilliance 0.4.2 · IQ4R-V4\nDFlash2 · greedy',
+        [['Story','139.7']],
+        xPost('dad__vibes','2131188119609417876'),['ink2'],
+        'Windows 11 上的故事生成。对照引擎使用不同的权重和草稿模型。','Story generation on Windows 11. The other engine used different weights and a different drafter.');
+      communityRun('xMagnitude','12-11','r',qwen4,'Magnitude 0.3.25 · Vulkan\nIQ2_S · DFlash2 · 16 + 32 GB',
+        [['Writing','135.5'],['Code','106.5']],
+        xPost('howtorunitlocal','2131287171613258177'),['q4'],
+        '作者区分写作与代码任务的生成速度。','The author reports writing and coding speeds separately.');
+      communityRun('xOrn','12-15','p','Ornith-1.5-35B-A3B','Brilliance 0.4.5 · W4A8\nWindows 11 · 1 stream',
+        [['Preview','158.3']],
+        xPost('dad__vibes','2132637641908552039'),['ornith'],
+        '只取作者实测，另引的 Ollama 数据使用不同环境。','The author measured Brilliance. The quoted Ollama tests used a different environment.');
+      communityRun('xMtp','12-04','p',qwen4,'Strata 0.1.73 · engine 0.1.70\nGGUF · MTP',
+        [['MTP off','75.8'],['MTP on','123.5']],
+        xPost('TheTokenVoyager','2128857535419724118'),['q4'],
+        '同一份 GGUF，比较加载内置 MTP 草稿头前后。','Same GGUF before and after enabling its built-in MTP head.');
+      communityRun('fwGufo','11-07','h','Qwen3.8-27B','Gufo 0.30.0 · UD-Q4_K_XL\nFramework Desktop · 128 GB',
+        [['Gufo · AR · prose','12.0'],['Gufo · AR · code','12.0'],['Gufo · AR · repetitive','12.0'],['Gufo · DFlash2 · prose','28.2'],['Gufo · DFlash2 · code','36.9'],['Gufo · DFlash2 · repetitive','68.3'],['llama.cpp · prose','12.3'],['llama.cpp · code','12.4'],['llama.cpp · repetitive','12.3']],
+        ['jonathan_lutu · Framework','https://community.frame.work/t/gufo-the-all-in-one-strix-halo-inference-engine/85083/17'],['q38'],
+        '约 2,100 输入，生成 128，三轮中位数。llama.cpp b12100 使用 Vulkan RADV。另有两个模型在线。','About 2,100 in and 128 out. Median of three. The llama.cpp b12100 control used Vulkan RADV. Two other models stayed active.',true);
+      communityRun('fwOss','2025-08-08','s','gpt-oss-120b','llama.cpp b6118 · 8060S\nVulkan · FA · tg128',
+        [['AMDVLK','33.06'],['RADV','33.16']],
+        ['lhl · Framework','https://community.frame.work/t/tracking-will-the-ai-max-395-128gb-be-able-to-run-gpt-oss-120b/73280/15'],['oss'],
+        '同一次回帖给出两种驱动的日志。按作者报告的 8060S 归档。','The reply shows logs for both drivers on a Radeon 8060S.');
+      communityRun('fwGpt','2025-09-19','s','gpt-oss-120b','llama.cpp · ROCm 7 RC\nMXFP4 · WMMA · FA',
+        [['tg16','46.08']],
+        ['Djip · Framework','https://community.frame.work/t/amd-strix-halo-ryzen-ai-max-395-gpu-llm-performance-tests/72521/6'],['oss'],
+        '只取 16 token 解码测试。帖子另列了预填和生成混合速度。','Decode for 16 tokens. The mixed prompt and generation test is excluded.');
+      communityRun('fwNemo','2025-09-22','s','Mistral Nemo 12B','llama.cpp · BF16\nMesa 25.1.9 · ROCm 7 RC · tg16',
+        [['Vulkan','9.11'],['Vulkan · FA','9.06'],['ROCm','9.12'],['ROCm · FA','9.13']],
+        ['Djip · Framework','https://community.frame.work/t/amd-strix-halo-ryzen-ai-max-395-gpu-llm-performance-tests/72521/11'],[],
+        '同一回帖中的四张 GPU 表。另有 CPU 数据，未计入。','Four GPU tables in one reply. The CPU test is excluded.');
+      communityRun('fwQ3','2025-09-24','s','Qwen3-8B','llama.cpp b6502 · ROCm 7 RC\ngfx1151 · FA · tg16',
+        [['BF16 · off','12.93'],['BF16 · on','12.94'],['F16 · off','13.00'],['F16 · on','12.98'],['Q8_0 · off','25.55'],['Q8_0 · on','25.55'],['Q6_K · off','30.38'],['Q6_K · on','30.30'],['Q5_K_M · off','33.49'],['Q5_K_M · on','33.49']],
+        ['Djip · Framework','https://community.frame.work/t/amd-strix-halo-ryzen-ai-max-395-gpu-llm-performance-tests/72521/13'],['q3'],
+        '开关指 hipBLASLt。原表每种精度各两列，只取 tg16。','The switch refers to hipBLASLt. Only the tg16 row is transcribed for each precision.');
+      communityRun('fwGem','2025-10-09','s','Gemma 3 4B','llama.cpp · Vulkan RADV\nQ3_K_S · FA',
+        [['tg128','87.73']],
+        ['Guest396 · Framework','https://community.frame.work/t/llama-cpp-vllm-toolboxes-for-llm-inference-on-strix-halo/74916/17'],['gem3'],
+        '来自 Strix Halo 工具箱讨论。作者只给出了 Vulkan 的完整速度表。','From the Strix Halo toolbox thread. The reply only includes a full table for Vulkan.');
+
+      const redditPost = (sub, id, name) => ['r/' + sub + ' · Reddit', 'https://www.reddit.com/r/' + sub + '/comments/' + id + '/' + name + '/'];
+      const onex = redditPost('StrixHalo','1y24n66','ryzen_ai_max_395_128_gb_gptoss120b_at_56_toks_and');
+      for (const [id,model,format,stats] of [
+        ['onex120','gpt-oss-120b','MXFP4',[['Decode','56.3']]],
+        ['onex30','Qwen3-30B-A3B','Q4_K_M',[['Decode','92.0'],['ROCm · 32K','39.1']]],
+        ['onex20','gpt-oss-20b','MXFP4 · ROCm',[['Decode','79.4']]],
+        ['onex8','Llama-3.1-8B','Q4_K_M',[['Decode','46.3']]],
+        ['onex70','Llama-3.3-70B','Q4_K_M',[['Decode','5.31']]],
+      ]) sample(id,'11-21','h',model,'llama.cpp · OneXStation i1\n128 GB · ' + format,stats,0,onex,[],
+        '同一台 395 上的五个模型。作者说明多数 llama.cpp 项只跑了一次。','Five models on one 395. The author says most llama.cpp measurements were single runs.');
+      sample('step37Mtp','06-06','h','Step-3.7-Flash','llama.cpp · Vulkan RADV\nUD-IQ4_XS · 128 GB',
+        [['MTP · Q8_0','26.0'],['MTP off','20.4']],0,redditPost('LocalLLaMA','1tyj86p','stepfun_37_flash_mtp_bench_strix_halo'),[],
+        'westsunset 使用补丁版和官方草稿。只取单请求解码，双路吞吐另见原表。','westsunset used a patched build and the official drafter. Only the single-request decode row is included.');
+      sample('z13Unsloth','12-09','h',qwen4,'Unsloth Studio · llama.cpp\nZ13 · dealignai Q4_K_M · MTP 2',
+        [['Default · BF16','43.9'],['Tuned · BF16','43.5'],['Tuned · Q8_0','53.9']],0,
+        redditPost('StrixHalo','1ygfd5m','strix_halo_tablet_qwen435ba3b_decode_44_to_54'),['q4'],
+        '同一提示、单用户。主模型为 UNCENSORED 版，标签中的精度指草稿头。三步草稿只公布了范围。','One user and the same prompt. The main model is the UNCENSORED variant. Precision labels refer to the draft head. Three-step drafting was reported as a range.');
+      sample('haloQuants','12-04','s',qwen4,'llama.cpp · MTP · mmap\n128 GB · PLE on CPU',
+        zipRates(['Q8_0','Q6_K','Q5_K_M','Q4_K_M','Q3_K_M'],['41.7','42.3','45.5','45.1','46.3']),0,
+        redditPost('StrixHalo','1ycvq4o','qwen435b_on_the_halo_every_quant_from_q3_to_q8'),['q4'],
+        '同一份 BF16 权重派生五种量化，每种在预热后的服务上只问一个问题。','Five quantizations from the same BF16 source, one question each on a warm server.');
+      sample('haloHeretic','12-14','h',flashNext + ' · Heretic2','llama.cpp · Vulkan RADV\nIQ4_XS-NGQ4 · 128 GB',
+        [['8/48 · Q8 KV','16.7'],['32/48 · F16 KV','20.8'],['48/48 · 64K','26.1'],['48/48 · 128K + vision','26.1']],0,
+        redditPost('StrixHalo','1ykd0g2','qwen38flashnext_heretic2_iq4_xsngq4_on_strix_halo'),['flash'],
+        '分数表示 GPU 上的 MoE 层数。完整加载时 GTT 上限为 110 GiB，64K 与 128K 是窗口配置。','Fractions show the MoE layers on the GPU. The full runs used a 110 GiB GTT limit. 64K and 128K are window settings.');
+      sample('haloYarn','09-19','h',flashNext,'Halogen · YaRN 4 · 1M\n128 GB · greedy · 64 out',
+        [['0.11.10 · 258,794','42.9'],['0.12.0 · 258,794','45.0'],['0.11.10 · 1,004,581','27.3'],['0.12.0 · 1,004,581','38.3']],0,
+        redditPost('LocalLLaMA','1wkyny9','qwen38flashnext_at_1m_context_on_strix_halo_38'),['flash'],
+        '同机版本对照。深度为实际 token 数，每个组合各一次冷请求。','Version comparison on one machine. Each depth is the actual token count, with one cold request per cell.');
+      const swift27 = 'Swift-1.5-Qwen3.8-27B', ornith35 = 'Ornith-1.5-35B-A3B';
+      const whirlPost = redditPost('LocalLLM','1xpb37p','whirl_0251_on_the_radeon_8060s_ryzen_ai_max_395');
+      for (const [id,model,rows] of [
+        ['whirlNewS',swift27,[['34.9','25.0','38.1'],['25.1','15.8','29.7'],['25.2','15.2','29.3']]],
+        ['whirlNewO',ornith35,[['108.7','57.7','106.6'],['69.5','38.0','70.3'],['71.0','37.6','72.9']]],
+      ]) {
+        const arms = ['WHIRL 0.2.5.1','llama.cpp ROCm','llama.cpp Vulkan'];
+        const stats = arms.flatMap((arm,i) => zipRates(['QA 2K','QA 128K','Code'].map(t => arm + ' · ' + t),rows[i]));
+        communityRun(id,'11-06','h',model,'ROG Flow Z13 · Windows 11\nMXFP4 · 80 W · greedy',stats,whirlPost,['whirlApp'],
+          '同一份 GGUF，WHIRL 使用 balance 模式，llama.cpp 是 b11960。前两项是文档问答，代码对话需要生成新内容。',
+          'Same GGUF with WHIRL in balance mode and llama.cpp b11960. Document QA can reuse text. Coding chat generates new text.',true);
+      }
+
+
+      // PR descriptions, Issue reports and individual replies. Keep each run where
+      // the author reported it, even when the PR body later copied a reply.
+      const strixCpp = (n, user, comment, kind) => thread('halo-box/strix-llama.cpp',n,user,comment,kind);
+      const strataReply = (n,user,comment) => thread('Niko1221/Strata',n,user,comment);
+      const controlRates = (labels, a, b) => labels.flatMap((label,i) => [['Base · ' + label,a[i]],['PR · ' + label,b[i]]]);
+      sample('vPleDisk','11-23','h',flashNext,'vLLM · Quark AWQ UINT4 · MTP 3\nPLE on disk · TP1 · 128 GB',
+        [['128 out','18.03'],['512 out','19.71'],['2,048 out','20.07']],0,vllm(69479,'amd-satre'),['flash'],
+        '取 PR 下方三段 vllm bench serve 日志的单用户输出吞吐。每项一次，包含请求等待时间。',
+        'Single-user output throughput from three vllm bench serve logs below the summary. One run per cell, including request latency.',true);
+      for (const [id,rig,rates] of [['sgSwift2','xx',['80','60']],['sgSwift4','x4',['140','120']]]) {
+        sample(id,'10-28',rig,'Swift-Qwen3.8-27B','SGLang · custom INT8 · DSpark\nRX 7900 XTX · approximate',
+          zipRates(['22K ctx','112K ctx'],rates),0,sgl(30599,'miversen33',6473278392,'issues'),['q38'],
+          '评论中的双卡和四卡自定义分支测试。原表所有速度都是约数。',
+          'Approximate rates from the commenter’s modified branch. The two- and four-card setups are separate.');
+        entries.at(-1).approximate = true;
+      }
+      sample('mayaLog1614','12-07','x',qwen4,'Project Maya 1.2.6 · HIP\nUD-Q4_K_XL · Q8 KV',
+        zipRates(['3973 → 100','4113 → 6350','10491 → 690','11215 → 191','11691 → 129','11916 → 171','12107 → 306'],
+          ['40.5','42.0','44.9','43.8','43.6','48.4','41.5']),0,maya(1614,'domgom'),['mayaApp','q4'],
+        '按输入和输出长度列出七个已结束请求。只取每个请求的最终 decode 字段，后六次复用了提示缓存。',
+        'Seven completed requests by input and output length. Only final decode fields are included. The last six reused cached prompt tokens.');
+      for (const [id,mode,rates] of [
+        ['mayaReadA','Off',['25.7','27.3','26.9','33.0','33.1','30.5']],
+        ['mayaReadB','On',['22.1','20.9','23.5','26.8','28.6','27.1']],
+      ]) sample(id,'10-10','xx',glm,'Project Maya 1.0.31 · Maya-M\nROCm 7.14 · Prefetch ' + mode,
+        zipRates(['R1 · 1','R1 · 2','R1 · 3','R2 · 1','R2 · 2','R2 · 3'],rates),0,maya(6,'vincalkr',6098809687),['mayaApp','glm53'],
+        '双卡，262,144 窗口。每轮相同三条提示，各生成 300 token。取客户端预热后解码，未重复计算中位数。',
+        'Dual cards and a 262,144-token window. Each round repeated three prompts with 300-token replies. Warm client decode only, with no extra point for the median.');
+      sample('abyss1214','12-16','p',ds41 + ' 1214','Abyss 1.3.268 · LDLQ 139G\nPCIe 4.0 ×16 · greedy',
+        [['Python CSV','33.0'],['Science','30.2'],['HTML','35.1']],0,thread('zephel01/Abyss',78,'potatopote-debug',null,'issues'),['v41'],
+        '每题 256 token，关闭思考。按回答分列，平均 32.8 和后附内核日志不另计。',
+        '256 tokens per answer with thinking off. The mean of 32.8 and diagnostic logs are excluded to avoid counting these answers twice.');
+      const cacheBench = thread('ggml-org/llama.cpp',31234,'clarkbox');
+      for (const [id,model,quant,kv,labels,base,pr] of [
+        ['cacheL8','Llama-3.1-8B-Instruct','Q4_K_M','Q8_0',['0','16K','32K','64K','128K'],['98.71','79.18','66.32','49.52','32.16'],['98.96','81.02','69.73','54.13','35.69']],
+        ['cacheL4','Llama-3.1-8B-Instruct','Q4_K_M','Q4_0',['0','16K','32K','64K','128K'],['98.21','79.40','66.57','49.65','29.32'],['98.41','83.54','73.60','58.47','40.19']],
+        ['cacheQ8','Qwen3.6-35B-A3B','UD-Q4_K_XL','Q8_0',['0','32K','64K'],['93.92','81.77','71.49'],['94.03','87.27','82.10']],
+        ['cacheQ4','Qwen3.6-35B-A3B','UD-Q4_K_XL','Q4_0',['0','32K','64K'],['93.76','81.38','72.05'],['93.86','87.66','82.68']],
+        ['cacheG8','Gemma 4 26B A4B IT','UD-Q4_K_XL','Q8_0',['0','16K'],['86.82','75.62'],['87.14','82.20']],
+        ['cacheG4','Gemma 4 26B A4B IT','UD-Q4_K_XL','Q4_0',['0','16K'],['86.39','76.60'],['86.65','82.20']],
+      ]) sample(id,'10-27','p',model,'llama.cpp · ' + quant + '\nKV ' + kv + ' · 300 W · tg128',
+        controlRates(labels,base,pr),0,cacheBench,[],
+        'R9700 的 HIP 测试。对照主分支和 PR 的量化 KV 内核，按已有上下文深度列出。日期为开 PR 的日期。',
+        'HIP results on one R9700 by existing context depth. The table compares master with the quantized KV kernel in the PR. Dated to PR creation.');
+      sample('inkFix395','12-02','h',inkMini,'llama.cpp · UD-Q4_K_XL\nLinux · RADV 25.2.8 · tg128',
+        [['7dfa241','5.88'],['779b413','29.49'],['08dc1ce','30.44']],0,thread('ggml-org/llama.cpp',33401,'lide4144',7335372494,'issues'),['ink2'],
+        '回帖在同一台 395 上对比修复前、修复提交和当时主分支。每版重复两次。',
+        'The reply compares the parent commit, the fix and then-current master on one 395. Two repeats per build.');
+      for (const [id,task,rates] of [
+        ['vkVecOne','512 out',['49.06','50.69','48.19']],
+        ['vkVecLong','22.5K prompt',['60.34','66.29','56.77']],
+      ]) sample(id,'12-04','s',flashNext,'llama.cpp · UD-IQ4_XS\nQ4_K_M MTP 5 · ' + task,
+        zipRates(['Vulkan · stock','Vulkan · patch','ROCm 10.0'],rates),0,thread('ggml-org/llama.cpp',27332,'adamdaw',7396829122),['flash'],
+        '只列单路测试。Vulkan 配置 262K 窗口，ROCm 为 65K，加载模式也不同。',
+        'Single-stream rows only. Vulkan used a 262K window and ROCm used 65K. Load modes also differed.');
+      for (const [id,model,base,pr] of [
+        ['gateQ4',qwen4,['53.18','49.45','49.06'],['53.23','49.42','49.06']],
+        ['gateFlash',flashNext,['27.70','27.40','26.76'],['27.24','27.47','26.81']],
+      ]) sample(id,'12-10','h',model,'strix-llama.cpp · Vulkan RADV\nEVO-X2 · UD-Q4_K_XL · tg128',
+        controlRates(['0','12,000','32,000'],base,pr),0,strixCpp(364,'Nathanw1014'),[id === 'gateQ4' ? 'q4' : 'flash'],
+        '同一会话交替运行 972903edb1 和 2bbf814b9。每项是 16 个样本的均值。',
+        'Alternating builds 972903edb1 and 2bbf814b9 in the same session. Each rate is a mean of 16 samples.');
+      for (const [id,round,base,pr] of [
+        ['qsaBox1',1,['28.7','26.6','26.3','26.0'],['28.9','27.2','26.9','26.6']],
+        ['qsaBox2',2,['28.9','26.8','26.5','26.2'],['28.9','27.2','26.9','26.6']],
+      ]) sample(id,'12-02','h',flashNext,'strix-llama.cpp · ROCm 10.1\nIQ4_XS · ub1024 · R' + round,
+        controlRates(['0','12,000','32,000','64,000'],base,pr),0,strixCpp(339,'neavra'),['flash'],
+        'EVO-X2 上的 tg128，无草稿。两轮分列，每轮取四次均值。','EVO-X2 tg128 without drafting. The two rounds are separate, each a mean of four repetitions.');
+      sample('qsaReply','12-04','h',flashNext,'strix-llama.cpp · ROCm 10.1\nIQ4_XS · ub512 · tg128',
+        controlRates(['0','12,000','32,000'],['28.9','26.8','26.5'],['29.0','27.2','26.9']),0,strixCpp(339,'neavra',7400941035),['flash'],
+        '应评审要求复测的三轮平均值。PR 正文后来也收录了这张表。','Three-round means from the requested retest. The same table also appears in the updated PR body.');
+      for (const [id,run,labels,oldRates,newRates] of [
+        ['px13A','R1 · r5',['0','4,096','16,384'],['46.80','44.04','39.99'],['49.38','45.96','46.38']],
+        ['px13B','R2 · r5',['0','4,096','16,384'],['46.47','46.69','43.22'],['46.77','48.05','43.64']],
+        ['px13C','ub2048 · r3',['0','12,000','32,000','64,000'],['49.61','45.56','42.05','38.52'],['35.46','46.73','46.50','37.60']],
+      ]) sample(id,'12-08','h','Qwen3.6-35B-A3B','strix-llama.cpp · UD-Q4_K_M\nPX13 · Windows ROCm · ' + run,
+        labels.flatMap((label,i) => [['Old · '+label,oldRates[i]],['New · '+label,newRates[i]]]),0,
+        strixCpp(352,'pdmaclennan-art',null,'issues'),['q36'],
+        '对比 93e6d0285 和 3a98f871f 的 tg128。R2 调换了运行顺序，ub2048 使用作者日常服务配置。',
+        'tg128 on 93e6d0285 and 3a98f871f. Round two reversed the order. The ub2048 table uses the author’s serving settings.');
+
+
+      sample('strataMtpHip','12-13','p',qwen4,'Strata · q4_lite · UD-Q8_K_XL\nLinux HIP · MTP-RT 3',
+        [['0.1.75.1 · median','89.7'],['0.1.76 · median','83.0'],['0.1.75.1 · best 3','93.9'],['0.1.76 · best 3','84.7']],0,
+        thread('Niko1221/Strata',9628,'TAIM-Tuerkiye',null,'issues'),['q4'],
+        '同一配置的版本回归报告。中位数覆盖全部轮次，best 3 是作者给出的最佳三轮均值。','Version regression report. The medians cover all runs. Best 3 denotes the best three-run mean in the issue.');
+      for (const [id,mode,rates] of [
+        ['inkSpill','DSpark',['71.4','27.3','14.2','6.0']],
+        ['inkPlain','No draft',['80.7','67.5','14.0','7.7']],
+      ]) sample(id,'11-23','x',inkMini,'Strata · Windows HIP · SQ-20\n128K · ' + mode,
+        depths([967,16334,49782,113062],rates),0,thread('Niko1221/Strata',6844,'conlabx1',null,'issues'),['ink2'],
+        '服务端 timings。长请求发生显存溢出，部分数据进入共享内存。','Server timings. The longer requests spilled into shared memory.');
+      const gridPad = strataReply(2492,'gho-cl0de',7427021743);
+      for (const [id,mode,rates] of [
+        ['padChat','AR · Chat',['69.3','68.9','84.5','83.3','84.1','84.0']],
+        ['padAgent','AR · Agent',['64.3','64.7','77.5','77.1','77.6','77.7']],
+        ['padChatM','MTP · Chat',['88.2','85.2','98.0','99.7','104.3','100.0']],
+        ['padAgentM','MTP · Agent',['87.6','87.6','93.8','93.1','98.9','102.2']],
+      ]) sample(id,'12-04','r',qwen4,'Strata 0.2.27 · UD-Q4_K_XL\n32K · INT8 KV · ' + mode,
+        zipRates(['Off 1','Off 2','PR 1','PR 2','PR+ 1','PR+ 2'],rates),0,gridPad,['q4'],
+        '每种配置两次启动。Off 关闭 GRID_PAD，PR 开启，PR+ 在开启后还加了评论者的改动。','Two starts per configuration. GRID_PAD is disabled for Off and enabled for PR. PR+ adds the tester’s own change.');
+      for (const [id,task,rates] of [
+        ['padShort','Short',['126.2','126.0','140.9','140.6','125.7']],
+        ['pad21','21K',['143.3','143.0','158.5','156.9','138.7']],
+        ['pad95','95K',['142.5','143.0','155.8','155.1','141.7']],
+      ]) sample(id,'12-08','p',qwen4,'Strata · UD-Q5_K_M\nDFlash2 Q8_0 · ' + task,
+        zipRates(['Off 1','Off 2','On 1','On 2','Unset'],rates),0,strataReply(2492,'router0mail',7501908947),['q4'],
+        '全部专家常驻显存。GRID_PAD 开关各跑两轮，另跑一次应用补丁但不设环境变量的对照。','All experts in VRAM. Two runs each with GRID_PAD off and on, plus a patched run with the variable unset.');
+      sample('padEval','12-13','r',qwen4,'Strata 0.2.30 · UD-IQ3_XXS\nDFlash2 · ROCm 7.2.4',
+        controlRates(['Short','16K','HumanEval+'],['128.4','117.2','190.8'],['186.3','122.0','211.0']),0,strataReply(2492,'IAModder99',7681769390),['q4'],
+        '固定另外两个补丁 #8806 和 #8791，对比 GRID_PAD 开关。HumanEval+ 取 164 题平均值。',
+        'GRID_PAD off and on with patches #8806 and #8791 in both builds. HumanEval+ is the mean over 164 tasks.');
+      sample('lane97','12-14','p',qwen4,'Strata · UD-Q5_K_XL\n512K · DFlash2 Q4_0 · INT8 KV',
+        controlRates(['97K','256K'],['117.60','95.05'],['128.05','104.50']),0,strataReply(9012,'i-Vladimir-i',7699541746),['q4'],
+        '单卡 Linux HIP，草稿宽度 6。测试者报告两边输出逐字节一致。','Single GPU on Linux HIP, draft width six. The tester reports byte-identical outputs.');
+      const win9012 = strataReply(9012,'ppkrol',7731272694);
+      for (const [id,mode,base,pr] of [
+        ['win9012Plain','AR',['120.8','118.2','115.4'],['130.8','127.5','123.6']],
+        ['win9012Mtp','MTP 3',['175.9','168.8','167.1'],['212.8','213.8','191.4']],
+      ]) sample(id,'12-15','x',qwen4,'Strata · GSQ-RCO IQ3_S\nWindows 11 · ROCm 10.2 · ' + mode,
+        controlRates(['27K','54K','84K'],base,pr),0,win9012,['q4'],
+        '预热后的服务，专家全部常驻显存。基线 a88dd1868 对比 ce4b99790。','Warm server with all experts in VRAM. Compares a88dd1868 with ce4b99790.');
+      sample('winOffline','12-15','x',qwen4,'Strata · GSQ-RCO IQ3_S\nWindows 11 · 31 → 128',
+        controlRates(['AR','MTP'],['87.30','204.89'],['89.63','219.58']),0,win9012,['q4'],
+        '同一评论中的离线短提示测试。预热后取三次中位数。','Offline short prompt from the same reply. Median of three after warm-up.');
+
+
+      // Rows are pinned to the tested report. A length with no measurement stays absent.
+      const whirlFile = report('tsaipifong/whirl-llm','fc42f1f583cf8670f8520938ee55a2e1bbe3128e','docs/benchmarks.md');
+      milestone('whirlApp','10-17','395 社区','WHIRL','hp','WHIRL 0.2.0 · Windows',
+        ['tsaipifong · WHIRL',release('tsaipifong/whirl-llm','v0.2.0')],['whirlHs1','whirlPo1'],
+        'Windows 版本加入 8060S 支持。报告分别测试 Z13 核显和通过 USB4 接入的单张 R9700。',
+        'The Windows release added 8060S support. The report tested the Z13 iGPU and a USB4 R9700 separately.','WHIRL');
+      const whirlArms = ['WHIRL 0.2.0 · precise','WHIRL 0.2.0 · balance','WHIRL 0.2.0 · fast','llama.cpp b11214 · ROCm','llama.cpp b11214 · Vulkan'];
+      for (const [prefix,device,model,start,codeLine,rows] of [
+        ['Hs','h',swift27,117,231,[
+          ['30.0','30.8','25.5','23.9','21.8','22.4','14.6','36.3'],
+          ['31.2','32.5','29.5','26.0','24.1','23.8','16.8','34.2'],
+          ['37.1','37.7','34.7','31.2','29.6','26.1','20.7','42.1'],
+          ['24.4','24.6','22.7','18.4','17.9','16.2','12.2','27.6'],
+          ['25.1','25.2','17.0','18.0','16.6','11.6','10.9','28.3'],
+        ]],
+        ['Ho','h',ornith35,145,232,[
+          ['91.6','87.5','76.3','67.9','58.5','51.1','38.9','94.5'],
+          ['101.4','94.9','83.8','69.2','63.9','58.4','40.4','106.0'],
+          ['93.8','93.6','86.1','76.2','67.0','62.7','48.9','102.8'],
+          ['70.0','64.3','57.9','49.0','42.7','38.0','26.3','70.6'],
+          ['70.7','65.2','57.1','48.4','42.2','37.3','25.8','72.9'],
+        ]],
+        ['Ps','p',swift27,181,233,[
+          ['70.1','74.3','56.4','56.7','49.8','49.4',null,'83.4'],
+          ['87.6','90.7','79.2','60.4','56.3','53.9','37.9','109.6'],
+          ['115.5','102.3','79.3','67.8','63.4','67.0','38.8','130.4'],
+          ['50.5','28.2','44.0','38.6','36.1','33.2','2.3','57.8'],
+          ['50.4','44.4','43.1','39.5','40.7','34.8','6.4','57.6'],
+        ]],
+        ['Po','p',ornith35,209,234,[
+          ['181.8','174.6','154.2','138.6','126.4','121.3','90.0','191.2'],
+          ['238.4','212.9','199.1','169.1','148.1','131.3','101.7','241.5'],
+          ['208.3','191.3','183.5','174.9','156.2','152.4','125.3','219.0'],
+          ['115.4','112.3','101.4','90.7','81.9','75.3','54.1','118.9'],
+          ['115.9','111.9','100.6','89.6','81.1','73.8','53.6','115.1'],
+        ]],
+      ]) {
+        const tasks = ['QA 2K','QA 8K','QA 32K','QA 64K','QA 96K','QA 128K','QA ~250K','Code'];
+        const lines = [...lineRange(start,7),codeLine];
+        rows.forEach((values,i) => {
+          const control = i >= 3;
+          const flag = device === 'p' && model === swift27 && control;
+          const stats = zipRates(tasks,values).filter(([,value]) => value !== null);
+          const label = device === 'h' ? 'Z13 · 80 W' : 'USB4 eGPU';
+          const draft = !control ? 'MTP' : model === swift27 ? 'MTP + n-gram' : 'AR';
+          tableSample('whirl'+prefix+i,'10-17',device,model,whirlArms[i]+'\nMXFP4 · '+label+' · '+draft,
+            stats,0,whirlFile,lines.filter((_,j) => values[j] !== null),'tsaipifong · WHIRL',['whirlApp'],
+            'Windows 11，单用户。10 月 16–17 日测量，按发布日记录。QA 生成 256 token，代码对话另测。' +
+              (flag ? '8K 是冷启动，约 250K 时 KV 溢出显存。' : 'WHIRL 使用 0.2.0 rc11。'),
+            'Windows 11, one user. Measured Oct 16–17 and dated to release. QA generated 256 tokens. Coding chat was a separate test. ' +
+              (flag ? 'The 8K test was cold. At ~250K the KV cache spilled beyond VRAM.' : 'WHIRL used 0.2.0 rc11.'),'项目自测');
+        });
+      }
+
+      const paiton22 = report(paiton,paitonRev,'models/Qwen4-35B-A3B/BENCHMARKS.md');
+      for (const [bits,rates] of [
+        [3,['585.1','466.5','405.4','368.6','326.8','291.6','248.2','167.5']],
+        [4,['554.3','451.9','345.2','366.5','265.4','317.6','254.9','167.9']],
+      ]) tableSample('pai22b'+bits,'12-09','p',qwen4,'Paiton r2.2 · '+bits+'-bit\nBetterBench 0.6.0 · 300 W',
+        zipRates(['JSON','Math','File edit','Code','Summary','Chat','Reasoning','Prose'],rates),3,paiton22,
+        lineRange(114,8),'Eliovp · Paiton',['q4','paiton300'],
+        '每组权重使用一张卡，另一张卡同时提供服务。每类预热三次，再取 20 次解码的中位数。未重复计入加权汇总。',
+        'One card per weight set with the other card also serving. Three warm-ups and the median of 20 runs per category. The weighted summary is excluded.','项目自测');
+
+      const strataDec = name => report('Niko1221/Strata','4f07a6b1821ddb9f367ed113d68341d7761b1ceb',
+        'docs/bench-results/2026-12-06-community-' + name + '/README.md');
+      tableSample('jagReserve','12-06','r',qwen4,'Strata 0.1.74 · UD-IQ3_XXS\nMTP · INT8 KV · 1280 MiB reserve',
+        depths([3115,12212,24530,30786,62232,93864,117207],['118.7','146.0','142.9','141.8','146.0','142.9','136.9']),
+        0,strataDec('rx9070xt-qwen4-reserve1280'),lineRange(91,7),'jaggard-a · Strata',['q4'],
+        '长度为实际输入。合成提示、无复用，每次仅生成 14 token，三次中位数。',
+        'Actual input lengths. Synthetic prompts with no reuse and only 14 tokens generated per run. Median of three.');
+      const runLab = strataDec('r9700-qwen4-35b-a3b-ista-gsq-rco');
+      for (const [tag,quant,slots,start,chat,agent,short,four,sixteen] of [
+        ['2','IQ2_S',['10240','5604','1401'],118,['86.8','75.8','67.4'],['84.9','76.2','68.1'],['85.3','81.0','68.8'],['88.3','80.6','68.0'],['87.0','79.6','67.3']],
+        ['3','IQ3_XXS',['10240','4682','1172'],121,['83.4','72.5','63.6'],['81.7','74.7','68.1'],['86.4','75.1','64.4'],['87.4','75.9','63.5'],['86.1','76.3','65.8']],
+      ]) {
+        for (const [task,rates,isReasoning] of [['Chat',chat,false],['Agent',agent,false],['Short',short,true],['4K',four,true],['16K',sixteen,true]]) {
+          tableSample('labCache'+tag+task,'12-06','p',qwen4,'Strata · GSQ-RCO '+quant+'\n'+task+(isReasoning?' · xhigh':' · thinking off'),
+            zipRates(slots.map(n => n + ' slots'),rates),0,runLab,lineRange(start+(isReasoning?18:0),3),'AI Run Lab · Strata',['q4'],
+            isReasoning ? '按显存中的专家槽位数分列。三次中位数，输出达到 512 token 时仍在推理。' : '短对话或智能体后续轮次的解码中位数。标签是显存中的专家槽位数。',
+            isReasoning ? 'Median of three by expert slots in VRAM. All requests were still reasoning at the 512-token limit.' : 'Median decode for short chat or follow-up agent turns. Labels count expert slots in VRAM.');
+        }
+      }
+      for (const [tag,quant,first,labels,rows] of [
+        ['A','IQ2_S',208,['Off','ISTA 3','ISTA 2','ISTA 4','Q8_0 3','Off R2','ISTA 3 R2'],[['85.9','128.9','120.7','122.4','131.9','85.4','125.6'],['85.7','134.2','121.5','124.0','131.4','83.6','130.3'],['90.0','154.0','145.5','155.0','158.6','90.6','155.4'],['85.7','131.5','127.7','126.7','132.9','85.3','129.3']]],
+        ['B','IQ3_XXS',215,['Off','ISTA 3'],[['84.6','120.5'],['83.5','124.6'],['85.6','143.5'],['84.1','122.4']]],
+        ['C','IQ2_S · 1,401 slots',217,['Off','ISTA 3'],[['67.0','90.0'],['68.3','99.1'],['69.7','109.0'],['69.0','94.7']]],
+      ]) {
+        rows.forEach((rates,i) => {
+          const task = ['Chat','Agent','Code','Prose'][i];
+          tableSample('labMtp'+tag+task,'12-06','p',qwen4,'Strata · '+quant+'\nGSQ-RCO · MTP · '+task,
+            zipRates(labels,rates),0,runLab,lineRange(first,rates.length),'AI Run Lab · Strata',['q4'],
+            '标签列出草稿来源和 spec 参数。Off 仍可使用 n-gram，R2 为重复启动。' +
+              (tag==='A' && i===1 ? '首次关闭 MTP 时有一场会话失败，取其余十轮。' : '各项取中位数。'),
+            'Labels give the draft source and spec setting. Off retains n-gram lookup. R2 is a separate start. ' +
+              (tag==='A' && i===1 ? 'One session failed on the first Off run, leaving ten turns.' : 'Values are medians.'));
+        });
+      }
+
+
+      // Public forum replies, Japanese write-ups and measurements attached to model cards.
+      const n5post = ['wendell · Level1Techs','https://forum.level1techs.com/t/n5-max-proxmox-strix-halo-with-docker-rocm-fp4-and-mtp-ultimate-setup-guide/251182/3'];
+      communityRun('n5Dense','06-09','h','Qwen3.6-27B','N5 Max · Proxmox\n60 GiB · no MTP',
+        [['llama.cpp · Q8_0 GPU KV','7.8'],['llama.cpp · Q8_0 CPU KV','6.0'],['llama.cpp · Q4_K_M','11.8'],['Lemonade · Q4_K_M','11.7']],n5post,[],
+        'llama.cpp b9542 与 Lemonade ROCm b1290。Q8 两次仅切换 KV 存放位置。','llama.cpp b9542 and Lemonade ROCm b1290. The Q8 rows differ in KV placement.',true);
+      sample('n5Chad','06-09','h','Qwopus3.6 Chadrock','llama.cpp · ROCmFP4 b9219\nN5 Max · GPU KV',
+        [['MTP off','14.0']],0,n5post,[],'开启 MTP 后作者只给出范围，此处只列关闭时的实测。','Only the no-MTP rate is a point measurement. The MTP test gives a range.');
+      sample('n5Moe','06-09','h','Qwen3.6-35B-A3B','llama.cpp · N5 Max\nQ4_K_M · GPU KV · no MTP',
+        [['Stock b9542','50.6'],['ROCmFP4 fork b9219','49.9']],0,n5post,['q36'],
+        '两份构建均加载 Q4_K_M。另一个 Q8 测试有加载异常，未纳入。','Both builds loaded Q4_K_M. The Q8 run had loading problems and is excluded.');
+
+      const zenLemon = ['anjn · Zenn','https://zenn.dev/anjn/articles/05cbd04f980f56'];
+      for (const [id,model,engine,quant,rates] of [
+        ['zenFp','Qwen3.8-27B','ROCmFPX','ROCmFP4-STRIX · MTP',['26.2','27.8','33.5','23.2']],
+        ['zenGu','Qwen3.8-27B','Gufo','UD-Q4_K_XL · DFlash2',['47.7','31.2','36.2','21.0']],
+        ['zenHx','Qwen3.8-27B','HRX','Q4_K_M · MTP off',['9.5','11.5','11.2','6.7']],
+        ['zenVk','Qwen3.8-27B','llama.cpp Vulkan','UD-Q4_K_XL · MTP',['23.3','22.5','28.9','15.8']],
+        ['zenVk36','Qwen3.6-35B-A3B','llama.cpp Vulkan','UD-Q4_K_XL · MTP',['100.3','81.8','91.2','88.2']],
+        ['zenFp36','Qwen3.6-35B-A3B','ROCmFPX','ROCmFP4-STRIX · MTP',['90.8','102.2','101.1','76.8']],
+        ['zenHl',flashNext,'Halogen','Mixed · MTP',['34.4','63.9','76.1','39.6']],
+        ['zenGuF',flashNext,'Gufo','UD-Q4_K_XL · MTP',['59.5','56.3','55.7','53.5']],
+      ]) sample(id,'11-20','h',model,engine+' · Lemonade 2026.46.2\n'+quant,
+        zipRates(['Chat','Long reply','Code edit','Long input'],rates),0,zenLemon,[],
+        '395 128 GB，单用户。四种场景各跑三次，取原表每格的第二项，即解码速度中位数。',
+        'One user on a 128 GB 395. Median of three runs per scenario. Decode is the second value in each table cell.');
+      sample('qiitaStrata','10-25','h',flashNext,'Strata 0.1.40.2 · HIP\nEVO-X2 · UD-IQ4_XS',
+        [['MTP on','43.6'],['MTP off','28.5']],0,['nabe2030 · Qiita','https://qiita.com/nabe2030/items/2c29db3e0c69552e2d80'],['flash'],
+        '同机单请求。文章另引前一篇 Vulkan 测试，本组只取 Strata。','One request at a time on the same system. Excludes the Vulkan result quoted from an earlier article.');
+
+      const ciruDoc = 'https://huggingface.co/ciruai/Qwen4-35B-A3B-CIRU-STRIX-IU4/blob/eef396829a5c4a5485c045f6526002cf6e8e26f3/benchmarks/README.md';
+      tableSample('ciruIU4','12-04','h',qwen4,'CIRU · Strix IU4 1.0\nNixOS · ROCm 10.2 · tg128',
+        [['Release','51.86'],['A1','52.32'],['A2','51.93']],0,ciruDoc,[15,15,15],'ciruai · Hugging Face',['q4'],
+        '12 月 3–4 日测量。深度为零，未用草稿。A1 和 A2 各是三次均值。','Measured Dec 3–4 at depth zero without drafting. A1 and A2 are each means of three runs.','项目自测');
+      tableSample('ciruMtp','12-04','h',qwen4,'CIRU · Strix IU4 1.0\nMTP · T=0 · 1 request',
+        [['384K shared · 102 out','67.15'],['2K/slot · 96 out','71.29']],0,ciruDoc,[23,24],'ciruai · Hugging Face',['q4'],
+        '第一项取服务端计时，第二项从首段输出计时到请求结束，未完成重复测试。','The first uses the server timer. The second runs from first streamed output to completion and was not repeated.','项目自测');
+      const haloCard = 'https://huggingface.co/Kevletesteur/Qwen3.8-Flash-Next-StrixHalo-Verified/blob/638623ea660bdce10b7bc80de4b75290633e5713/README.md';
+      tableSample('kevAgent','11-08','h',flashNext,'llama.cpp · ROCm HIP fork\n128 GB · MTP · T=1 · xhigh',
+        [['Code','46.6'],['Rewrite','58.7']],0,haloCard,[53,53],'Kevletesteur · Hugging Face',['flash'],
+        '模型卡列出了代码和改写的速度。文件复制只给出范围。','Two task-specific rates from the model card. The file-copy result is a range.');
+
+
       // A release and a later benchmark can have different authors and dates.
       const additionalSources = {
         v4: [['DeepSeek · 0731', 'https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-0731']],
@@ -4666,6 +5139,21 @@
       for (const e of entries) e.url = linkToLine(e.url);
       for (const [id, links] of Object.entries(readingSources)) readingSources[id] = links.map(linkToLine);
       const sourceUrl = (entry, index) => readingSources[entry.id]?.[index] ?? entry.url;
+      // Classify the reading's own permalink, not the engine or the report title.
+      function sourceType({ hostname, pathname, hash }) {
+        if (hostname === 'github.com') {
+          if (hash.startsWith('#issuecomment-')) return 'github-comment';
+          if (pathname.includes('/pull/')) return 'github-pr';
+          if (pathname.includes('/issues/')) return 'github-issue';
+          if (pathname.includes('/blob/')) return 'github-file';
+        }
+        if (hostname === 'x.com') return 'x';
+        if (hostname === 'www.reddit.com') return 'reddit';
+        if (hostname === 'huggingface.co') return 'huggingface';
+        if (hostname === 'zenn.dev' || hostname === 'qiita.com') return 'articles';
+        if (['community.frame.work','devcommunity.amd.com','forum.level1techs.com'].includes(hostname)) return 'forum';
+        return 'other';
+      }
       const sourceRef = (entry, index) => {
         const thread = sourceUrl(entry, index).match(/\/(?:pull|issues)\/(\d+)/);
         return thread ? entry.ref.replace(/#\d+$/, '#' + thread[1]) : entry.ref;
@@ -5196,12 +5684,13 @@
           .map((c) => deviceNames[c])
           .join(' · ');
       const systemName = (e) => e.rig || deviceNames[e.row];
+      const displayRate = (e, value = e.label) => e.approximate ? '≈' + value : value;
       const metricName = (e) => e.outputRate ? tr('单路输出', 'Output rate') : tr('解码', 'Decode');
       const startOfMonth = (i) => `${2025 + Math.floor(i / 12)}.${String((i % 12) + 1).padStart(2, '0')}`;
       const stamp = (e) => e.date.replaceAll('-', '.');
       const short = (e) => {
         if (e.id === 'six') return $('comparisonTitle').textContent;
-        return e.stats ? systemName(e) + ' · ' + e.label + ' tok/s' : e.title;
+        return e.stats ? systemName(e) + ' · ' + displayRate(e) + ' tok/s' : e.title;
       };
       function chipArt(e) {
         const canvas = $('art'),
@@ -5553,7 +6042,7 @@
           const b = document.createElement('button');
           const model = e.stats ? e.title + ' · ' + e.stats[index][0] : e.title;
           const setup = e.stats ? e.config.split('\n')[0] : e.category;
-          const value = e.stats ? e.stats[index][1] + ' tok/s' : '→';
+          const value = e.stats ? displayRate(e, e.stats[index][1]) + ' tok/s' : '→';
           b.innerHTML = `<time>${stamp(e).slice(5)}</time><span>${model}<small>${hardware(e)} · ${setup}</small></span><b>${value}</b>`;
           b.onclick = () => {
             $('profile').close();
@@ -5657,7 +6146,7 @@
           const nodes = markers(list).map((items) => {
             const e = items[0];
             const grouped = items.length > 1;
-            const label = grouped ? items.length + tr(' 组', ' tests') : e.label;
+            const label = grouped ? items.length + tr(' 组', ' tests') : displayRate(e);
             const b = document.createElement('button');
             b.className = 'node';
             if (e !== list[0]) animateArrival(b, arrivals.get(e.id));
@@ -5809,7 +6298,7 @@
             e.stats
               .map(
                 ([key, value], i) =>
-                  `<div class="valueRow"><div><span>${key}</span><b style="${i === reading ? 'font-weight:800;color:#ff997b' : ''}">${value}</b></div><div class="bar"><i style="width:${(Number(value) * 100) / max}%;${i !== reading ? 'background:#a6b5ae' : ''}"></i></div></div>`,
+                  `<div class="valueRow"><div><span>${key}</span><b style="${i === reading ? 'font-weight:800;color:#ff997b' : ''}">${displayRate(e, value)}</b></div><div class="bar"><i style="width:${(Number(value) * 100) / max}%;${i !== reading ? 'background:#a6b5ae' : ''}"></i></div></div>`,
               )
               .join('');
         }
@@ -5849,7 +6338,10 @@
           const button = document.createElement('button');
           button.className = 'allReadings';
           button.innerHTML = `<span>${tr('查看实测', 'Browse tests')} · ${e.query}</span><em>→</em>`;
-          button.onclick = () => openArchive(e.query);
+          button.onclick = () => {
+            $('sourceType').value = '';
+            openArchive(e.query);
+          };
           links.append(button);
         }
         const project = projectFor(e, reading);
@@ -5906,7 +6398,7 @@
           b.className = 'eventLine' + (e === selected ? ' active' : '');
           animateArrival(b, arrivals.get(e.id));
           const summary = e.id === 'six' ? tr('六引擎横测', 'Six engines compared') : e.group === 'eng' ? displayName(e.row) + ' · ' + e.category : e.category;
-          b.innerHTML = `<time>${stamp(e).slice(5)}</time><span><strong>${e.title}</strong><small>${e.stats ? systemName(e) + ' · ' : ''}${summary}</small></span><b>${e.stats ? e.label + ' tok/s' : e.group === 'model' ? tr('看实测', 'Tests') : ''}</b>`;
+          b.innerHTML = `<time>${stamp(e).slice(5)}</time><span><strong>${e.title}</strong><small>${e.stats ? systemName(e) + ' · ' : ''}${summary}</small></span><b>${e.stats ? displayRate(e) + ' tok/s' : e.group === 'model' ? tr('看实测', 'Tests') : ''}</b>`;
           if (e.group === 'model') b.setAttribute('aria-haspopup', 'dialog');
           b.onclick = () => openEvent(e);
           $('mobileList').append(withSource(b, e));
@@ -6225,10 +6717,11 @@
         const notes = (zh.description + ' ' + en.description).toLowerCase();
         return e.stats.map(([, value], index) => {
           const project = projectFor(e, index);
+          const source = new URL(sourceUrl(e, index));
           const chinese = archiveFields(e.id, zh, index);
           const english = archiveFields(e.id, en, index);
           const search = [
-            stamp(e), e.rig || deviceNames[e.row], e.rig && '多卡 多机 multi-device',
+            source.hostname, stamp(e), e.rig || deviceNames[e.row], e.rig && '多卡 多机 multi-device',
             e.rig?.includes('395') || e.rig?.includes('gfx1151') ? 'Strix Halo 8060S gfx1151' : '',
             e.rig?.includes('R9700') ? 'Radeon AI PRO R9700 gfx1201' : '',
             e.outputRate ? '单路输出 output rate' : '解码 decode',
@@ -6236,7 +6729,7 @@
             project && engineProjects[project],
             ...chinese.keywords, ...english.keywords,
           ].join(' ').toLowerCase();
-          return { e, index, value, project, search, notes, model: releaseKey(english.name), zh: chinese, en: english };
+          return { e, index, value, project, search, notes, source: sourceType(source), model: releaseKey(english.name), zh: chinese, en: english };
         });
       });
       const readingsFor = (key) => readings.filter((item) => item.model === key);
@@ -6254,7 +6747,8 @@
           .replace(/project[- ]maya/g, 'maya')
           .replace(/\b(pr|issue)#/g, '$1 #')
           .split(/\s+/);
-        return list.filter(({ e, index, project, search, notes, en }) => words.every((w) => {
+        return list.filter(({ e, index, project, search, notes, source, en }) => words.every((w) => {
+          if (w === 'x' || w === 'x.com') return source === 'x';
           if (w === 'rad') return project === 'RAD';
           if (w === '395') return e.row === 'h' || !!e.rig?.includes('395');
           if (w === 'pr' || w === 'issue') return sourceUrl(e, index).includes(w === 'pr' ? '/pull/' : '/issues/');
@@ -6264,8 +6758,8 @@
             return en.engine.toLowerCase().includes(w);
           }
           if (w.includes('/')) {
-            const source = sourceUrl(e, index).toLowerCase();
-            if (w.startsWith('https://') ? source === w : source.includes('/' + w)) return true;
+            const href = sourceUrl(e, index).toLowerCase();
+            if (w.startsWith('https://') ? href === w : href.includes('/' + w)) return true;
           }
           if (search.includes(w)) return true;
           if (includeSource) return e.ref.toLowerCase().includes(w) || new URL(e.url).hostname.includes(w);
@@ -6290,7 +6784,7 @@
         const label = [tr('在新标签页打开原文', 'Open source in a new tab'), creditLine, stamp(e)];
         if (e.stats && index !== undefined) {
           const { name, engine, task } = archiveFields(e.id, e, index);
-          label.push(systemName(e), name, engine, task, metricName(e), e.stats[index][1] + ' tok/s');
+          label.push(systemName(e), name, engine, task, metricName(e), displayRate(e, e.stats[index][1]) + ' tok/s');
         } else label.push(e.title);
         link.title = creditLine + ' · ' + link.hostname;
         link.setAttribute('aria-label', label.join(' · '));
@@ -6352,7 +6846,7 @@
           const button = document.createElement('button');
           button.className = 'record';
           button.innerHTML = `<span>${systemName(e)}<small>${stamp(e)}</small></span>
-            ${modelAndSetup}<b>${value}</b>`;
+            ${modelAndSetup}<b>${displayRate(e, value)}</b>`;
           if (modelView) {
             button.setAttribute('aria-expanded', 'false');
             button.title = tr('展开测试条件', 'Show test details');
@@ -6370,11 +6864,14 @@
         target.scrollTop = 0;
       }
       function drawArchive() {
-        const list = searchReadings(readings.filter(({ e }) => relevant(e)), $('query').value);
+        const kind = $('sourceType').value;
+        const filtered = readings.filter(({ e, source }) => relevant(e) && (!kind || source === kind));
+        const list = searchReadings(filtered, $('query').value);
         renderReadings($('recordList'), list);
         const reports = new Set(list.map((item) => item.e.id)).size;
         $('hits').textContent = tr(`${reports} 组`, `${reports} test${reports === 1 ? '' : 's'}`) + ' · ' + readingCount(list.length);
         setUrlOption('q', $('query').value.trim() || null);
+        setUrlOption('source', kind || null);
       }
       function drawModelReadings() {
         const hardware = $('modelDevice').value;
@@ -6458,7 +6955,10 @@
         closeSheet();
         activeView = view;
         const archive = view === 'archive';
-        if (!archive) setUrlOption('q', null);
+        if (!archive) {
+          setUrlOption('q', null);
+          setUrlOption('source', null);
+        }
         $('timelineTab').setAttribute('aria-pressed', !archive);
         $('archiveTab').setAttribute('aria-pressed', archive);
         $('timeline').hidden = archive;
@@ -6524,7 +7024,7 @@
       }
       $('archiveTab').onclick = $('showBench').onclick = () => openArchive($('query').value);
       $('timelineTab').onclick = () => switchView('timeline');
-      $('query').oninput = drawArchive;
+      $('query').oninput = $('sourceType').onchange = drawArchive;
       $('expand').hidden = !document.fullscreenEnabled;
       $('expand').onclick = () =>
         document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen();
@@ -6595,7 +7095,11 @@
       const params = new URL(location.href).searchParams;
       const requestedModel = params.get('model');
       if (requestedModel && readingsFor(requestedModel).length) showModel(requestedModel);
-      else if (params.get('q')) openArchive(params.get('q'));
+      else if (params.get('q') || params.get('source')) {
+        const kind = params.get('source');
+        if ([...$('sourceType').options].some(o => o.value === kind)) $('sourceType').value = kind;
+        openArchive(params.get('q') || '');
+      }
     </script>
   </body>
 </html>

@@ -6,6 +6,27 @@
 
 [交互年表](https://zihaomu.github.io/amd-local-ai-log/)中的引擎按各自的首条收录记录出现。点击「最新」查看所有已收录的引擎和版本。打开 R9700 六引擎横测，在详情中点击引擎名可查看仓库、版本与实测。「实测档案」可搜 `Halogen 395`、`Radiance Strix Halo`、`R9700 Saber` 或仓库名 `paiton-vllm-plugin`。日期优先取实测日，缺失时使用报告、版本或更新日期。点击每条记录可查看当时的配置和原文。
 
+## 按原始来源查找
+
+截至 2026-12-17，1,956 条读数指向 821 个不同链接。点左列筛选实测档案，点右列直达原文。评论与正文分开统计，同一篇文档的不同行号算不同链接。一次测试可能有多种配置、多个长度和多轮读数。
+
+| 来源 | 读数 | 不同链接 | 原文示例 |
+|---|---:|---:|---|
+| [X](https://zihaomu.github.io/amd-local-ai-log/?lang=zh&source=x) | 52 | 27 | [thrawling 在同一台 395 上比较四种引擎](https://x.com/thrawling/status/2125584509173461295) |
+| [Reddit](https://zihaomu.github.io/amd-local-ai-log/?lang=zh&source=reddit) | 44 | 8 | [Qwen4 从 Q3 到 Q8 的五档量化](https://www.reddit.com/r/StrixHalo/comments/1ycvq4o/qwen435b_on_the_halo_every_quant_from_q3_to_q8/) |
+| [社区论坛](https://zihaomu.github.io/amd-local-ai-log/?lang=zh&source=forum) | 36 | 8 | [Framework Desktop 上的 Gufo、DFlash2 与 llama.cpp](https://community.frame.work/t/gufo-the-all-in-one-strix-halo-inference-engine/85083/17) |
+| [GitHub Issue 正文](https://zihaomu.github.io/amd-local-ai-log/?lang=zh&source=github-issue) | 105 | 26 | [R9700 上的 DeepSeek V4.1 Flash 1214](https://github.com/zephel01/Abyss/issues/78) |
+| [GitHub PR 正文](https://zihaomu.github.io/amd-local-ai-log/?lang=zh&source=github-pr) | 268 | 38 | [vLLM 在 395 上将 PLE 表留在磁盘的单用户日志](https://github.com/vllm-project/vllm/pull/69479) |
+| [GitHub 评论](https://zihaomu.github.io/amd-local-ai-log/?lang=zh&source=github-comment) | 133 | 21 | [RX 9070 XT 上复核 Strata #2492 的独立评论](https://github.com/Niko1221/Strata/pull/2492#issuecomment-7681769390) |
+| [GitHub 文档与数据文件](https://zihaomu.github.io/amd-local-ai-log/?lang=zh&source=github-file) | 1,248 | 678 | [WHIRL 的 395 与外接 R9700 分卡测试](https://github.com/tsaipifong/whirl-llm/blob/fc42f1f583cf8670f8520938ee55a2e1bbe3128e/docs/benchmarks.md?plain=1#L117) |
+| [Hugging Face](https://zihaomu.github.io/amd-local-ai-log/?lang=zh&source=huggingface) | 7 | 4 | [CIRU 的目标模型与 MTP 短请求测试](https://huggingface.co/ciruai/Qwen4-35B-A3B-CIRU-STRIX-IU4/blob/eef396829a5c4a5485c045f6526002cf6e8e26f3/benchmarks/README.md#L23) |
+| [Zenn / Qiita](https://zihaomu.github.io/amd-local-ai-log/?lang=zh&source=articles) | 34 | 2 | [Lemonade 八组配置和四种任务](https://zenn.dev/anjn/articles/05cbd04f980f56) |
+| [其他来源](https://zihaomu.github.io/amd-local-ai-log/?lang=zh&source=other) | 29 | 9 | [Radeon Arena 的引擎对照](https://radeon-arena.com/blog/model-qwen4-35b-a3b/) |
+
+**本轮检索范围**　12 月 17 日用硬件型号、核显代号和项目名搜索 GitHub，在得到的 960 个 PR 和 760 个 Issue 中筛选正文，并对其中 228 个讨论串取得 862 条评论。另有两个讨论串的评论受访问限制。还查阅了项目的 `docs/`、模型目录和测试结果文件，以及公开的 X 帖子、Reddit、Framework、Level1Techs、Hugging Face、Zenn 和 Qiita。X 由公开链接追查原帖，包含回复。搜索有分页、时间和索引限制，私有群组、已删除内容与只有截图的结果仍可能遗漏。
+
+**如何取数**　同一组数据在正文和评论中重复出现时优先链接最初的报告。X 采用原帖发布日期，只有区间的结果不拆成精确读数。作者明确标注的约数保留约号。比如 [SGLang 双 R9700 回帖](https://x.com/sincoice/status/2125654634387919240)中的单路为 118.38 tok/s，八路合计 450.83 tok/s 不进入单路记录。[AMD 论坛这篇 27B 报告](https://devcommunity.amd.com/t/amd-radeon-ai-pro-r9700-32gb-local-27b-ai-coding-at-39-5-tok-s-over-rocm-wsl2/1477)给出了两种可能的模型名称，暂不归到具体模型。
+
 ## DeepSeek V4 与上游实测
 
 点左列浏览收录的读数，右列直达原始表格、PR 或具体评论。实测档案支持搜索 `FreeToken #980` 或 `vLLM 评论`。只看核显时，选择「395 / Strix Halo」。外接显卡和集群归入「多卡 / 多机」。

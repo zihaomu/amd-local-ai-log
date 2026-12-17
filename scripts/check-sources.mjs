@@ -1,7 +1,7 @@
 // Run the same data definitions as the offline page. This checks coverage,
 // not the availability or the factual content of third-party reports.
 import assert from 'node:assert/strict';
-import { entries, sourceUrl, sourceRef, readingSources, additionalSources } from './timeline-data.mjs';
+import { entries, sourceUrl, sourceType, sourceRef, readingSources, additionalSources } from './timeline-data.mjs';
 
 function checkLink(id, href) {
   const url = new URL(href);
@@ -20,9 +20,11 @@ let readings = 0;
 let runs = 0;
 let outputRates = 0;
 const threadLinks = new Set();
+const coverage = new Map();
 for (const entry of entries) {
   const { id, ref, stats } = entry;
   assert.ok(id && !points.has(id), 'Missing or duplicate ID ' + id);
+  assert.equal(new Date(entry.date).toISOString().slice(0, 10), entry.date, id + ' invalid date');
   points.set(id, entry);
   assert.ok(ref?.trim(), id + ' has no attribution');
   checkLink(id, entry.url);
@@ -37,6 +39,19 @@ for (const entry of entries) {
     const link = sourceUrl(entry, index);
     const key = id + '[' + index + ']';
     checkLink(key, link);
+    const url = new URL(link);
+    const kind = sourceType(url);
+    if (kind === 'x') assert.match(url.pathname, /^\/\w+\/status\/\d+$/, key);
+    if (kind === 'reddit') assert.match(url.pathname, /^\/r\/[^/]+\/comments\/\w+\//, key);
+    if (url.hostname === 'qiita.com') assert.match(url.pathname, /^\/[^/]+\/items\/[a-f0-9]{20}$/, key);
+    if (kind === 'huggingface') {
+      assert.match(url.pathname, /\/blob\/[a-f0-9]{40}\//, key);
+      assert.match(url.hash, /^#L\d+(-L\d+)?$/, key);
+    }
+    if (!coverage.has(kind)) coverage.set(kind, { count: 0, urls: new Set() });
+    const group = coverage.get(kind);
+    group.count++;
+    group.urls.add(link);
     const [label, value] = stats[index];
     assert.ok(label && Number.isFinite(+value) && +value > 0, key + ' invalid reading');
     const thread = link.match(/github\.com\/[^/]+\/[^/]+\/(?:pull|issues)\/(\d+)/);
@@ -66,3 +81,6 @@ for (const [id, links] of Object.entries(additionalSources)) {
 assert.ok(points.size && readings, 'Empty dataset');
 console.log(`Checked ${points.size} events, ${runs} benchmark groups and ${readings} readings.`);
 console.log(`${outputRates} single-stream output rates. ${threadLinks.size} distinct GitHub issue, PR or comment links for benchmarks.`);
+for (const [kind, group] of [...coverage].sort(([a], [b]) => a.localeCompare(b))) {
+  console.log(kind, group.count, 'readings,', group.urls.size, 'distinct links');
+}
