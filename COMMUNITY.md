@@ -2,9 +2,24 @@
 
 [English](COMMUNITY.en.md) · [中文年表](https://zihaomu.github.io/amd-local-ai-log/?lang=zh)
 
-整理于 2026-12-16。以 Ryzen AI Max+ 395（Strix Halo，Radeon 8060S，gfx1151）单机为主。文末另列 Radeon AI PRO R9700 单卡。下列读数引用测试者报告，本站未在本地复测。
+整理于 2026-12-17。以 Ryzen AI Max+ 395（Strix Halo，Radeon 8060S，gfx1151）单机为主。文末另列 Radeon AI PRO R9700 单卡。下列读数引用测试者报告，本站未在本地复测。
 
 [交互年表](https://zihaomu.github.io/amd-local-ai-log/)中的引擎按各自的首条收录记录出现。点击「最新」查看所有已收录的引擎和版本。打开 R9700 六引擎横测，在详情中点击引擎名可查看仓库、版本与实测。「实测档案」可搜 `Halogen 395`、`Radiance Strix Halo`、`R9700 Saber` 或仓库名 `paiton-vllm-plugin`。日期优先取实测日，缺失时使用报告、版本或更新日期。点击每条记录可查看当时的配置和原文。
+
+## DeepSeek V4 与上游实测
+
+点左列浏览收录的读数，右列直达原始表格、PR 或具体评论。实测档案支持搜索 `FreeToken #980` 或 `vLLM 评论`。只看核显时，选择「395 / Strix Halo」。外接显卡和集群归入「多卡 / 多机」。
+
+| 实测档案 | 原文与测试条件 |
+|---|---|
+| [DeepSeek V4 Flash](https://zihaomu.github.io/amd-local-ai-log/?lang=zh&model=v4) | [ds4fa 的 395 项目自测](https://github.com/julianmb/ds4fa/blob/797a35fe7556891435eb0a6a93cd8796554e5cc3/README.md#L218-L227)和 [MikeVeerman 的代码生成测试](https://github.com/MikeVeerman/Strix-Halo-bench/blob/7d398130ba7155aff5e5fd78438d9366a6b13855/Deepseek-v4-flash-bench/README.md#results)使用不同提示，峰值与代码任务应分开看。 |
+| [Project Maya](https://zihaomu.github.io/amd-local-ai-log/?lang=zh&q=Maya) | [pepuscz 的 V4.1 Flash 对照](https://github.com/pepuscz/strix-halo-llm/blob/cc95d124547aba947a4ffe8e10f8c19b4d590567/docs/BENCHMARKS.md#L7-L64)在同一台 395 上测了核显单独运行、加一张和加两张 RX 7900 XTX。 |
+| [Almond](https://zihaomu.github.io/amd-local-ai-log/?lang=zh&q=Almond) | [Qwen3.8-27B 的 MTP 与 DFlash2](https://github.com/vincalkr/Almond/blob/dbf3c992ea9652b9601e093b47ae4279ba272f19/docs/MODELS.md#L440-L456)和 [V4.1 Flash 的不同配置](https://github.com/vincalkr/Almond/blob/dbf3c992ea9652b9601e093b47ae4279ba272f19/docs/ds4/V41_EXACT_FAST.md#L101-L121)分别列出了各轮读数。 |
+| [vLLM](https://zihaomu.github.io/amd-local-ai-log/?lang=zh&q=vLLM) | [PR #62202](https://github.com/vllm-project/vllm/pull/62202)分别测了单设备 gpt-oss 和多设备 DeepSeek。[Issue #28649 的评论](https://github.com/vllm-project/vllm/issues/28649#issuecomment-4488080754)按上下文长度记录双 R9700 的表现。 |
+| [SGLang](https://zihaomu.github.io/amd-local-ai-log/?lang=zh&q=SGLang) | [PR #31137](https://github.com/sgl-project/sglang/pull/31137)在 395 上测了 12 个模型。另看 [PR #43529 里的 R9700 测试评论](https://github.com/sgl-project/sglang/pull/43529#issuecomment-6500350618)。 |
+| [FreeToken](https://zihaomu.github.io/amd-local-ai-log/?lang=zh&q=FreeToken) | [PR #980](https://github.com/FlashML-org/FreeToken/pull/980)列出 Qwen4 在 R9700 上的多组配置。[PR #136 的评论](https://github.com/FlashML-org/FreeToken/pull/136#issuecomment-5739842722)另测了 gpt-oss-20b 的卸载模式。 |
+| [libosmos](https://zihaomu.github.io/amd-local-ai-log/?lang=zh&q=libosmos) | [gfx1151 解码表](https://github.com/mrsirg97-rgb/libosmos/blob/3c5a1afea9196ceba5eca33379c82bd7d73db6ec/README.md#L155-L177)包含 V4.1 Flash 的 1017 和 1214 版本，统计时排除预填。 |
+| [Unholy](https://zihaomu.github.io/amd-local-ai-log/?lang=zh&q=Unholy) | [8060S 与两张 R9700 协作](https://github.com/ewtodd/unholy/blob/1a3af3037b1696909d20441a414c516b0216f99a/README.md#L63-L78)的实测收在「多卡 / 多机」下。 |
 
 ## 395 上值得先看的四组对照
 

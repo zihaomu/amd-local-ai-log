@@ -2,9 +2,24 @@
 
 [中文版](COMMUNITY.md) · [English timeline](https://zihaomu.github.io/amd-local-ai-log/?lang=en)
 
-Updated December 16, 2026. This collection focuses on single systems with a Ryzen AI Max+ 395 (Strix Halo, Radeon 8060S, gfx1151). The last section covers a single Radeon AI PRO R9700. Figures are from the linked reports. We have not reproduced them locally.
+Updated December 17, 2026. This collection focuses on single systems with a Ryzen AI Max+ 395 (Strix Halo, Radeon 8060S, gfx1151). The last section covers a single Radeon AI PRO R9700. Figures are from the linked reports. We have not reproduced them locally.
 
 Each engine appears with its first recorded event. Select **Latest** for all versions. In the R9700 comparison, select an engine to find its repository, releases and tests. In **Benchmarks**, try `Halogen 395`, `Radiance Strix Halo`, `R9700 Saber` or `paiton-vllm-plugin`. Entries use the test date when available, otherwise the report, release or update date. Select a reading for its setup and source.
+
+## DeepSeek V4 and upstream benchmarks
+
+The left column opens the archive. The right column links to tables, pull requests and individual comments. Try `FreeToken #980` or `vLLM comment` in Benchmarks. Select **395 / Strix Halo** for integrated graphics alone. Setups with extra cards and clusters appear under **Multi-device**.
+
+| Benchmarks | Reports and test conditions |
+|---|---|
+| [DeepSeek V4 Flash](https://zihaomu.github.io/amd-local-ai-log/?lang=en&model=v4) | Compare the [ds4fa project test on the 395](https://github.com/julianmb/ds4fa/blob/797a35fe7556891435eb0a6a93cd8796554e5cc3/README.md#L218-L227) with [MikeVeerman’s coding tests](https://github.com/MikeVeerman/Strix-Halo-bench/blob/7d398130ba7155aff5e5fd78438d9366a6b13855/Deepseek-v4-flash-bench/README.md#results). The prompts differ, so the reported peak does not predict coding speed. |
+| [Project Maya](https://zihaomu.github.io/amd-local-ai-log/?lang=en&q=Maya) | [pepuscz’s V4.1 Flash comparison](https://github.com/pepuscz/strix-halo-llm/blob/cc95d124547aba947a4ffe8e10f8c19b4d590567/docs/BENCHMARKS.md#L7-L64) uses the same 395 alone, with one RX 7900 XTX and with two. |
+| [Almond](https://zihaomu.github.io/amd-local-ai-log/?lang=en&q=Almond) | See individual runs for [MTP and DFlash2 on Qwen3.8-27B](https://github.com/vincalkr/Almond/blob/dbf3c992ea9652b9601e093b47ae4279ba272f19/docs/MODELS.md#L440-L456) and [different V4.1 Flash configurations](https://github.com/vincalkr/Almond/blob/dbf3c992ea9652b9601e093b47ae4279ba272f19/docs/ds4/V41_EXACT_FAST.md#L101-L121). |
+| [vLLM](https://zihaomu.github.io/amd-local-ai-log/?lang=en&q=vLLM) | [PR #62202](https://github.com/vllm-project/vllm/pull/62202) covers single-device gpt-oss and multi-device DeepSeek. [A reply in issue #28649](https://github.com/vllm-project/vllm/issues/28649#issuecomment-4488080754) measures two R9700s at several context lengths. |
+| [SGLang](https://zihaomu.github.io/amd-local-ai-log/?lang=en&q=SGLang) | [PR #31137](https://github.com/sgl-project/sglang/pull/31137) tests 12 models on the 395. See also the [R9700 test in a comment on PR #43529](https://github.com/sgl-project/sglang/pull/43529#issuecomment-6500350618). |
+| [FreeToken](https://zihaomu.github.io/amd-local-ai-log/?lang=en&q=FreeToken) | [PR #980](https://github.com/FlashML-org/FreeToken/pull/980) compares Qwen4 configurations on the R9700. [A comment on PR #136](https://github.com/FlashML-org/FreeToken/pull/136#issuecomment-5739842722) reports gpt-oss-20b with offload. |
+| [libosmos](https://zihaomu.github.io/amd-local-ai-log/?lang=en&q=libosmos) | The [gfx1151 decode table](https://github.com/mrsirg97-rgb/libosmos/blob/3c5a1afea9196ceba5eca33379c82bd7d73db6ec/README.md#L155-L177) covers V4.1 Flash 1017 and 1214 and excludes prefill. |
+| [Unholy](https://zihaomu.github.io/amd-local-ai-log/?lang=en&q=Unholy) | [The 8060S working with two R9700s](https://github.com/ewtodd/unholy/blob/1a3af3037b1696909d20441a414c516b0216f99a/README.md#L63-L78) appears under Multi-device. |
 
 ## Four comparisons on the 395
 

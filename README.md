@@ -2,7 +2,7 @@
 
 [**中文年表**](https://zihaomu.github.io/amd-local-ai-log/?lang=zh)　·　[**English timeline**](https://zihaomu.github.io/amd-local-ai-log/?lang=en)　·　[补充记录或纠错 / Report an issue](https://github.com/zihaomu/amd-local-ai-log/issues/new)
 
-同一台机器，去年能跑哪些模型？换个推理后端，速度会差多少？这份中英文交互年表把模型发布、软件适配和公开实测放在同一条时间轴上，覆盖 Radeon RX 7900 XTX、RX 9070 XT、Ryzen AI Max+ 395 和 Radeon AI PRO R9700。
+同一台机器，去年能跑哪些模型？换个推理后端，速度会差多少？这份中英文交互年表把模型发布、软件适配和公开实测放在同一条时间轴上，覆盖 Radeon RX 7900 XTX、RX 9070 XT、Ryzen AI Max+ 395 和 Radeon AI PRO R9700，另列多卡与多机协作测试。
 
 Explore model releases, engine updates and public benchmarks on AMD hardware in English or Chinese. Open a record to inspect the setup and source. See the [English guide](#english-guide) and [community index](COMMUNITY.en.md).
 
@@ -22,7 +22,22 @@ Explore model releases, engine updates and public benchmarks on AMD hardware in 
 
 **追溯原文**　电脑上把鼠标移到节点上，或用 Tab 键聚焦节点，再选 ↗ 打开原文。手机上每条记录右侧都有 ↗。同月合并的节点可先点组数，再选具体报告。多条读数来自同一份报告时会共用来源。六引擎横测中，点引擎名看项目，点 ↗ 看测试者发布的原图。
 
-首卷从 2025 年 1 月到 2026 年 12 月 16 日，收录 11 个模型发布节点、44 条软件记录和 63 组实测，共 211 条生成读数。Ryzen AI Max+ 395 有 44 组、155 条读数，另有 3 组、13 条仅注明 Strix Halo 平台或核显的读数。单卡 R9700 有 10 组、31 条读数。数据来自项目发布记录、厂商技术报告和社区测试。本站独立整理，未逐项复测。空白表示缺少收录记录。
+截至 2026 年 12 月 17 日，共收录 **16 个模型发布节点、59 条软件记录、180 组实测、627 条读数**。同一份报告可以涉及多个模型或设备，一组实测可包含多个长度、配置和重复轮次。数字反映收录量，空白处表示暂未收录。
+
+| 测试平台 | 实测组数 | 读数 |
+|---|---:|---:|
+| Ryzen AI Max+ 395 单机核显 | 78 | 266 |
+| 只注明 Strix Halo 或核显的单设备 | 14 | 50 |
+| RX 7900 XTX 单卡 | 11 | 31 |
+| RX 9070 XT 单卡 | 5 | 12 |
+| Radeon AI PRO R9700 单卡 | 36 | 122 |
+| 多卡、核显协作或多机 | 36 | 146 |
+
+**从报告查到每一轮测试**　[DeepSeek V4 Flash](https://zihaomu.github.io/amd-local-ai-log/?lang=zh&model=v4) 和 [V4.1 Flash](https://zihaomu.github.io/amd-local-ai-log/?lang=zh&model=v41) 各有模型页。实测档案支持按项目、来源和编号查找。试试 [Project Maya](https://zihaomu.github.io/amd-local-ai-log/?lang=zh&q=Maya)、[Almond](https://zihaomu.github.io/amd-local-ai-log/?lang=zh&q=Almond)、[vLLM](https://zihaomu.github.io/amd-local-ai-log/?lang=zh&q=vLLM)、[SGLang](https://zihaomu.github.io/amd-local-ai-log/?lang=zh&q=SGLang)、[FreeToken](https://zihaomu.github.io/amd-local-ai-log/?lang=zh&q=FreeToken)、[FreeToken #980](https://zihaomu.github.io/amd-local-ai-log/?lang=zh&q=FreeToken%20%23980) 和 [GitHub 评论](https://zihaomu.github.io/amd-local-ai-log/?lang=zh&q=comment)。查询 `395` 包含以 395 为主机的协作测试，叠加「395 / Strix Halo」筛选可以排除外接显卡与集群。
+
+其中 196 条直接来自 vLLM、SGLang、FreeToken 三个上游仓库的 38 个链接，含 17 条出自评论的读数。比如 [vLLM 双 R9700 测试](https://github.com/vllm-project/vllm/issues/28649#issuecomment-4488080754)、[SGLang 的 395 多模型测试](https://github.com/sgl-project/sglang/pull/31137)和 [FreeToken 四卡单路与并发对照](https://github.com/FlashML-org/FreeToken/pull/969)。按引擎搜索也能找到其他仓库发布的实测。
+
+627 条读数中，583 条为解码速度，44 条标为「单路输出」，后者按原报告的单路服务吞吐统计，可能包含首 token 等待。Issue、PR 和评论取发帖日期，后续编辑可能补充新数据。PR 测试不表明相应改动已合并或随正式版本发布。本站未逐项复测。
 
 年表中的速度以 tok/s 表示。各项测试使用的模型、量化、上下文和解码方式可能不同，请先核对条件。每个详情面板的横条只在该组内比较。预填、首 token 等待时间和多路合计吞吐在说明或横测表中单列，不计入生成读数。
 
@@ -31,6 +46,8 @@ Explore model releases, engine updates and public benchmarks on AMD hardware in 
 下载 [index.html](index.html) 后可直接用浏览器打开。网页内嵌了数据、样式和脚本，打开外部来源时需要联网。GitHub Pages 从 `main` 分支根目录发布。
 
 补充记录时，请提供原始链接、日期、硬件型号、模型和软件版本。测速记录请尽量附上量化方式、输入输出长度、解码设置和统计方法，便于其他人复核。
+
+查找增量线索时，可以用 GitHub CLI 和 Node.js 运行 `node scripts/find-reports.mjs 2026-12-14`，也可以在日期后指定一个或多个仓库，如 `FlashML-org/FreeToken`。脚本按更新时间搜索 Issue、PR 正文和讨论评论，输出待核对的原帖链接。`indexed` 表示该链接已经用于读数，仍可能有更新。候选列表可能含误报，脚本不会修改年表。
 
 更新后可运行 `node scripts/check-sources.mjs`，离线检查每个节点和每条读数的来源标注与链接格式。请另行打开原文，核对链接是否可访问、数据是否一致。
 
@@ -43,10 +60,18 @@ Explore model releases, engine updates and public benchmarks on AMD hardware in 
 - **Find a benchmark.** Search for `Halogen 395`, `Radiance Strix Halo` or `paiton-vllm-plugin` in Benchmarks. Both languages are searchable. The 395 / Strix Halo filter includes results that only identify the platform. Search for `395` to see tests that specify the CPU.
 - **Compare engines.** In the December 15 R9700 comparison, select Paiton, Radiance, Saber, RAD, TensorFold or Strata for its repository and records. The full table includes throughput, prefill, latency and file sizes.
 
-The timeline covers January 2025 through December 16, 2026. Its 11 model releases, 44 software events and 63 sets of benchmarks include 211 decode readings. Of those, 155 specify the 395, 13 identify only Strix Halo or its GPU and 31 cover a single R9700. The remaining readings cover the RX 7900 XTX and RX 9070 XT.
+The timeline runs from January 2025 through December 17, 2026. It covers 16 releases, 59 software events and 180 benchmark groups with 627 readings. Single-device totals are 266 for the 395, 50 for Strix Halo without a CPU model, 31 for the 7900 XTX, 12 for the 9070 XT and 122 for the R9700. The remaining 146 cover multiple GPUs, systems with a helper GPU or clusters. A report can contribute several groups. A group can include different configurations, depths or repeated runs.
+
+Open [DeepSeek V4 Flash](https://zihaomu.github.io/amd-local-ai-log/?lang=en&model=v4) or [V4.1 Flash](https://zihaomu.github.io/amd-local-ai-log/?lang=en&model=v41), or browse [Project Maya](https://zihaomu.github.io/amd-local-ai-log/?lang=en&q=Maya), [Almond](https://zihaomu.github.io/amd-local-ai-log/?lang=en&q=Almond), [vLLM](https://zihaomu.github.io/amd-local-ai-log/?lang=en&q=vLLM), [SGLang](https://zihaomu.github.io/amd-local-ai-log/?lang=en&q=SGLang) and [FreeToken](https://zihaomu.github.io/amd-local-ai-log/?lang=en&q=FreeToken). Search by thread number, such as [FreeToken #980](https://zihaomu.github.io/amd-local-ai-log/?lang=en&q=FreeToken%20%23980), or browse [comments](https://zihaomu.github.io/amd-local-ai-log/?lang=en&q=comment). Search for `395` with the 395 / Strix Halo device filter for single systems without extra cards.
+
+Of the 627 readings, 196 come directly from 38 links in the vLLM, SGLang and FreeToken repositories, including 17 readings in comments. Examples include [two R9700s running vLLM](https://github.com/vllm-project/vllm/issues/28649#issuecomment-4488080754), [SGLang on the 395](https://github.com/sgl-project/sglang/pull/31137) and [FreeToken concurrency tests](https://github.com/FlashML-org/FreeToken/pull/969). Searching by engine also finds tests from other repositories.
+
+The 583 decode readings and 44 rows marked **Output rate** use different timing conventions. Single-stream output rates may include the wait for the first token. Issues, PRs and comments use the posting date and may be edited later. A PR benchmark does not imply a merge or a release.
 
 Results come from publishers and community testers. We have not independently rerun each test. Check quantization, context, hardware and decoding settings before comparing speeds. Bars scale within one record. Prefill, first-token latency and aggregate throughput are reported separately.
 
 Open [index.html](index.html) directly for offline use. GitHub Pages serves the root of `main`. To contribute, include the source, date, hardware, model and software version. For tests, add input and output lengths, quantization, decoding settings and how you summarized repeated runs.
 
 Run `node scripts/check-sources.mjs` to check attribution and link format for all events and readings offline. Open the original reports separately to verify availability and values.
+
+With Node.js and the GitHub CLI, run `node scripts/find-reports.mjs 2026-12-14` to find candidate issues, PRs and conversation comments updated since that date. Optionally append repositories such as `FlashML-org/FreeToken`. An `indexed` link already has a reading and may contain later edits. The script only prints leads for review.

@@ -630,6 +630,10 @@
           'Microsoft YaHei',
           sans-serif;
       }
+      .name.longName {
+        font-size: clamp(9px, .82vw, 11px);
+        letter-spacing: -.02em;
+      }
       .track {
         flex: 1;
         position: relative;
@@ -1070,6 +1074,20 @@
         justify-content: space-between;
         color: var(--light);
       }
+      #hits {
+        font-variant-numeric: tabular-nums;
+      }
+      @media (max-width: 550px) {
+        .filters {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr);
+          gap: 8px;
+          margin-bottom: 9px;
+        }
+        #hits {
+          font-size: 12px;
+        }
+      }
       #recordList {
         border-top: 2px solid #363932;
       }
@@ -1202,6 +1220,14 @@
         opacity: 0;
         cursor: pointer;
       }
+      #modelUpdates {
+        display: inline-flex;
+        gap: 12px;
+        color: var(--green);
+        font-size: 12px;
+        font-weight: 600;
+      }
+      #modelUpdates:empty { display: none; }
       #modelRelease {
         text-decoration: none;
       }
@@ -1248,6 +1274,10 @@
         padding: 0 var(--edge);
         gap: 0 24px;
         border-bottom: 1px solid #e6e6dd;
+      }
+      .readingLine .record > span {
+        min-width: 0;
+        overflow-wrap: anywhere;
       }
       .readingLine .record {
         padding: 12px 0;
@@ -1775,9 +1805,6 @@
           font-size: 12px;
           padding: 7px 1px;
         }
-        .switch button:nth-child(n+4) {
-          grid-column: span 3;
-        }
         .layout {
           display: block;
         }
@@ -2228,7 +2255,7 @@
             type="search"
             id="query"
             class="search"
-            placeholder="搜索模型、引擎或量化，如 Halogen 395" data-en-placeholder="Search models, engines or formats, e.g. Halogen 395"
+            placeholder="搜索模型、引擎、PR 或 Issue，如 FreeToken #980" data-en-placeholder="Search models, engines, PRs or issues, e.g. FreeToken #980"
             aria-label="搜索实测记录" data-en-aria-label="Search benchmarks"
           />
           <span id="hits"></span>
@@ -2237,7 +2264,7 @@
       </section>
       <div class="foot">
         <span id="caption" data-en="Green shows software available by this date. Blue shows decode speed (tok/s) or the number of tests that month.">绿色为截至当前时间的引擎与工具，蓝色为生成速度（tok/s）或同月实测组数。</span>
-        <time datetime="2026-12-16" data-en="Through Dec 16, 2026">收录至 2026.12.16</time>
+        <time datetime="2026-12-17" data-en="Through Dec 17, 2026">收录至 2026.12.17</time>
         <a href="https://github.com/zihaomu/amd-local-ai-log" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
       </div>
     </main>
@@ -2251,6 +2278,7 @@
             <select id="modelChoice" aria-label="切换模型" data-en-aria-label="Switch model"></select>
           </h2>
           <a id="modelRelease" target="_blank" rel="noopener noreferrer"></a>
+          <span id="modelUpdates"></span>
         </div>
         <div class="benchFilters">
           <input type="search" class="search" id="modelQuery" placeholder="引擎、量化或来源" data-en-placeholder="Search tests"
@@ -2321,16 +2349,16 @@
         模型取项目方的公开发布日。软件记录包括版本发布、开发者提交和适配公告，详情标明事件类型。实测优先取测试日，其次取报告日期。发布与测速之间的间隔只反映这里收录的记录。
       </p>
       <h3 data-en="Find a project or device">按项目和硬件查找</h3>
-      <p data-en="Each software row appears with its first recorded event. Later versions join on their own dates. The tour, software events and tests show a specific day. The slider shows results through month end. Select Latest to see everything. In the R9700 comparison, select an engine to find its repository and test history. The 395 / Strix Halo filter covers the entire family. The separate Strix Halo row is for tests without an exact CPU model. Search for 395 to limit results to explicitly identified systems.">「引擎与工具」从首条收录记录起逐行出现，后续版本按日期加入。导览和点选软件或实测定位到当天，拖动月份查看截至月底的记录。点「最新」可展开全卷。点击 R9700 六引擎横测详情中的引擎名称，可以查看仓库与历次实测。选择「395 / Strix Halo」可查看整个系列，单列的 Strix Halo 行只记录未注明 CPU 型号的测试。搜索 395 可只看明确标注型号的读数。</p>
+      <p data-en="Each software row appears with its first recorded event. Later versions join on their own dates. The tour, software events and tests show a specific day. The slider shows results through month end. Select Latest to see everything. In the R9700 comparison, select an engine to find its repository and test history. The 395 / Strix Halo filter covers the entire family. The separate Strix Halo row is for tests without an exact CPU model. Multi-device covers multiple GPUs, assisted setups and clusters. It is separate from each single-device filter. Search 395 for systems that name this CPU, including assisted setups.">「引擎与工具」从首条收录记录起逐行出现，后续版本按日期加入。导览和点选软件或实测定位到当天，拖动月份查看截至月底的记录。点「最新」可展开全卷。点击 R9700 六引擎横测详情中的引擎名称，可以查看仓库与历次实测。选择「395 / Strix Halo」可查看整个系列，单列的 Strix Halo 行只记录未注明 CPU 型号的测试。「多卡 / 多机」单列多卡、核显协作和集群，单设备筛选不包含这些配置。搜索 395 可查明确注明型号的记录，包括协作配置。</p>
       <h3 data-en="Reading the bands">一条横带记录一段历史</h3>
       <p data-en="Each band spans the time from one event to the next or to the selected month. Underlined events relate to the current selection. Software includes inference engines, backends, runtimes, apps and community projects. Hardware filters keep relevant upstream releases and platform events. Look for blue figures to find measured speeds.">
         横带由该行首个收录事件延伸到下一个节点或所选月份。它表示时间跨度，带下划线的节点与选中记录有关。软件区同时收录推理引擎、计算后端、运行时和应用，细分项目与社区案例。硬件筛选保留相关的上游发布和平台记录，具体实测以蓝色数字为准。
       </p>
       <h3 data-en="Check the setup before comparing speeds">读速度时先看测试条件</h3>
-      <p data-en="The unit tok/s measures tokens generated per second. The chart shows the orange reading in each entry, including vendor-reported peaks. Bars start at zero and scale to the fastest reading in that entry. Differences in models, quantization, systems, context or speculative decoding can affect comparisons. Select a count to see three or more tests on the same hardware in one month. Project tests come from engine developers. Decode readings exclude aggregate concurrent throughput and prefill.">
+      <p data-en="The unit tok/s measures tokens generated per second. The chart shows the orange reading in each entry, including vendor-reported peaks. Bars start at zero and scale to the fastest reading in that entry. Differences in models, quantization, systems, context or speculative decoding can affect comparisons. Select a count to see three or more tests on the same hardware in one month. Project tests come from engine developers. Rows marked Output rate report single-stream output throughput, which can include prompt time. Other rows report decode. Multi-stream totals and prefill are separate. PR dates are posting dates and do not imply a merged change.">
         tok/s 指每秒生成的 token
         数。图中取详情里橙色的代表读数，含厂商报告的上限。详情横条各自从零起算，最长条取该条记录中的最大值。跨模型、量化、系统、上下文和投机解码设置的结果仅作个案展示。
-        同一硬件在同月有三组以上实测时，可点组数展开。项目自测由引擎开发者提供。并发总吞吐和预填不计入生成读数。
+        同一硬件在同月有三组以上实测时，可点组数展开。项目自测由引擎开发者提供。标有「单路输出」的条目采用服务输出吞吐，可能包含首 token 等待。其他条目为解码速度。并发总吞吐和预填单列。PR 日期取发帖时间，不代表已合并。
       </p>
       <h3 data-en="Coverage">收录范围</h3>
       <p data-en="AMD Local AI Log is an independent timeline. Each point links to the publisher or tester. Speeds come from public reports. We have not rerun every test.">AMD Local AI Log 是独立整理的技术年表。每个节点链接到发布方或测试者的原始资料。速度来自公开报告，本站未逐项复测。</p>
@@ -2385,10 +2413,10 @@
       };
       const release = (repo, version) => 'https://github.com/' + repo + '/releases/tag/' + version;
       const deviceNames = {
-        all: '全部硬件', x: 'RX 7900 XTX', r: 'RX 9070 XT', h: 'Ryzen AI Max+ 395', s: 'Strix Halo', p: 'AI PRO R9700',
+        all: '全部硬件', x: 'RX 7900 XTX', r: 'RX 9070 XT', h: 'Ryzen AI Max+ 395', s: 'Strix Halo', p: 'AI PRO R9700', m: '多卡 / 多机',
       };
       const groups = [
-        { id: 'model', title: '模型发布', rows: ['DeepSeek', 'Google', 'Meta', 'Qwen', 'OpenAI'] },
+        { id: 'model', title: '模型发布', rows: ['DeepSeek', 'Google', 'Meta', 'Qwen', 'OpenAI', 'Z.ai', 'Tencent', 'Thinking Machines'] },
         {
           id: 'eng',
           title: '引擎与工具',
@@ -2405,6 +2433,11 @@
             'Gufo',
             'Talus',
             '395 社区',
+            'vLLM',
+            'SGLang',
+            'FreeToken',
+            'Project Maya',
+            'Almond',
             'Radiance',
             'Paiton',
             'Saber',
@@ -2413,7 +2446,7 @@
             '社区引擎',
           ],
         },
-        { id: 'run', title: '实测速度', rows: ['x', 'r', 'h', 's', 'p'] },
+        { id: 'run', title: '实测速度', rows: ['x', 'r', 'h', 's', 'p', 'm'] },
       ];
       const entries = [];
       function eventRecord(id, date, row, label, hardware, title, category, description, url, ref, related = []) {
@@ -3625,17 +3658,544 @@
         'Max · @TheTokenVoyager 原帖', 'https://x.com/TheTokenVoyager/status/2132727029955023233', ['paiton300', 'q4'], '社区横测', 'BetterBench 26.12.1.1 Max TheTokenVoyager',
       );
 
+      // Keep the publisher, test author and hardware topology separate. A tracker date
+      // is the post date, not a claim that a proposed change shipped that day.
+      const ds4 = 'DeepSeek-V4-Flash', ds41 = 'DeepSeek-V4.1-Flash', ds1017 = ds41 + ' 1017';
+      const glm = 'GLM-5.3-Flash', inkMini = 'Inkling-2-Mini', hy4 = 'Hy4-flash';
+      const deepNews = (date) => 'https://api-docs.deepseek.com/news/news26' + date + '/';
+      const extraNotes = {};
+      function announcement(id, date, row, label, hardware, title, zh, en, url, ref, related) {
+        eventRecord(id, date, row, label, hardware, title, '模型发布', zh, url, ref, related);
+        extraNotes[id] = en;
+      }
+      announcement('v4', '2026-04-24', 'DeepSeek', 'V4 Flash', 'hm', ds4,
+        'DeepSeek 同日发布 V4 Flash 和 Pro 预览版。此处收录 Flash 的本地实测，0731 版单独注明。',
+        'DeepSeek previewed V4 Flash and Pro together. This list covers local Flash tests and identifies the 0731 update where reported.',
+        deepNews('0424'), 'DeepSeek · V4 Preview', ['ds4faApp', 'emberCode']);
+      announcement('v41', '2026-09-10', 'DeepSeek', 'V4.1 Flash', 'hxpm', ds41,
+        'V4.1 Flash 增加原生视觉理解。列表保留测试者注明的 1017 和 1214 版本，未注明版本的记录沿用原文名称。',
+        'V4.1 Flash added native visual understanding. The list distinguishes 1017 and 1214 when the tester identified the checkpoint.',
+        deepNews('0910'), 'DeepSeek · V4.1 Flash', ['mayaApp', 'almondApp', 'osmosApp']);
+      announcement('glm53', '2026-08-26', 'Z.ai', 'GLM-5.3-Flash', 'hpm', glm,
+        '智谱开放 GLM-5.3-Flash 权重。这款多模态混合专家模型的测试覆盖单机、双卡和核显协作配置。',
+        'Z.ai released the weights of this multimodal MoE model. Reports include single devices, pairs of GPUs and systems with an integrated GPU assisting.',
+        'https://z.ai/blog/glm-5.3-flash', 'Z.ai · GLM-5.3-Flash', ['mayaApp', 'almondApp']);
+      announcement('hy4', '2026-11-16', 'Tencent', 'Hy4 flash', 'hm', hy4,
+        '腾讯发布支持图文输入的 Hy4 flash，支持百万 token 上下文。对照各项目的速度时请留意权重和专家存放位置。',
+        'Tencent launched Hy4 flash with multimodal input and a one-million-token context. Check the weights and expert placement when comparing runtimes.',
+        'https://www.tencent.com/tencent-launches-hy4-flash-to-power-high-speed-cost-efficient-ai-deployment-for-everyday-workflows/', 'Tencent · Hy4 flash', ['almondApp', 'osmosApp']);
+      announcement('ink2', '2026-11-20', 'Thinking Machines', 'Inkling 2 Mini', 'hxs', inkMini,
+        'Thinking Machines 发布 Inkling 2 Mini。这款模型接收文字和图片，生成文字。此处只记录文本生成速度。',
+        'Thinking Machines released Inkling 2 Mini for text and image input. These measurements cover text output.',
+        'https://huggingface.co/thinkingmachines/Inkling-2-Mini', 'Thinking Machines · Model card', ['crucible4', 'mayaApp']);
+
+      // Each issue, PR and comment is attributed to its own poster.
+      function thread(repo, number, author, comment, type = 'pull') {
+        const kind = type === 'pull' ? 'PR' : 'Issue';
+        const url = `https://github.com/${repo}/${type}/${number}` + (comment ? '#issuecomment-' + comment : '');
+        return [author + ' · ' + kind + ' #' + number, url, comment ? '原帖评论' : kind + ' 实测'];
+      }
+      const vllm = (...args) => thread('vllm-project/vllm', ...args);
+      const sgl = (...args) => thread('sgl-project/sglang', ...args);
+      const ft = (...args) => thread('FlashML-org/FreeToken', ...args);
+      const maya = (number, author, comment) => thread('mw00/project-maya', number, author, comment, 'issues');
+      const pepus = report('pepuscz/strix-halo-llm', 'cc95d124547aba947a4ffe8e10f8c19b4d590567', 'docs/BENCHMARKS.md');
+      const almond = (file, lines) => ['vincalkr · Almond',
+        report('vincalkr/Almond', 'dbf3c992ea9652b9601e093b47ae4279ba272f19', 'docs/' + file + '.md') + '#L' + lines, '项目自测'];
+      const osmos = report('mrsirg97-rgb/libosmos', '3c5a1afea9196ceba5eca33379c82bd7d73db6ec');
+      const unholy = report('ewtodd/unholy', '1a3af3037b1696909d20441a414c516b0216f99a');
+      const rigs = {
+        xx: '2× RX 7900 XTX', x4: '4× RX 7900 XTX', pp: '2× R9700', p4: '4× R9700',
+        hx: '395 + RX 7900 XTX', hxx: '395 + 2× RX 7900 XTX', hpp: '395 + 2× R9700',
+        hh: '2× Max+ 395', s2: '2× gfx1151', s4: '4× gfx1151',
+      };
+      // A measured output rate including prefill is displayed with a separate label.
+      function sample(id, date, hardware, model, setup, stats, featured, source, related, zh, en, outputRate = false) {
+        const [ref, url, category] = source;
+        const device = rigs[hardware] ? 'm' : hardware;
+        result(id, '2026-' + date, device, model, setup, stats, featured, zh, ref, url, related, category);
+        const item = entries.at(-1);
+        item.rig = rigs[hardware];
+        item.outputRate = outputRate;
+        extraNotes[id] = en;
+      }
+      function milestone(id, date, row, label, hardware, title, source, related, zh, en, query) {
+        const [ref, url] = source;
+        eventRecord(id, '2026-' + date, row, label, hardware, title, '社区适配', zh, url, ref, related);
+        entries.at(-1).query = query;
+        extraNotes[id] = en;
+      }
+      const ds4fa = ['julianmb · ds4fa', release('julianmb/ds4fa', 'v0.3')];
+      milestone('ds4faApp', '07-24', '395 社区', 'ds4fa', 'h', 'ds4fa v0.3', ds4fa, ['ds4faTest', 'mikeLuce'],
+        'ds4fa 在 395 上结合 ROCmFPX 权重和 DSpark。项目公布的峰值与另一位测试者的代码结果使用不同提示。',
+        'ds4fa pairs ROCmFPX with DSpark on the 395. Its reported peak used a different workload from the independent coding test.', 'ds4fa');
+      milestone('vllmApp', '05-19', 'vLLM', 'MTP', 'm', 'vLLM · MTP-3 · 2× R9700',
+        vllm(28649, 'gearwave00001', 4488080754, 'issues'), ['vDual'], '社区在双卡 R9700 上按上下文深度测试 Qwen3.6-27B。日期取评论发布日期。',
+        'A community tester measured Qwen3.6-27B at several context depths on two R9700s. Dated to the comment.', 'vLLM');
+      milestone('vllmHalo', '06-02', 'vLLM', '8060S', 'h', 'vLLM · Qwen3.6 · gfx1151',
+        vllm(44331, 'MidasMining'), ['vGptq', 'vHead'], '提交者针对 8060S 提交 MoE 配置，并公布了 395 上的服务速度。',
+        'The contributor submitted MoE configurations for the 8060S and reported a serving rate on the 395.', 'vLLM');
+      milestone('vllmDs', '10-17', 'vLLM', 'MXFP4', 'hm', 'vLLM · MXFP4 · gfx1151',
+        vllm(62202, 'abdmalik-amd'), ['vDs4', 'vDs41', 'vOss'], '同一 PR 测了单设备 gpt-oss 和两种多设备 DeepSeek 配置。TP2 与 TP4 单列在「多卡 / 多机」栏。',
+        'This PR tested gpt-oss on one device and DeepSeek with TP2 and TP4. Both DeepSeek runs are listed under multiple devices.', 'vLLM');
+      milestone('sglApp', '07-14', 'SGLang', 'gfx1151', 'h', 'SGLang · Triton · 395', sgl(31137, 'ankith117'),
+        ['sg12_11', 'sg12_6'], 'PR 作者在 395 上测了 12 款模型。每款使用同一组输入输出长度，另列八路合计吞吐。',
+        'The PR tests 12 models on the 395 with the same input and output lengths. Eight-stream totals are shown separately.', 'SGLang');
+      milestone('sglMxfp', '12-13', 'SGLang', 'MXFP4', 'h', 'SGLang · MXFP4 W4A16', sgl(57629, 'tangzzycc'),
+        ['sgMxfp', 'sgOss'], '作者在 395 上对比 Qwen3.5 的两种 MoE 实现，并测了 gpt-oss-20b。',
+        'The author compared two Qwen3.5 MoE paths on the 395 and tested gpt-oss-20b.', 'SGLang');
+      milestone('freeApp', '08-23', 'FreeToken', 'Windows', 'r', 'FreeToken · Windows ROCm',
+        ft(82, 'Castoff995', 5387743907, 'issues'), ['freeWin'], '社区分支在 RX 9070 XT 上测试了 gpt-oss-20b 的专家卸载。日期取测试者回帖。',
+        'A tester reported gpt-oss-20b expert offload on a Windows community fork for the RX 9070 XT. Dated to the reply.', 'FreeToken');
+      milestone('freeQ4App', '12-04', 'FreeToken', 'Qwen4', 'p', 'FreeToken · Qwen4 NVFP4', ft(980, 'zihaomu'),
+        ['freeQ4', 'freeHybrid'], '作者在单卡 R9700 上测试 Qwen4 文本生成，给出不同输入长度和开关组合。',
+        'The author tested Qwen4 text generation on one R9700, varying input lengths and optional kernels.', 'FreeToken');
+      milestone('mayaApp', '10-16', 'Project Maya', '1.1.12', 'p', 'Project Maya · GLM · R9700',
+        maya(213, 'potatopote-debug'), ['mayaGlm', 'mayaVmGlm'], '一台配备 R9700 的 Ubuntu 主机记录了 Maya-S 的冷、热解码速度。',
+        'An Ubuntu user posted cold and warm Maya-S decode rates on one R9700.', 'Maya');
+      milestone('mayaDs', '11-01', 'Project Maya', 'Maya-XS', 'xm', 'Project Maya · DeepSeek V4.1',
+        maya(757, 'Cayaf89'), ['mayaX', 'mayaXS'], '社区在 RX 7900 XTX 上测试 DeepSeek V4.1 的 Maya-XS 量化。单卡和带核显辅助的测试分开列出。',
+        'The community tested the Maya-XS quantization of DeepSeek V4.1 on the RX 7900 XTX. Tests with a helper GPU are listed separately.', 'Maya');
+      milestone('mayaHalo', '11-30', 'Project Maya', '8060S', 'hm', 'Project Maya · EXL3 · 395',
+        ['pepuscz · BOSGAME M5', pepus + '#L7-L30'], ['mayaM5', 'mayaM5x', 'mayaM5xx'],
+        'BOSGAME M5 上的对照保留同一套 EXL3 文件，依次测试纯核显、外接一张和两张 RX 7900 XTX。',
+        'The same EXL3 files were tested on a BOSGAME M5 alone and with one or two RX 7900 XTX cards.', 'Maya');
+      milestone('almondApp', '10-26', 'Almond', 'V4.1', 'm', 'Almond · DeepSeek V4.1 · 2× XTX',
+        almond('ds4/V41_EXACT_FAST', '125-L140'), ['almondDs'], '作者用两张 RX 7900 XTX 测试 1017 版。300 token 短提示测试为 23.2–23.7 tok/s，17K 上下文为 18.4–19.2。原文只给区间，未取中点。',
+        'The 1017 test on two RX 7900 XTX cards yielded 23.2–23.7 tok/s for 300 output tokens and 18.4–19.2 at 17K. The author gave ranges only.', 'Almond');
+      milestone('almondDense', '11-07', 'Almond', '27B', 'x', 'Almond · Qwen3.8-27B',
+        almond('MODELS', '440-L456'), ['almondMtp', 'almondDraft'], '单卡对比 MTP 与 DFlash2，报告分别列出代码、技术说明和故事。',
+        'A single-card comparison of MTP and DFlash2 covers code, technical explanation and fiction.', 'Almond');
+      milestone('unholyApp', '10-24', '社区引擎', 'Unholy', 'm', 'Unholy · 395 + 2× R9700',
+        ['ewtodd · Unholy', unholy + '#performance'], ['unGlm', 'unDs', 'unHy'], '两张 R9700 运行主要计算，395 的 8060S 保存部分专家。日期取报告中 GLM 的测试日。',
+        'Two R9700s run the main computation while the 8060S stores some experts. Dated to the GLM test.', 'Unholy');
+      milestone('osmosApp', '12-17', '395 社区', 'libosmos', 'h', 'libosmos · 395 · NVMe',
+        ['mrsirg97-rgb · libosmos', osmos + '#L136-L177'], ['osmos1214', 'osmosQ4'], '在 128 GB 的 395 上，作者按权重包和并发数报告纯解码速度。这里使用固定仓库快照的日期。',
+        'The project reports decode rates by pack and concurrency on a 128 GB 395. Dated to the pinned repository snapshot.', 'libosmos');
+
+
+      // DeepSeek on one 395. The synthetic counting ceiling stays out of the code rows.
+      sample('ds4faTest', '07-24', 'h', ds4, 'ds4fa · ROCmFPX · ROCm 7.2.4\n8,192 · T=0 · Radeon 2.9 GHz',
+        [['AR', '25.3'], ['DSpark q=4 · top-k 4', '32.0']], 1,
+        ['julianmb · ds4fa', report('julianmb/ds4fa', '797a35fe7556891435eb0a6a93cd8796554e5cc3') + '#L218-L227', '项目自测'],
+        ['ds4faApp', 'mikeLuce'], '项目报告给出 7 月数据，日期取 v0.3 公布 32 tok/s 的当天。原文未写明测试提示，不能据此推断代码速度。',
+        'The July report is dated to v0.3, which announced the 32 tok/s result. The prompt was unspecified, so this is not a coding benchmark.');
+      const mike = ['MikeVeerman · Strix Halo', report('MikeVeerman/Strix-Halo-bench', '7d398130ba7155aff5e5fd78438d9366a6b13855', 'Deepseek-v4-flash-bench/README.md') + '#results'];
+      const codeNote = ['热服务，温度为 0。合并两个有序列表并写测试，输出 300 token，连续三次取中位数。报告另有数数任务，两种负载分开看。',
+        'Warm server, temperature 0. The coding task merges two sorted lists and writes tests. Median of three 300-token responses. The report also includes a separate counting task.'];
+      sample('mikeLuce', '08-21', 'h', ds4, 'Lucebox · dflash_server · ROCm 7.2.2\n128 GB · Python · 300 tokens',
+        [['Aug 6', '1.2'], ['ac22a3e · top-k 4', '24.8'], ['MIX GGUF', '22.8']], 1, mike, ['ds4faTest', 'mikeEmber'], ...codeNote);
+      sample('mikeEmber', '08-21', 'h', ds4, 'Ember · Strix-Lean 2.58 bpw\n128 GB · Python · 300 tokens',
+        [['Python · pytest', '20.9']], 0, mike, ['mikeLuce', 'ember'], ...codeNote);
+      const depths = (sizes, values) => sizes.map((size, i) => [size.toLocaleString('en-US') + ' tokens', values[i]]);
+      const retrieval = ['BOSGAME M5，五处检索，冷请求，每个长度测一次。图中标注实际输入 token 数。日期取引入这组对照的 v1.5.0 发布日。',
+        'BOSGAME M5, five-value retrieval, one cold request at each input length. Labels are actual input tokens. Dated to the v1.5.0 comparison.'];
+      sample('pepVulkan', '08-27', 'h', ds4 + ' 0731', 'llama.cpp · Vulkan · IQ3_XXS\nM5 · 128–512K · T=0',
+        depths([2040,3840,7680,15359,30720,59933,122879,163840,212992,245760,491520],
+          ['40.04','38.98','37.70','40.09','39.48','37.90','35.73','34.12','32.77','31.77','25.02']), 6,
+        ['pepuscz · Vulkan', pepus + '#L251-L265'], ['v4', 'pepLuce'], ...retrieval);
+      sample('pepLuce', '08-27', 'h', ds4 + ' 0731', 'Lucebox · ROCmFPX\nM5 · 128K · T=0',
+        depths([7680,30720,122879], ['36.90','32.00','29.60']), 2, ['pepuscz · Lucebox', pepus + '#L266-L268'], ['pepVulkan'], ...retrieval);
+      sample('gufo41', '11-01', 'h', ds1017, 'Gufo · feat/ds41 · IQ1_M\nMaya-S Q6_K Engram · ROCm 7.14.1',
+        [['32K · 1','23.53'],['32K · 2','23.55'],['64K · 1','23.34'],['64K · 2','23.39'],['128K · 1','22.85'],['128K · 2','22.75']], 0,
+        ['tomasreminek · Gufo', haloSetup('gufo-deepseek-v41-iq1m-20261101') + '#L203-L214'], ['v41', 'mayaM5'],
+        '每个深度保留两次结果。Gufo 实验分支混用了不同权重的主干和 Engram，三项质量检查通过两项。',
+        'Both runs at each depth are shown. This experimental Gufo branch mixed a backbone and Engram from different packs and passed two of three quality checks.');
+
+      // Project Maya reports. The attached devices are part of the measurement.
+      sample('mayaGlm', '10-16', 'p', glm, 'Project Maya 1.1.12 · Maya-S v2\nIQ2_XXS · i5-14400F · 128 GB',
+        [['Cold','19.7'],['Warm','21.4']], 1, maya(213,'potatopote-debug'), ['mayaApp', 'mayaVmGlm'],
+        'Ubuntu、ROCm 7.0，作者分别公布冷启动和预热后的结果。', 'The tester reported cold and warm results on Ubuntu with ROCm 7.0.');
+      sample('mayaPair', '10-22', 'pp', glm, 'Project Maya 1.1.20 · 256K\nRyzen 5 3600 · 64 GB · PCIe 4.0 ×8',
+        [['Maya-S24','44.1'],['Maya-M-Derisked','24.9']], 0, maya(395,'gegnep'), ['mayaApp','mayaEPYC'],
+        '三个回答的平均值。作者提醒，64 GB 内存下较大版本有容量限制。', 'Mean over three answers. The tester flags memory pressure with the larger pack on this 64 GB system.');
+      sample('mayaGfx', '10-24', 'hxx', glm, 'Project Maya 1.1.25 · Maya-M IQ2_S\n8060S · #454–457 · MV_RDNA',
+        [['1,886 · base','29.0'],['1,886 · PRs','56.0'],['28,517 · base','28.3'],['28,517 · PRs','56.8'],['114,093 · base','27.5'],['114,093 · PRs','55.8'],['152,129 · PRs','55.1'],['197,770 · PRs','54.7'],['228,197 · PRs','53.4'],['456,403 · PRs','50.1']], 1,
+        maya(458,'pepuscz'), ['mayaApp','mayaPair'], '冷加载，五处检索，不思考，最多生成 256 token。标签为实际输入数和是否应用四个补丁。',
+        'Cold five-value retrieval, thinking off, up to 256 output tokens. Labels give the input length and whether all four patches were applied.');
+      sample('mayaEPYC', '10-26', 'pp', glm, 'Project Maya 1.1.28 · Maya-M-Derisked\nEPYC 7313 · 256 GB · 240 W/GPU',
+        [['Python CSV','44.4'],['Photosynthesis','42.8'],['HTML canvas','45.9']], 0, maya(509,'knoodrake'), ['mayaPair'],
+        '预热后贪心生成，每个回答 256 token。三个任务分别展示。', 'Greedy generation after warm-up, 256 tokens per answer. Each task is shown separately.');
+      sample('mayaX', '11-01', 'x', ds1017, 'Project Maya 1.1.46 · Maya-XS\n64K · DSpark · i7-14700KF · 63 GB',
+        [['--bench','18.4']], 0, maya(757,'Cayaf89'), ['mayaDs','mayaVmDs'],
+        '单卡 24 GB，贪心生成三个回答，每个最多 256 token，取均值。', 'One 24 GB card. Mean of three greedy answers of up to 256 tokens each.');
+      sample('mayaXS', '11-02', 'hxx', ds1017, 'Project Maya 1.1.50 · Maya-XS v2\nTP2 · 512K · DSpark · DS4_INDEX_TC',
+        [['--bench · off','81.9'],['--bench · on','82.5'],['130K cached · off','65.9'],['130K cached · on','66.8']], 1,
+        maya(797,'pepuscz'), ['mayaX','mayaM5xx'], '开关各冷加载三次，取中位数。130K 代码提示复用了缓存，不能与冷请求直接比较。',
+        'Median of three fresh loads per setting. The 130K coding test reused the prompt cache.');
+      for (const [id, rig, n, base, tuned, patches] of [
+        ['mayaOne', 'hx', 908, '43.3', '45.6', '#904'], ['mayaTwo', 'hxx', 905, '48.6', '59.6', '#867 + #904'],
+      ]) sample(id, '11-07', rig, ds1017, 'Project Maya 1.1.56 · EXL3 2.25 bpw\n1M · USB4 NVMe · 8060S',
+        [['1.1.56',base],[patches,tuned]], 1, maya(n,'pepuscz'), ['mayaTune','mayaM5'],
+        '同一台 395 使用核显保存部分专家。这里只取 --bench，长提示检索另测。',
+        'The 395 iGPU holds a pool of experts. These are --bench measurements, separate from the long retrieval tests.');
+      sample('maya942', '11-10', 'pp', glm, 'Project Maya 1.1.57 · Maya-S\n128K · Core i5-13500 · 96 GB',
+        [['--bench','45.2']], 0, maya(942,'rim-jaynor'), ['mayaPair'], '贪心生成三个回答，每个最多 256 token，取均值。', 'Mean of three greedy answers of up to 256 tokens.');
+      sample('mayaTune', '11-12', 'hxx', ds1017, 'Project Maya 1.1.56 · EXL3 2.25 bpw\n1M · USB4 NVMe · 8060S',
+        [['#867/904/945/967/968','69.4']], 0, maya(969,'pepuscz'), ['mayaTwo','mayaBpw'],
+        '五个补丁叠加后的 --bench 结果。原文另列检索性能。', 'The --bench result with five patches applied. Retrieval was measured separately.');
+      sample('mayaBpw', '11-14', 'hxx', ds1017, 'Project Maya 1.1.56 · EXL3\n1M · 8060S · NVMe',
+        [['2.68 bpw','43.6'],['2.9 bpw','32.6']], 0, maya(987,'pepuscz'), ['mayaTune'],
+        '与前一份报告采用相同的五个补丁，权重和存储位置见原帖。', 'Same set of five patches as the previous report. See the post for the weights and storage layout.');
+      for (const [id, model, pack, speed, updated] of [
+        ['mayaVmFlash', flashNext, 'Q5_K_M', '30.3', '31.7'],
+        ['mayaVmDs', ds41, 'Maya-XS v2', '23.9'],
+        ['mayaVmGlm', glm, 'Maya-M', '15.7', '15.6'],
+      ]) {
+        sample(id, '11-16', 'p', model, 'Project Maya 1.1.65 · ' + pack + '\nProxmox · 256K · Ryzen 9 7900 · 126 GB',
+          [['--bench',speed]], 0, maya(1010,'paq85'), ['mayaApp'], '单卡直通虚拟机，依次测试各模型。三个 256 token 贪心回答取均值。',
+          'One card passed through to a VM. Each model ran alone. Mean of three greedy 256-token answers.');
+        if (updated) sample(id + '70', '11-21', 'p', model, 'Project Maya 1.1.70 · ' + pack + '\nKVM · 256K · Ryzen 9 7900 · 128 GB',
+          [['--bench',updated]], 0, maya(1093,'paq85'), [id], '同一作者更新版本后的单卡报告。', 'A follow-up single-card report from the same tester on a newer build.');
+      }
+      sample('mayaInk', '11-22', 'x', inkMini, 'Project Maya 1.1.74 · UD-Q4_K_XL\n128K · Ryzen 7 7800X3D · 32 GB',
+        [['--bench','109.1']], 0, maya(1116,'lazm0',7082749363), ['ink2','almondInk'], '取自作者对 1.1.74 的补测评论。', 'Taken from the tester’s follow-up for 1.1.74.');
+      sample('mayaQwen', '12-13', 'x', qwen4, 'Project Maya 1.2.14 · FITQ 4.0 bpw\n262K · KV8 · Ryzen 7 5700X',
+        [['MTP + lookup','139.0']], 0, maya(1697,'brocasm'), ['q4', 'almondQwen'], '三个 256 token 贪心回答的中位数，范围 129.5–151.9。', 'Median of three greedy 256-token answers, ranging from 129.5 to 151.9.');
+      sample('mayaDualDs', '12-13', 'pp', ds1017, 'Project Maya 1.2.13 · Maya-S\n512K · EPYC 74F3 · DSpark · TP2',
+        [['Base','46.81'],['DMA + DSpark VRAM','49.12']], 1, maya(1708,'eiknarf88'), ['mayaVmDs'],
+        '热机单流。另测四路合计吞吐为 54.65 和 57.37 tok/s。', 'Warm single stream. The separate four-stream totals were 54.65 and 57.37 tok/s.');
+
+
+      // The first run and the repeat 60 seconds later are distinct observations.
+      const lineLinks = {};
+      for (const [id, date, rig, firstLine, rates] of [
+        ['mayaM5','11-30','h',40,['21.9','27.0','21.2','45.1','23.9','42.8','24.2','43.2','24.3','38.6','22.9','37.9','20.8','23.9']],
+        ['mayaM5x','11-30','hx',50,['54.1','71.1','74.0','106.2','71.2','105.8','67.1','100.9','67.6','94.0','64.8','93.7','46.1','61.0']],
+        ['mayaM5xx','12-02','hxx',60,['85.1','109.7','102.5','159.8','101.7','157.6','99.7','148.7','95.4','151.9','93.2','132.4','73.0','91.8']],
+      ]) {
+        const tasks = ['--bench','2,040','7,680','30,720','122,879','491,520','Code 130,048'];
+        const stats = rates.map((rate,i) => [tasks[i >> 1] + (i % 2 ? ' · +60s' : ' · 1'),rate]);
+        const lines = [17,firstLine,firstLine+1,firstLine+2,firstLine+3,firstLine+4,24];
+        lineLinks[id] = rates.map((_,i) => pepus + '#L' + lines[i >> 1]);
+        sample(id,date,rig,ds1017,'Project Maya · EXL3 2.25 bpw · 1M\nBOSGAME M5 · 128 GB · DS4 HIP',stats,0,
+          ['pepuscz · M5',pepus + '#L7-L' + (firstLine + 4)], ['mayaHalo','v41'],
+          '日期为各自构建日期。每项先冷加载，再空闲 60 秒复测，专家缓存会变热。数字标签为五处检索的实际输入数。代码和 --bench 单列。',
+          'Dated to each build. A cold run was repeated after 60 seconds idle with warmer expert caches. Numeric rows are five-value retrieval input lengths. Code and --bench are separate.');
+      }
+      for (const [id, engine, rates] of [
+        ['pepQvk','llama.cpp · Vulkan · Q8_0 KV',['42.76','44.69','44.09','43.21','38.80','36.91','34.69','29.57','31.08','30.48']],
+        ['pepQhip','Strata · HIP · INT8 KV',['40.20','48.00','48.00','47.80','49.50','49.30','42.40','43.20','42.30','43.70']],
+      ]) {
+        sample(id,'12-02','h',flashNext, engine + '\nM5 · UD-Q4_K_XL · MTP · 128K/256K',
+          depths([1881,3552,7118,14249,28512,55639,114089,152124,197765,228192],rates),6,
+          ['pepuscz · M5',pepus+'#L219-L234'], ['flash'], '日期取报告快照。单会话，五处检索，标签为实际输入长度。只取生成列。',
+          'Dated to the report snapshot. One session, five-value retrieval. Labels give actual input tokens and rates come from the generation columns.');
+        lineLinks[id] = rates.map((_,i) => pepus + '#L' + (223+i));
+      }
+      for (const [id, start, n] of [['pepVulkan',255,11],['pepLuce',266,3]]) {
+        lineLinks[id] = Array.from({length:n}, (_,i) => pepus + '#L' + (start+i));
+      }
+
+      // Almond. Preserve separate workloads and the author's published harmonic means.
+      sample('almondGlm', '11-02', 'xx', glm, 'Almond · GSQ-RCO 3.5 bit\n2× RX 7900 XTX · power-tune',
+        [['Exact','25.9'],['W 0.12 · 23+','32.1'],['W 0.16 · 23+','33.8'],['W 0.12 · all','36.7']], 0,
+        almond('MODELS','240-L253'), ['almondApp','glm53'],
+        '每轮三个提示，共两轮。按阈值跳过部分专家会改变输出。四行困惑度依次为 13.44、13.48、13.51 和 14.11。',
+        'Two rounds of three prompts. Skipping low-weight experts changes the output. Perplexity was 13.44, 13.48, 13.51 and 14.11 in row order.');
+      for (const [id, rows, note] of [
+        ['almondMtp', [['AR · Q8 KV · Python','42.2'],['MTP3 Q8 · Python','96.1'],['MTP3 Q8 · Tech','73.0'],['MTP3 Q8 · Story','57.6'],['MTP3 Q8 · H-mean','73.3'],['MTP3 F16 · Python','99.6'],['MTP3 F16 · Tech','73.9'],['MTP3 F16 · Story','56.6'],['MTP3 F16 · H-mean','73.5']], 'MTP'],
+        ['almondDraft', [['5 · Python','105.4'],['5 · Tech','81.3'],['5 · Story','44.5'],['5 · H-mean','67.6'],['7 · Python','106.7'],['7 · Tech','72.9'],['7 · Story','36.9'],['7 · H-mean','59.6']], 'DFlash2'],
+      ]) sample(id,'11-07','x','Qwen3.8-27B','Almond · GSQ-RCO IQ3_S · '+note+'\nGPU 0 · greedy · --bench 512',rows,id==='almondMtp'?4:3,
+        almond('MODELS','440-L456'),['almondDense','q38'],
+        '单卡测试代码、技术说明和意大利语故事。H-mean 是作者公布的调和平均值。数字 5 和 7 表示 DFlash2 的草稿数量。',
+        'Single GPU. Prompts cover Python, a technical explanation and an Italian story. H-mean is the published harmonic mean. DFlash2 used five or seven drafts.');
+      sample('almondInk','11-24','x',inkMini,'Almond · UD-Q4_K_XL · F16 KV\n128K · T=1 · 256 tokens',
+        depths([772,5658,47659],['64.3','55.2','54.2']),0,almond('inkling/ENGINE','155-L163'),['ink2','mayaInk'],
+        '单卡流式服务，首 token 之前的时间计入预填。', 'Single-card streaming service. Time to the first token counts toward prefill.');
+      sample('almondNext','11-28','xx',flashNext,'Almond · UD-Q4_K_XL\n2× XTX · 56 GiB RAM · T=0',
+        [['289 tokens','73.5']],0,almond('MODELS','959-L966'),['flash','almondApp'],
+        '预热一次后单请求生成 289 token。另测同时两路合计 36.0、四路合计 33.4 tok/s。', 'One warm-up followed by a single 289-token answer. Separate totals were 36.0 tok/s at two requests and 33.4 at four.');
+      sample('almondHy','12-05','xx',hy4,'Almond · EXL3 3.0 bpw\n128K · 8.5K prompt',
+        [['Code','32.2'],['Prose','21.8']],0,almond('hy4/EXL3','591-L597'),['hy4','almondApp'],
+        '128K 服务配置，代码与文章提示分开测试。', 'The 128K server profile used separate code and prose prompts.');
+      sample('almondDs','12-09','xx',ds1017,'Almond · GSQ-RCO IQ2_XXS\n17K · power-tune · peer_seed',
+        [['Off · 1','21.51'],['Off · 2','20.95'],['Off · 3','17.85'],['On · 1','22.99'],['On · 2','22.40'],['On · 3','22.34']],0,
+        almond('ds4/V41_EXACT_FAST','101-L121'),['v41','almondApp'],
+        '按提示路由预装专家，开关各测三轮。这里展示一次性推理，作者的连续服务测试中未观察到同样收益。',
+        'Three one-shot trials per setting for expert seeding. The author did not see a similar benefit in the persistent server test.');
+      sample('almondQwen','12-14','x',qwen4,'Almond · Q8_0 · MTP\n256K · GPU 0 + RAM',
+        [['37 → 113 tokens','67.3']],0,almond('MODELS','19'),['q4','almondDense'],
+        '60 GB 权重分布在一张卡和系统内存。服务接收 37 个 token，生成 113 个。', 'The 60 GB pack spans one GPU and host RAM. The server took 37 input tokens and generated 113.');
+
+      // Single-stream results from a multi-device machine. Never add them to the APU row.
+      for (const [id,date,model,mode,rate,total] of [
+        ['unGlm','10-24',glm,'MTP','25.8','32.1 / 36.5 / 50.2'],
+        ['unDs','11-03',ds4,'DSpark','42.0','53.9 / 64.3 / 74.8'],
+        ['unHy','11-21',hy4,'DFly2','47.9','63.3 / 81.4 / 93.7'],
+      ]) sample(id,date,'hpp',model,'Unholy · '+mode+'\nGSM8K · 8060S + 2× R9700',[['GSM8K · 1',rate]],0,
+        ['ewtodd · Unholy',unholy+'#L63-L73','项目自测'],['unholyApp'],
+        '图中为单请求。2、4、8 路的合计吞吐依次为 '+total+' tok/s。', 'The chart uses one request. Totals at 2, 4 and 8 requests were '+total+' tok/s respectively.');
+      sample('unDepth','11-03','hpp',ds4,'Unholy · AR · unholy-curve\n8060S + 2× R9700',
+        [['4K','34.4'],['64K','32.1'],['256K','29.9']],0,['ewtodd · Unholy',unholy+'#L75-L78','项目自测'],['unDs'],
+        '单序列深度曲线，关闭投机解码。', 'Single-sequence depth sweep with speculative decoding disabled.');
+
+      // One stream from each pack in the project's pure decode table.
+      for (const [id,model,ctx,rows] of [
+        ['osmosQ4',qwen4,'32K',[[161,'GSQ IQ3_XXS','55.6','145.5'],[163,'Q4','48.3','100.5'],[165,'FP8','30.0','63.9']]],
+        ['osmosCpm','MiniCPM5-15B','32K',[[164,'MiniCPM5','69.0','97.6']]],
+        ['osmos38','Qwen3.8 177B','32K',[[166,'UD-IQ3_XXS','30.9','48.0']]],
+        ['osmosInk',inkMini,'1M',[[167,'Mini','29.2','35.2']]],
+        ['osmos1214',ds41+' 1214','32K',[[169,'Evo S Q5K','19.0','30.3'],[170,'Evo S','17.5','25.8'],[171,'UD-IQ1_M','16.7','27.6'],[173,'Evo Q5K','16.8','23.1'],[174,'Evo','15.3','20.8'],[177,'Lossless','6.4','7.8']]],
+        ['osmos1017',ds1017,'32K',[[172,'Evo','16.7','25.7']]],
+        ['osmosHy',hy4,'1M',[[175,'Hy4','17.6','15.2']]],
+        ['osmosSmall','Inkling-2-Small','512K',[[176,'Evo','10.8','13.6']]],
+      ]) {
+        const stats = rows.flatMap(([,name,plain,draft]) => [[name+' · AR',plain],[name+' · Draft',draft]]);
+        sample(id,'12-17','h',model,'libosmos · '+ctx+' · NVMe\n2K → 128 · 128 GB · gfx1151',stats,1,
+          ['mrsirg97-rgb · libosmos',osmos+'#L155-L177','项目自测'],['osmosApp'],
+          '日期为报告快照。纯解码表的单流列，AR 为常规解码，Draft 为投机解码。未计入多路合计吞吐。',
+          'Dated to the report snapshot. Single-stream columns of the pure decode table. AR is plain decoding and Draft is speculative decoding. Multi-stream totals are excluded.');
+        lineLinks[id] = rows.flatMap(([n]) => [osmos+'#L'+n,osmos+'#L'+n]);
+      }
+
+
+      // vLLM upstream and the Strix Halo toolbox.
+      sample('vDual','05-19','pp','Qwen3.6-27B','vLLM · ROCm Unified AITER · FP8\nTP2 · MTP-3 · tg32',
+        depths([4096,8132,16000,30000,60000,90000,120000,150000],['77.59','66.28','77.16','77.04','77.29','70.92','74.14','66.15']),0,
+        vllm(28649,'gearwave00001',4488080754,'issues'),['vllmApp'],
+        '取原表的 tg32 平均值，标签为深度。峰值和预填不计入。','Mean tg32 by depth from the comment. Peak rates and prefill are excluded.');
+      sample('vGptq','06-02','h','Qwen3.6-35B-A3B','vLLM · GPTQ INT4 · ROCm 7.14\nMoE · E=256 · N=512 · 128 GB',
+        [['≈ sustained','38']],0,vllm(44331,'MidasMining'),['vllmHalo','q36'],
+        '作者给出的约数，多次重启后持续约 38 tok/s。没有提供固定输入长度。','Approximate sustained rate reported across several restarts. No fixed input length was given.');
+      sample('vOss','10-17','s','gpt-oss-20b','vLLM · MXFP4 · 1× gfx1151\nbench serve · 2,048 → 128 · C=1',
+        [['Triton','12.6'],['RDNA3_MXFP4','25.7']],1,vllm(62202,'abdmalik-amd'),['vllmDs','oss'],
+        '单请求输出吞吐，平均首 token 等待从 751 增至 2,542 毫秒。','Single-request output throughput. Mean time to first token rose from 751 to 2,542 ms.',true);
+      for (const [id,rig,model,base,patched] of [
+        ['vDs4','s2',ds4+' 0731','4.29','6.64'],['vDs41','s4',ds1017,'4.66','6.88'],
+      ]) sample(id,'10-17',rig,model,'vLLM · MXFP4 · TP'+rig[1]+'\nllama-benchy · pp2048 · tg128 · C=1',
+        [['TRITON_UNFUSED',base],['RDNA3_MXFP4',patched]],1,vllm(62202,'abdmalik-amd'),['vllmDs'],
+        '单请求、六轮，使用多台 gfx1151 设备。原帖未指定 CPU 型号。两组 DeepSeek 均包含独立的解码修复。',
+        'Six rounds, one request across multiple gfx1151 devices. The CPU model was unspecified. Both DeepSeek comparisons include a separate decode fix.');
+      sample('vHead','10-20','s','Qwen3.6-35B-A3B','vLLM · Quark UINT4-G128 · lm_head\n512 → 512 · Triton WNA16',
+        [['Unquantized','39.0'],['INT4 G32 asym','43.9']],1,vllm(62708,'xiao-llm'),['vllmHalo','vMoe'],
+        '8060S，贪心解码，先预热三次，取五次中位数。', 'Greedy decoding on the 8060S. Median of five trials after three warm-ups.');
+      sample('vMoe','11-04','s','Qwen3.6-35B-A3B','vLLM · W4A16 · llmcompressor\nbench serve · 1,920 → 128 · C=1',
+        [['Triton','32.2'],['rdna_hybrid','44.1']],1,vllm(65754,'stoivonen-amd'),['vHead','q36'],
+        '两轮单路输出吞吐均值。另测八路合计 55.4 和 73.1 tok/s。', 'Mean single-stream output throughput over two rounds. Eight-stream totals were 55.4 and 73.1 tok/s.',true);
+      sample('vAwq','11-13','r','Qwen2.5-Coder-14B-Instruct','vLLM · AWQ · ROCm 7.2.4\nRX 9070 XT · max_tokens=256',
+        [['main','9.5'],['#67494','29.8'],['#67494 + #67495','43.6']],2,vllm(67494,'adityaja-amd'),[],
+        '同卡连续两次优化，先保留 AWQ 解码路径，再调整 Triton 分块。第三项直接链接后续 PR。','Two successive changes kept the AWQ decode path and tuned Triton tiles. The third reading links to the follow-up PR.');
+      lineLinks.vAwq = [67494,67494,67495].map((n) => vllm(n,'adityaja-amd')[1]);
+      sample('vGemma','11-24','p','Gemma 4 26B A4B','vLLM 0.34.0 · W4A16 AWQ G32\nROCm 10.0 · extensible KV cache',
+        [['RDNA Hybrid · on','48'],['RDNA Hybrid · off','85'],['Triton · on','43.5'],['Triton · off','72']],0,
+        vllm(69742,'trasmus3',null,'issues'),['gem4'], '回归报告。预热后每次一个请求，约生成 415 token，客户端计时。开关指可扩展 KV 缓存。',
+        'Regression report. Single requests after warm-up, about 415 generated tokens, timed client-side. On/off refers to the extensible KV cache.');
+      for (const [id,mode,rates] of [
+        ['vMono','FULL_DECODE_ONLY',['62.53','96.50','56.35','82.32','40.91','51.45','51.19','70.50']],
+        ['vPiece','FULL_AND_PIECEWISE',['61.25','96.52','55.10','82.35','40.00','52.05','50.22','70.76']],
+      ]) sample(id,'11-26','s','Qwen3-1.7B','vLLM · MonoKernel · '+mode+'\n8060S · PyTorch 2.13.0 · ROCm 10.0',
+        rates.map((rate,i) => [['128/64','1024/64','4096/64','4096/256'][i>>1]+(i%2?' · INT8':' · BF16'),rate]),1,
+        vllm(70237,'keneoneth'),['q3'], '原表为输出数除以端到端时长，包含首 token 等待。标签为输入和输出长度。INT8 路径由 PR 引入。',
+        'Output tokens divided by end-to-end time, including the wait for the first token. Labels give input/output lengths. The PR introduced the INT8 path.',true);
+      sample('vFP8','12-06','s',qwen4,'vLLM · FP8 · MoE · 8060S\nbench serve · 512 → 128 · C=1',
+        [['Default','10.94'],['Tuned','18.51']],1,vllm(72143,'weimin023'),['q4','sgFP8'],
+        '随机输入，16 个请求，预热两次。四路合计吞吐另为 18.61 和 31.67 tok/s。','Random inputs, 16 requests and two warm-ups. Four-stream totals were 18.61 and 31.67 tok/s.',true);
+      sample('vToolbox','12-08','s','Llama-3.1-8B-Instruct','vLLM 0.32 · kyuz0 Toolbox\nTP1 · gfx1151 · FP8 GEMV',
+        [['BF16','13.8'],['FP8 + GEMV','23.6']],1,['kyuz0 · vLLM Toolbox',report('kyuz0/amd-strix-halo-vllm-toolboxes','cb6f21df1c0b304784f7b3bd043b4e369efcfac2')+'#L272-L288','项目自测'],[],
+        '日期取工具箱快照。单流解码用 FP8 内核，批量解码和预填使用 BF16 副本。','Dated to the toolbox snapshot. The experimental path uses an FP8 kernel for one stream and BF16 copies for batches and prefill.');
+      sample('vRoce','12-09','hh',qwen4,'vLLM · BF16 · TP2 + EP · MTP\nRoCE v2 · 2× 128 GB · RCCL',
+        [['Story · 1','37.67'],['Story · 2','37.94'],['Story · 3','38.18'],['Code · 326','57.9']],0,
+        vllm(73083,'jdetter'),['q4','vllmHalo'],
+        '两台 395。保留三次 1,200 token 故事结果，代码为另一条请求。使用 PR 修复后的图执行。',
+        'Two 395 systems with the graph execution fix. Three 1,200-token story runs and a separate coding request are shown.');
+
+      // SGLang. Each checkpoint gets its own row in the model picker.
+      const sgBaseline = [
+        ['Qwen2.5-7B-Instruct','AWQ 4 bit','6.64','43.66'],
+        ['Phi-4-mini-instruct','BF16','21.70','127.54'],
+        ['Mistral-7B-Instruct-v0.3','BF16','11.25','67.93'],
+        ['Llama-3.1-8B-Instruct','BF16','10.78','65.45'],
+        ['Qwen3.5 9B','BF16','9.94','57.44'],
+        ['gpt-oss-20b','lmsys BF16','24.72','60.64'],
+        ['Gemma 4 12B IT','BF16','8.61','50.73'],
+        ['DeepSeek-V2-Lite-Chat','MoE + MLA','15.29','42.78'],
+        ['Mistral-Small-24B-Base','BF16','4.41','26.56'],
+        ['Qwen3.6-27B','BF16','4.15','23.54'],
+        ['Gemma 4 31B IT','BF16','3.30','20.02'],
+        ['Qwen3.6-35B-A3B','Mamba + MoE','9.69','31.76'],
+      ];
+      sgBaseline.forEach(([model,format,single,batch],index) => {
+        sample('sg12_'+index,'07-14','h',model,'SGLang · '+format+' · Triton\nROCm 7.2.4 · 1,024 → 256 · C=1',
+          [['bench_serving',single]],0,sgl(31137,'ankith117'),['sglApp'],
+          '组合补丁，尚未针对核显调优。单路共八条随机提示。另测八路、32 条提示，合计 '+batch+' tok/s。',
+          'Untuned stack with several patches. Eight random prompts at concurrency one. The separate eight-stream run with 32 prompts totaled '+batch+' tok/s.',true);
+      });
+      sample('sgFirst','09-27','s','Qwen3.5 35B-A3B','SGLang · Triton · 8060S\n512 → 256 · bs=1 · 8K',
+        [['BF16','9.38'],['MXFP4 W4A16','8.37']],0,sgl(41389,'yichiche'),['q35','sgMxfp'],
+        '未针对 8060S 调优的 MXFP4 路径在单请求下较慢。另测 16 路 MGSM 合计 46.8 和 79.7 tok/s。',
+        'The untuned MXFP4 path was slower for one request. Separate 16-stream MGSM totals were 46.8 and 79.7 tok/s.');
+      sample('sgR9700','10-29','p','Qwen3-8B','SGLang · RedHatAI FP8 dynamic\nROCm 7.2.3 · AITER 0.1.23 · 512 → 256',
+        [['bench_serving · C=1','45.2']],0,sgl(43529,'vivienfanghuagood',6500350618),['q3'],
+        '评论者叠加两个依赖补丁验证 FP8 启动修复。另测八路合计 330.9 tok/s。','An independent commenter validated the FP8 startup fix with two prerequisite patches. The eight-stream total was 330.9 tok/s.',true);
+      sample('sgNext','11-19','s',flashNext,'SGLang · Quark TokenPLE AWQ UINT4\n8060S · NEXTN · 3 steps · 4 drafts',
+        [['MTP · 1','12.9'],['MTP · 2','13.0']],0,sgl(51635,'johnodin99'),['flash'],
+        '单请求两次测试，每次验证平均接受 2.56 token。作者合用了 UINT4 MoE 补丁。', 'Two single-request passes with the UINT4 MoE patch. Both reported 2.56 tokens per verification step.');
+      sample('sgInk','11-24','s',inkMini,'SGLang · Quark UINT4-AWQ\nStrix Halo · 256 tokens',
+        [['1 request','24.0']],0,sgl(52902,'amd-satre'),['ink2'],
+        '只收录原文 Strix Halo 行的单请求读数。16 请求合计 130 tok/s。','Only the Strix Halo single-request result is shown. The 16-request total was 130 tok/s.');
+      sample('sgMxfp','12-13','h','Qwen3.5 35B-A3B','SGLang · Quark MXFP4 · W4A16\nROCm 7.2.4 · 256 → 128 · C=1',
+        [['triton_kernels','13.22'],['gfx115_triton_w4a16','31.70']],1,sgl(57629,'tangzzycc'),['sglMxfp','sgFirst'],
+        '单路服务测试。另测 16 路合计 150.60 和 243.78 tok/s。', 'Single-stream serving test. Totals at 16 requests were 150.60 and 243.78 tok/s.',true);
+      sample('sgOss','12-13','h','gpt-oss-20b','SGLang · MXFP4 W4A16\nROCm 7.2.4 · 256 → 128 · C=1',
+        [['gfx115_triton_w4a16','40.36']],0,sgl(57629,'tangzzycc'),['sglMxfp','oss'],
+        '只报告启用补丁后的结果。另测 16 路合计 246.86 tok/s。', 'The PR reports this model only with the patch. The 16-stream total was 246.86 tok/s.',true);
+      sample('sgFP8','12-14','s',qwen4,'SGLang · FP8 · Triton MoE\n8060S · ROCm 7.2.4 · TP1',
+        [['128/128 · base','6.316'],['128/128 · PR','10.609'],['2048/64 · base','6.296'],['2048/64 · PR','10.595'],['8192/64 · base','6.293'],['8192/64 · PR','10.600']],1,
+        sgl(57935,'Woody-Hu'),['q4','vFP8'],
+        '单请求，关闭前缀缓存。原文分列首 token 等待和解码，这里取解码列。数字为输入和输出长度。',
+        'One request with radix cache disabled. The table separates first-token latency from decode. Labels give input/output lengths.');
+
+
+      // FreeToken: retain regressions and placement controls, not just the fastest switches.
+      sample('freeWin','08-23','r','gpt-oss-20b','FreeToken · ROCm · Windows\nMoE offload · 768 slots · graphs off',
+        [['256 · 1 ≈','16.1'],['256 · 2 ≈','23.1']],0,ft(82,'Castoff995',5387743907,'issues'),['freeApp','oss'],
+        '社区修复分支，两次 256 token 请求。作者按总耗时给出约数，包含首 token 等待。','Community fix. Two 256-token requests. The author gave approximate rates based on wall time including the first token.',true);
+      sample('freeLds','09-02','p',flashNext,'FreeToken · NVFP4 · Linux\nMoE offload · QSA · 1× R9700',
+        [['Stock','27.917'],['Clamped','27.952']],1,ft(349,'lukascechovic',null,'issues'),['flash'],
+        '作者以十二次运行拟合解码速度。原版在输入达到 16 token 时崩溃，对照仅说明修正前后的解码开销。',
+        'Decode estimated from 12 runs by least squares. Stock failed on prompts of 16 or more tokens. This comparison isolates decode overhead.');
+      sample('freeOss','09-19','p','gpt-oss-20b','FreeToken · offload · ROCm 7.14\nPCIe 4.0 ×4 · Fedora 44',
+        [['Offload · 1','55.2']],0,ft(136,'fxgsell',5739842722),['freeWin','oss'],
+        '只收录能正确输出的 offload 路径。同一评论称 fused 路径虽然返回成功，但输出乱码，未计入。',
+        'The offload path produced valid output. The tester reported garbled text from the fused path despite a success response, so that result is excluded.');
+      sample('freeLocked','10-20','p','Qwen3.6-35B-A3B','FreeToken · FP8 · locked fetch\n512 → 128 · 8 GiB cache · Triton',
+        [['Off','31.634'],['On','35.473']],1,ft(764,'zihaomu'),['q36','freeKv'],
+        '单批贪心生成，六个 CPU 工作线程。该表只取 R9700 的解码行。','Greedy batch one, six CPU workers. These are the R9700 decode entries.');
+      sample('freeArk','10-21','p','Qwen3-30B-A3B','FreeToken · FP8 W8A16 · HIP\nBF16 KV · offload · 20 GiB cache',
+        [['512 · FT','31.41'],['512 · ARK','40.27'],['32,768 · FT','31.89'],['32,768 · ARK','39.77']],1,
+        ft(779,'zihaomu'),['q3'], '单路 256 token，按输入长度分别预热，三个进程配对轮次取中位数。','One stream, 256 generated tokens. Median of three paired fresh-process rounds, warmed separately at each length.');
+      sample('freePle','10-21','p',flashNext,'FreeToken · FP8 · ROCm 10.1\n256 → 128 · MoE offload · 1,024 slots',
+        [['Main · gate','17.190'],['PR · gate','17.172'],['PR · wait','19.365']],2,ft(776,'LZ-QWQ'),['flash','freeLds'],
+        '单卡单请求。主分支和补丁分支使用相同设置，比较 PLE 磁盘同步方式。','One GPU, one request. Matched settings across main and the PR to compare PLE disk synchronization.');
+      for (const [id,mode,rates] of [
+        ['freeKv','Default',['31.14','31.16','31.15','30.59','30.56','31.80','31.02','31.01','31.89']],
+        ['freeSerial','Serial',['41.16','41.21','41.12','40.10','40.15','42.13','40.81','40.87','42.18']],
+      ]) sample(id,'11-03','p','Qwen3.6-35B-A3B','FreeToken · BF16 · '+mode+'\nKV cache · 256 tokens',
+        rates.map((value,i) => [['512','8K','32K'][Math.floor(i/3)]+' · '+['main BF16','PR BF16','PR FP8'][i%3],value]),5,
+        ft(853,'zihaomu'),['freeLocked','q36'],
+        '客户端记录 255 个流式输出间隔。默认调度与串行调度分开列出，同一输入长度对照三个 KV 配置。',
+        'Client timing over 255 streaming intervals. Each input length compares three KV configurations under one scheduling policy.');
+      for (const [id,model,format,input,before,after] of [
+        ['free06','Qwen3-0.6B','BF16','32,768','99.17','112.29'],
+        ['free4b','Qwen3-4B','BF16','32,768','42.27','44.38'],
+        ['free30','Qwen3-30B-A3B','FP8','40,000','58.77','63.83'],
+      ]) sample(id,'11-03','p',model,'FreeToken · '+format+' · Serial\n'+input+' tokens · KV cache',
+        [['Main BF16 KV',before],['PR FP8 KV',after]],1,ft(853,'zihaomu'),['freeKv','q3'],
+        '长上下文补测。两个分支都使用串行调度，交替测试三轮。','Additional long-context test with serial scheduling in both builds, alternating for three rounds.');
+      for (const [id,model,format,rates] of [
+        ['free36','Qwen3.6-35B-A3B','BF16',['29.07','18.53','28.49','30.32','28.54','26.25']],
+        ['free38',flashNext,'NVFP4',['29.08','29.37','30.95','29.96','24.93','30.72']],
+      ]) sample(id,'11-12','p',model,'FreeToken · '+format+' · packed FP8 KV\nOffload · 16 GiB · 128 tokens',
+        rates.map((rate,i) => [['512','8K','32K'][i>>1]+(i%2?' · FP8 KV':' · BF16 KV'),rate]),0,
+        ft(897,'zihaomu'),['freeKv'],
+        '每个长度先预热一次再测三次。作者保留慢样本，部分 FP8 KV 配置出现回退。','One warm-up and three trials per length. Slow samples are retained, including regressions with FP8 KV.');
+      sample('freePack','11-12','p','Qwen3-4B','FreeToken · BF16 · FP8 KV\n32,768 → 128 · Triton · greedy',
+        [['Main · 1','33.66'],['PR · 1','46.51'],['PR · 2','46.41'],['Main · 2','38.00']],1,ft(897,'zihaomu'),['free4b'],
+        '四次启动，按原表顺序保留每个服务的解码中位数。','Per-server decode medians for four fresh launches, in source order.');
+      sample('freeTiles','11-26','p',flashNext,'FreeToken · NVFP4 · MTP3\nHybrid MoE · ROCm 10.1 · 256 tokens',
+        [['512 · base','49.59'],['512 · PR','60.95'],['32K · base','54.24'],['32K · PR','65.21']],1,
+        ft(953,'zihaomu'),['freePle'],
+        '每格为两次启动共六个请求的中位数，计时从首段文本开始。不同启动的波动很大，作者未将全部差异归因于补丁。',
+        'Median of six requests per cell across two launches, timed from first text. Large startup variation prevents attributing the difference to the patch alone.');
+      sample('freeMix','11-30','p4',ds4,'FreeToken · TP4 · hybrid MoE\nAIME 2024 · greedy · C=1',
+        [['#952','12.5'],['+ #967','14.9']],1,ft(967,'zhangnju'),['v4','freeDs'],
+        '取同次会话的单请求对照。跨启动基线范围为 7.1–12.9，补丁为 14.5–15.4 tok/s。',
+        'Same-session single-request pair. Across launches, the baseline ranged from 7.1 to 12.9 tok/s and the patch from 14.5 to 15.4.');
+      sample('freeRows','12-02','p4',ds4,'FreeToken · TP4 · FP8 GEMV\nAIME 2024 · greedy · C=1',
+        [['#952 + #967','15.0'],['+ #969','15.0']],1,ft(969,'zhangnju'),['freeMix','freeDs'],
+        '单路持平。四路合计从 32.2 到 46.6 tok/s。基线启动两次，补丁一次。与 #970 使用相同的基线，两个补丁分别测试。',
+        'One stream was unchanged. Four streams combined went from 32.2 to 46.6 tok/s. Two baseline launches and one patched launch. PRs #969 and #970 test separate patches against the same baseline.');
+      sample('freeDs','12-02','p4',ds4,'FreeToken · TP4 · FP8\nAIME 2024 · greedy · C=1',
+        [['#952 + #967','15.0'],['+ #970','23.5']],1,ft(970,'zhangnju'),['v4'],
+        '四张卡协作，单请求，三次启动各测四轮，取均值。作者还报告补丁分支中位数为 25.2 tok/s。','Four GPUs, one request. Mean across three launches with four trials each. The patched median was 25.2 tok/s.');
+      sample('freeQ4','12-04','p',qwen4,'FreeToken · NVFP4 · BF16 KV\nMTP off · disk PLE · 128 tokens',
+        [['1,952 · base','54.58'],['1,952 · GEMV','66.76'],['1,952 · +hc','67.94'],['1,952 · +fast','72.01'],['8,024 · base','54.19'],['8,024 · GEMV','66.23'],['8,024 · +hc','67.49'],['8,024 · +fast','71.47']],3,
+        ft(980,'zihaomu'),['freeQ4App','q4'],
+        '专家常驻显存，每格三个串行 GSM8K 请求的均值，无前缀缓存命中。作者指出，部分开关会改变贪心生成文本。',
+        'Resident experts. Mean of three serial GSM8K requests without prefix hits. The author notes changes to greedy output with some switches.');
+      sample('freePlace','12-04','p',qwen4,'FreeToken · NVFP4 · 643a9a1\nBF16 KV · disk PLE · 1,935 tokens',
+        [['512 slots · 128','42.0'],['512 slots · 1K','39.0'],['4,096 slots · 1K','52.0'],['Fused · 1K','54.5']],3,
+        ft(980,'zihaomu'),['freeQ4'],
+        '专用 R9700，标签为专家缓存槽数和预填块大小。只取生成列。','Dedicated R9700. Labels give expert cache slots and prefill chunk size. Rates come from the decode column.');
+      sample('freeBf16','12-09','p',qwen4,'FreeToken · NVFP4 · Triton GEMV\nBF16 KV · disk PLE · 128 tokens',
+        [['Hybrid 2K · main','3.81'],['Hybrid 2K · PR','18.88'],['Hybrid 8K · main','3.32'],['Hybrid 8K · PR','18.36'],
+         ['Fused 2K · main','3.83'],['Fused 2K · PR','19.88'],['Fused 8K · main','3.80'],['Fused 8K · PR','19.78']],5,
+        ft(1027,'zihaomu'),['freeQ4App','freePlace'],
+        '每格三个串行 GSM8K 请求，平均输入 1,952 或 8,024。补丁需手动开启。短测中两种模式与主分支的首选 token 分别匹配 54/64、57/64。',
+        'Three serial GSM8K prompts per cell, averaging 1,952 or 8,024 tokens. Opt-in backend. Top-1 agreement with main in a short check was 54/64 for hybrid and 57/64 for fused.');
+      sample('freeHybrid','12-14','p',qwen4,'FreeToken · NVFP4 · QSA sparse\nEPYC 9334 · 8 CPU threads · B=1',
+        [['Main · hybrid','33.88'],['Draft · adaptive','35.07'],['Main · offload','53.25']],1,ft(1057,'zihaomu'),['freeQ4'],
+        '草稿 PR，取批量为一的解码列。包含首 token 等待的输出吞吐见原文。','Draft PR. These are batch-one decode rates. The report also gives output throughput including the wait for the first token.');
+
+
+      // Additional tracker comparisons, including the single-request column of TP runs.
+      sample('vHip','05-30','x','Qwen3-30B-A3B-Instruct-2507','vLLM · W4A16 AWQ · 1× XTX\nEvalScope openqa · max_num_seqs=1',
+        [['Triton','82.84'],['HIP','102.01']],1,vllm(44075,'JartX'),['q3'],
+        '单卡 50 个请求，限制同时运行一个序列。原表另有 8 和 32 个序列的合计吞吐。','50 requests on one card, limited to one active sequence. Totals for 8 and 32 sequences are separate.',true);
+      const vAiter = vllm(28649,'xy7ra',5549791736,'issues');
+      sample('vR1','09-05','pp','DeepSeek-R1-Distill-Qwen-32B','vLLM · FP8 per tensor · TP2\n3f41d10 · eager · 256 tokens',
+        [['AITER off','29.1'],['AITER on','29.1']],0,vAiter,['r1','vAiterQ3'],
+        '评论中对比两种注意力路径。两组单请求读数相同。','The comment compares two attention paths. Both reported the same single-request rate.');
+      sample('vAiterQ3','09-05','pp','Qwen3-32B','vLLM · FP8 block 128×128 · TP2\n3f41d10 · eager · 256 tokens',
+        [['AITER off','25.8'],['AITER stock','26.0'],['AITER split-K fix','27.2']],1,vAiter,['q3','vR1'],
+        '保留正常输出的单路结果。作者标明强制矩阵内核但未修正 split-K 时输出乱码，这一项已排除。',
+        'Single-stream results with valid output. The tester reported corrupt text when forcing the matrix kernel without the split-K fix. That row is excluded.');
+      sample('vSeg','09-29','xx','Qwen3.8-27B','vLLM · W4A16 AutoRound · TP2\n4f20819329 · C=1',
+        [['ROCM_ATTN','10.15'],['Segmented','47.38']],1,vllm(59132,'big-yellow-duck'),['q38'],
+        '使用较早的独立分支，两组只更换注意力后端。图中为单流输出吞吐。','An earlier standalone build with only the attention backend changed. Rates are single-stream output throughput.',true);
+      for (const [number, series] of [
+        [72127, [['main',['132.5','132.0','132.5','131.1','132.4']],['#72127',['154.2','153.9','152.8','154.0','153.9']]]],
+        [72128, [['#72127',['153.5','154.2','151.2','150.1','152.0']],['no aux',['163.4','163.3','163.6','163.3','162.3']],['#72128',['203.0','202.6','202.9','191.9','202.5']]]],
+      ]) sample('vQuad'+number,'12-05','x4','Qwen3.5 35B-A3B','vLLM · AWQ W4 G32 · TP4\n#'+number+' · 32K · FP16 · 512 tokens',
+        series.flatMap(([name,rates]) => rates.map((value,i) => [name+' · '+(i+1),value])),series.length*5-5,
+        vllm(number,'JartX'),['q35'],
+        '四卡运行单请求，贪心生成，关闭前缀缓存。每组保留五轮原值。第二份 PR 重新测了基线，no aux 表示关闭辅助流。',
+        'One request on four cards, greedy, prefix caching disabled. Five trials per setting. The follow-up PR retested its baseline. The no aux control disables the auxiliary stream.');
+      const backendIssue = thread('ggml-org/llama.cpp',34688,'bobwei192-star',null,'issues');
+      sample('hipVk06','12-14','h','Qwen3-0.6B','llama.cpp · b12774 · Q8_0\nUbuntu 26.04 · 171527522',
+        [['HIP','98.9'],['Vulkan RADV','149.5']],1,backendIssue,['q3','hip17'],
+        '同一提交的两种容器，三轮中位数。预填速度分别为 249.1 和 116.1 tok/s，排序与解码不同。','Median of three runs in containers built from the same commit. Prefill was 249.1 and 116.1 tok/s respectively, reversing the decode order.');
+      sample('hip17','12-14','h','Qwen3-1.7B','llama.cpp · b12774 · Q8_0\nHIP · /v1/completions',
+        [['12 chars','94.8'],['3,173 chars','83.4'],['58 chars','94.4']],0,backendIssue,['q3','hipVk06'],
+        '同帖的独立 API 测试。三次运行取中位数，标签是提示字符数。','Separate API test from the same issue. Median of three trials. Labels refer to prompt characters.');
+
+      // Remaining packs from the M5 comparison. EXL3 2.25 is already in mayaM5xx.
+      for (const [id,pack,ctx,rates] of [
+        ['maya268','EXL3 2.68 bpw','1M',['45.7','42.1','41.0','45.8']],
+        ['mayaGSQ','GSQ-RCO IQ2_XS','512K',['60.9','55.8','54.8','52.5']],
+        ['mayaS','Maya-S IQ2_XXS','512K',['41.7','26.3','33.2','37.3']],
+        ['mayaXS2','Maya-XS v2 IQ1_S','512K',['80.7','95.9','90.1','66.2']],
+      ]) {
+        sample(id,'12-02','hxx',ds1017,'Project Maya · '+pack+'\nBOSGAME M5 · '+ctx+' · 8060S',
+          rates.map((value,i) => [['Maya bench','128K retrieval','480K retrieval','Code 130,048'][i],value]),0,
+          ['pepuscz · M5',pepus+'#L70-L87'],['mayaM5xx','v41'],
+          '按报告快照日期收录。关闭思考，输入无缓存。EXL3 取首次运行，GSQ 取三次加载中位数，Maya-S 与 XS 各加载一次。草稿接受率会因任务而变。',
+          'Dated to the report snapshot. Thinking off, no cached input. First run for EXL3, median of three loads for GSQ, one load each for Maya-S and XS. Draft acceptance varies by task.');
+        lineLinks[id] = [79,81,82,83].map((line) => pepus + '#L' + line);
+      }
+
+
       // A release and a later benchmark can have different authors and dates.
       const additionalSources = {
+        v4: [['DeepSeek · 0731', 'https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-0731']],
+        v41: [['DeepSeek · 1017', deepNews('1017')], ['DeepSeek · 1214', deepNews('1214')]],
+        ds4faTest: [['ds4fa v0.3', ds4fa[1]]],
+        freeOss: [['FreeToken · PR #136', ft(136, 'FreeToken')[1]]],
         gem4: [['AMD 首日支持公告', sources.gemma4]],
         fast13: [['AMD 技术文章', sources.fast]],
       };
       // Most readings share a report. When rows have stable permalinks, use those for the arrows.
       const readingSources = {
+        ...lineLinks,
         gem4Bench: [246, 247, 248, 249].map((line) => speeds + '#L' + line),
         inkling: [speeds + '#L324', speeds + '#L323'],
       };
       const sourceUrl = (entry, index) => readingSources[entry.id]?.[index] ?? entry.url;
+      const sourceRef = (entry, index) => {
+        const thread = sourceUrl(entry, index).match(/\/(?:pull|issues)\/(\d+)/);
+        return thread ? entry.ref.replace(/#\d+$/, '#' + thread[1]) : entry.ref;
+      };
     </script>
     <script>
       'use strict';
@@ -3644,6 +4204,10 @@
 
       // Dates, project identities, source URLs and measured values are shared across languages.
       const englishTerms = {
+        "原帖评论": "Comment",
+        "Issue 实测": "Issue report",
+        "PR 实测": "PR benchmark",
+        "多卡 / 多机": "Multi-device",
         "R1 蒸馏系列": "Distilled R1",
         "模型发布": "Model release",
         "LM Studio 跑 R1 蒸馏版": "Distilled R1 models in LM Studio",
@@ -4074,7 +4638,7 @@
         if (e.stats) Object.assign(zh, { config: e.config, stats: e.stats, comparisonTerms: e.comparisonTerms });
         const en = {
           title: term(e.title), label: term(e.label), category: term(e.category), ref: term(e.ref),
-          description: englishNotes[e.id] ?? e.description,
+          description: extraNotes[e.id] ?? englishNotes[e.id] ?? e.description,
         };
         if (e.stats) {
           en.config = term(e.config);
@@ -4118,6 +4682,7 @@
         introText = $('intro').textContent;
         timelineCaption = $('caption').textContent;
         deviceNames.all = displayName('全部硬件');
+        deviceNames.m = displayName('多卡 / 多机');
         const button = $('language');
         button.textContent = tr('English', '中文');
         button.lang = tr('en', 'zh-CN');
@@ -4126,7 +4691,7 @@
         updateFullscreenLabel();
       }
       applyLanguage(initialLanguage());
-      const deviceOrder = ['all', 'x', 'r', 'h', 'p'];
+      const deviceOrder = ['all', 'x', 'r', 'h', 'p', 'm'];
       entries.sort((a, b) => a.date.localeCompare(b.date));
       const byId = new Map(entries.map((e) => [e.id, e]));
       for (const e of entries) {
@@ -4156,11 +4721,13 @@
           .split('')
           .map((c) => deviceNames[c])
           .join(' · ');
+      const systemName = (e) => e.rig || deviceNames[e.row];
+      const metricName = (e) => e.outputRate ? tr('单路输出', 'Output rate') : tr('解码', 'Decode');
       const startOfMonth = (i) => `${2025 + Math.floor(i / 12)}.${String((i % 12) + 1).padStart(2, '0')}`;
       const stamp = (e) => e.date.replaceAll('-', '.');
       const short = (e) => {
         if (e.id === 'six') return $('comparisonTitle').textContent;
-        return e.stats ? deviceNames[e.row] + ' · ' + e.label + ' tok/s' : e.title;
+        return e.stats ? systemName(e) + ' · ' + e.label + ' tok/s' : e.title;
       };
       function chipArt(e) {
         const canvas = $('art'),
@@ -4423,7 +4990,7 @@
           const b = document.createElement('button');
           b.className = 'record';
           b.setAttribute('aria-current', e === selected);
-          b.innerHTML = `<time>${stamp(e).slice(5)}</time><span>${e.title}<small>${e.config.split('\n')[0]}</small><small>${e.stats[e.featured][0]}</small></span><b>${e.label}</b>`;
+          b.innerHTML = `<time>${stamp(e).slice(5)}</time><span>${e.title}<small>${e.rig ? e.rig + ' · ' : ''}${e.config.split('\n')[0]}</small><small>${e.stats[e.featured][0]}</small></span><b>${e.label}</b>`;
           b.onclick = () => {
             $('monthPicker').close();
             goTo(e);
@@ -4579,6 +5146,7 @@
           rail.className = 'rail';
           const name = row === 'h' ? 'AI Max+ 395' : deviceNames[row] || displayName(row);
           rail.innerHTML = `<div class="name">${name}</div><div class="track"></div>`;
+          if (row === 'Thinking Machines') rail.firstChild.classList.add('longName');
           group.lastChild.append(rail);
           const track = rail.lastChild;
           animateArrival(rail, arrivals.get(list[0].id));
@@ -4730,7 +5298,7 @@
         $('subject').textContent = e.title;
         $('chip').textContent =
           e.group === 'run'
-            ? 'AMD ' + deviceNames[e.row]
+            ? 'AMD ' + systemName(e)
             : e.group === 'model'
               ? e.row + tr('  /  模型', '  /  Model')
               : tr('软件  /  ', 'Software  /  ') + displayName(e.row);
@@ -4743,7 +5311,7 @@
         if (e.stats) {
           const max = Math.max(...e.stats.map((a) => +a[1]));
           values.innerHTML =
-            `<div class="valueHead"><span>${tr('生成速度', 'Decode speed')}</span><span>tok/s</span></div>` +
+            `<div class="valueHead"><span>${metricName(e)}</span><span>tok/s</span></div>` +
             e.stats
               .map(
                 ([key, value], i) =>
@@ -4772,6 +5340,13 @@
           button.setAttribute('aria-haspopup', 'dialog');
           button.innerHTML = `<span>${tr('查看模型实测', 'View benchmarks')} · ${readingCount(readingsFor(e.id).length)}</span><em>→</em>`;
           button.onclick = () => showModel(e.id);
+          links.append(button);
+        }
+        if (e.query) {
+          const button = document.createElement('button');
+          button.className = 'allReadings';
+          button.innerHTML = `<span>${tr('查看实测', 'Browse tests')} · ${e.query}</span><em>→</em>`;
+          button.onclick = () => openArchive(e.query);
           links.append(button);
         }
         const project = projectFor(e, reading);
@@ -4828,7 +5403,7 @@
           b.className = 'eventLine' + (e === selected ? ' active' : '');
           animateArrival(b, arrivals.get(e.id));
           const summary = e.id === 'six' ? tr('六引擎横测', 'Six engines compared') : e.group === 'eng' ? displayName(e.row) + ' · ' + e.category : e.category;
-          b.innerHTML = `<time>${stamp(e).slice(5)}</time><span><strong>${e.title}</strong><small>${e.stats ? deviceNames[e.row] + ' · ' : ''}${summary}</small></span><b>${e.stats ? e.label + ' tok/s' : e.group === 'model' ? tr('看实测', 'Tests') : ''}</b>`;
+          b.innerHTML = `<time>${stamp(e).slice(5)}</time><span><strong>${e.title}</strong><small>${e.stats ? systemName(e) + ' · ' : ''}${summary}</small></span><b>${e.stats ? e.label + ' tok/s' : e.group === 'model' ? tr('看实测', 'Tests') : ''}</b>`;
           if (e.group === 'model') b.setAttribute('aria-haspopup', 'dialog');
           b.onclick = () => openEvent(e);
           $('mobileList').append(withSource(b, e));
@@ -4904,6 +5479,7 @@
       }
       // 每站停留 5 秒。按硬件选用不同的讲解顺序。
       const tours = {
+        m: ['vDual','vDs4','mayaGfx','mayaXS','mayaM5x','mayaM5xx','vRoce','mayaDualDs'],
         all: ['lm', 'may', 'oss120', 'march26', 'trio', 'spark', 'hgGufo', 'six'],
         x: ['lm', 'may', 'oll11', 'lem', 'poly', 'assembly'],
         r: ['q3', 'oss', 'march26', 'aug26', 'loom', 'spark'],
@@ -4911,6 +5487,14 @@
         p: ['paitonSep', 'paiton27', 'strataFlash', 'tensor138', 'radCode', 'radianceDraft', 'saber300', 'paiton300', 'six'],
       };
       const englishStories = {
+        vDual: 'Two R9700s share a Qwen3.6 model. This issue tracks decode at different context depths.',
+        vDs4: 'Two gfx1151 devices run V4 Flash with the native MXFP4 path.',
+        mayaGfx: 'Two RX 7900 XTX cards run GLM while the 395 holds a pool of experts.',
+        mayaXS: 'Index tuning mainly improved prefill. Short decode changed from 81.9 to 82.5 tok/s.',
+        mayaM5x: 'One RX 7900 XTX works with the 8060S. The second run follows 60 seconds of idle time.',
+        mayaM5xx: 'The same model files on two cards, with a newer build. Cache warmth still matters.',
+        vRoce: 'Two 395 systems share Qwen4 over RoCE. Coding and storytelling give different rates.',
+        mayaDualDs: 'Two R9700s serve V4.1 Flash. The chart tracks one stream within a four-slot server.',
         "lm": "Start with the distilled R1 models. How large a model will fit in VRAM?",
         "q3": "Qwen3 launched in several sizes. Public results for 8B and 14B on this card followed.",
         "may": "The same 7900 XTX and Qwen3 weights delivered different speeds as the backend changed.",
@@ -4952,6 +5536,14 @@
         "assembly": "Hand-written RDNA 3 assembly also ran Qwen3 on the 7900 XTX via the Linux driver."
       };
       const stories = {
+        vDual: '两张 R9700 分担 Qwen3.6。原帖按上下文深度列出解码速度。',
+        vDs4: '两台 gfx1151 设备协作，用原生 MXFP4 路径运行 V4 Flash。',
+        mayaGfx: '两张 RX 7900 XTX 跑 GLM，395 的核显帮助保存专家。',
+        mayaXS: '索引优化主要加快预填，短解码从 81.9 提升至 82.5 tok/s。',
+        mayaM5x: '一张 RX 7900 XTX 配合 8060S，空闲 60 秒后再跑一次。',
+        mayaM5xx: '同一组模型文件换用两张卡和更新的构建，缓存状态依然影响结果。',
+        vRoce: '两台 395 通过 RoCE 一起跑 Qwen4。写代码和讲故事的速度不同。',
+        mayaDualDs: '双卡 R9700 运行 V4.1 Flash。服务有四个槽位，这里看单路读数。',
         lm: '从 R1 蒸馏版开始。显存能装下多大的模型，是第一道选择题。',
         q3: 'Qwen3 发布了多个尺寸。稍后，8B 与 14B 都有了这张卡上的公开读数。',
         may: '同一张 7900 XTX、同一份 Qwen3 权重，换一个后端，生成速度就变了。',
@@ -5106,6 +5698,11 @@
       // Match the measured model of each reading, independently of the timeline's related links.
       // In particular, the March report covers three releases. Flash-Next and 27B have separate releases.
       function releaseKey(name) {
+        if (name.startsWith(ds4)) return 'v4';
+        if (name.startsWith(ds41)) return 'v41';
+        if (name === glm) return 'glm53';
+        if (name === inkMini) return 'ink2';
+        if (name === hy4) return 'hy4';
         if (name.startsWith('DeepSeek-R1-Distill-')) return 'r1';
         if (name.startsWith('Gemma 3 ')) return 'gem3';
         if (name.startsWith('Gemma 4 ')) return 'gem4';
@@ -5128,7 +5725,10 @@
           const chinese = archiveFields(e.id, zh, index);
           const english = archiveFields(e.id, en, index);
           const search = [
-            stamp(e), deviceNames[e.row],
+            stamp(e), e.rig || deviceNames[e.row], e.rig && '多卡 多机 multi-device',
+            e.rig?.includes('395') || e.rig?.includes('gfx1151') ? 'Strix Halo 8060S gfx1151' : '',
+            e.rig?.includes('R9700') ? 'Radeon AI PRO R9700 gfx1201' : '',
+            e.outputRate ? '单路输出 output rate' : '解码 decode',
             e.row === 'h' || e.row === 's' ? 'Strix Halo gfx1151 8060S' : e.row === 'p' ? 'Radeon AI PRO R9700 gfx1201' : '',
             project && engineProjects[project],
             ...chinese.keywords, ...english.keywords,
@@ -5137,11 +5737,29 @@
         });
       });
       const readingsFor = (key) => readings.filter((item) => item.model === key);
+      // Keep a model available when its first benchmark on another device is added.
+      for (const { model, e } of readings) {
+        const release = byId.get(model);
+        const key = e.row === 's' ? 'h' : e.row;
+        if (release && !release.hardware.includes(key)) release.hardware += key;
+      }
 
+      const trackedEngines = new Set(entries.filter((e) => e.query).map((e) => e.query.toLowerCase()));
       function searchReadings(list, query, includeSource = false) {
-        const words = query.trim().toLowerCase().split(/\s+/);
-        return list.filter(({ e, project, search, notes }) => words.every((w) => {
+        const words = query.trim().toLowerCase()
+          .replace(/deepseek[ -]?v(4(?:\.1)?)/g, 'deepseek-v$1')
+          .replace(/project[- ]maya/g, 'maya')
+          .replace(/\b(pr|issue)#/g, '$1 #')
+          .split(/\s+/);
+        return list.filter(({ e, index, project, search, notes, en }) => words.every((w) => {
           if (w === 'rad') return project === 'RAD';
+          if (w === '395') return e.row === 'h' || !!e.rig?.includes('395');
+          if (w === 'pr' || w === 'issue') return sourceUrl(e, index).includes(w === 'pr' ? '/pull/' : '/issues/');
+          if (w === 'comment' || w === '评论') return sourceUrl(e, index).includes('#issuecomment-');
+          if (/^#\d+$/.test(w)) return sourceUrl(e, index).split('#')[0].endsWith('/' + w.slice(1));
+          if (trackedEngines.has(w)) {
+            return en.engine.toLowerCase().includes(w);
+          }
           if (search.includes(w)) return true;
           if (includeSource) return e.ref.toLowerCase().includes(w) || new URL(e.url).hostname.includes(w);
           // Numbers in background notes may refer to a different card or test.
@@ -5161,17 +5779,18 @@
         link.dataset.sourceId = e.id;
         link.target = '_blank';
         link.rel = 'noopener noreferrer';
-        const label = [tr('在新标签页打开原文', 'Open source in a new tab'), e.ref, stamp(e)];
+        const creditLine = sourceRef(e, index);
+        const label = [tr('在新标签页打开原文', 'Open source in a new tab'), creditLine, stamp(e)];
         if (e.stats && index !== undefined) {
           const { name, engine, task } = archiveFields(e.id, e, index);
-          label.push(name, engine, task, e.stats[index][1] + ' tok/s');
+          label.push(systemName(e), name, engine, task, metricName(e), e.stats[index][1] + ' tok/s');
         } else label.push(e.title);
-        link.title = e.ref + ' · ' + link.hostname;
+        link.title = creditLine + ' · ' + link.hostname;
         link.setAttribute('aria-label', label.join(' · '));
         if (showName) {
-          const [publisher, author] = e.ref.split(' · ');
+          const [publisher, author] = creditLine.split(' · ');
           const credit = publisher === 'GitHub' ? author : publisher;
-          const host = new URL(e.url).hostname.replace(/^www\./, '');
+          const host = /^(?:PR|Issue) #/.test(author) ? author : link.hostname.replace(/^www\./, '');
           link.innerHTML = `<span>${credit}<small>${host}</small></span><em aria-hidden="true">↗</em>`;
         } else link.textContent = '↗';
         return link;
@@ -5202,8 +5821,8 @@
       function renderReadings(target, list) {
         const modelView = target === $('modelResults');
         const headings = tr(
-          ['硬件 / 日期', '实测模型', '引擎与测试条件', '生成 tok/s', '原始出处'],
-          ['Hardware / date', 'Model tested', 'Engine and setup', 'Decode tok/s', 'Source'],
+          ['硬件 / 日期', '实测模型', '引擎与测试条件', '速度 tok/s', '原始出处'],
+          ['Hardware / date', 'Model tested', 'Engine and setup', 'Rate (tok/s)', 'Source'],
         );
         if (modelView) {
           headings[1] = tr('引擎 / 版本', 'Engine / version');
@@ -5217,14 +5836,15 @@
           const { name, engine, task } = item[language];
           const [engineName, ...options] = engine.split(' · ');
           const variant = name === $('modelName').textContent ? '' : name;
+          const metric = e.outputRate ? ' · ' + metricName(e) : '';
           const modelAndSetup = modelView
-            ? `<span>${engineName}<small>${variant || e.category}</small></span><span>${task}<small>${options.join(' · ')}</small></span>`
-            : `<span>${name}<small>${e.category}</small></span><span>${engine}<small>${task}</small></span>`;
+            ? `<span>${engineName}<small>${variant || e.category}${metric}</small></span><span>${task}<small>${options.join(' · ')}</small></span>`
+            : `<span>${name}<small>${e.category}${metric}</small></span><span>${engine}<small>${task}</small></span>`;
           const row = document.createElement('div');
           row.className = 'readingLine';
           const button = document.createElement('button');
           button.className = 'record';
-          button.innerHTML = `<span>${deviceNames[e.row]}<small>${stamp(e)}</small></span>
+          button.innerHTML = `<span>${systemName(e)}<small>${stamp(e)}</small></span>
             ${modelAndSetup}<b>${value}</b>`;
           if (modelView) {
             button.setAttribute('aria-expanded', 'false');
@@ -5245,7 +5865,9 @@
       function drawArchive() {
         const list = searchReadings(readings.filter(({ e }) => relevant(e)), $('query').value);
         renderReadings($('recordList'), list);
-        $('hits').textContent = readingCount(list.length);
+        const reports = new Set(list.map((item) => item.e.id)).size;
+        $('hits').textContent = tr(`${reports} 组`, `${reports} test${reports === 1 ? '' : 's'}`) + ' · ' + readingCount(list.length);
+        setUrlOption('q', $('query').value.trim() || null);
       }
       function drawModelReadings() {
         const hardware = $('modelDevice').value;
@@ -5262,6 +5884,18 @@
         $('modelBench').classList.toggle('many', list.length >= 7);
         $('modelName').textContent = model?.title ?? key;
         $('modelRelease').hidden = !model;
+        $('modelUpdates').replaceChildren();
+        if (key === 'v4' || key === 'v41') {
+          for (const [label, url] of additionalSources[key]) {
+            const a = document.createElement('a');
+            a.href = url;
+            a.rel = 'noopener noreferrer';
+            a.target = '_blank';
+            a.textContent = label.split(' · ')[1] + ' ↗';
+            a.setAttribute('aria-label', model.title + ' · ' + label);
+            $('modelUpdates').append(a);
+          }
+        }
         if (model) {
           $('modelRelease').href = model.url;
           $('modelRelease').textContent = stamp(model) + ' · ' + model.ref + ' ↗';
@@ -5317,6 +5951,7 @@
         closeSheet();
         activeView = view;
         const archive = view === 'archive';
+        if (!archive) setUrlOption('q', null);
         $('timelineTab').setAttribute('aria-pressed', !archive);
         $('archiveTab').setAttribute('aria-pressed', archive);
         $('timeline').hidden = archive;
@@ -5375,10 +6010,12 @@
       $('timeline').addEventListener('click', (e) => {
         if (e.target === $('timeline')) closeSheet();
       });
-      $('archiveTab').onclick = $('showBench').onclick = () => {
+      function openArchive(query) {
+        $('query').value = query;
         switchView('archive');
         window.scrollTo({ top: 0, behavior: 'instant' });
-      };
+      }
+      $('archiveTab').onclick = $('showBench').onclick = () => openArchive($('query').value);
       $('timelineTab').onclick = () => switchView('timeline');
       $('query').oninput = drawArchive;
       $('expand').hidden = !document.fullscreenEnabled;
@@ -5404,7 +6041,7 @@
           localStorage.setItem(preference, language);
         } catch { /* The page still works without storage. */ }
         setUrlOption('lang', language);
-        $('devices').firstElementChild.textContent = deviceNames.all;
+        deviceOrder.forEach((key, i) => $('devices').children[i].textContent = deviceLabel(key));
         lastShown = null;
         updateViewText();
         if (activeView === 'archive') drawArchive();
@@ -5448,8 +6085,10 @@
       showTourNote();
       drawTable();
       paint();
-      const requestedModel = new URL(location.href).searchParams.get('model');
+      const params = new URL(location.href).searchParams;
+      const requestedModel = params.get('model');
       if (requestedModel && readingsFor(requestedModel).length) showModel(requestedModel);
+      else if (params.get('q')) openArchive(params.get('q'));
     </script>
   </body>
 </html>
