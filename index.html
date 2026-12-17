@@ -919,6 +919,17 @@
       #values {
         margin: 15px 0 2px;
       }
+      #values:has(.valueRow:nth-child(10)) {
+        max-height: clamp(160px, 35dvh, 440px);
+        overflow-y: auto;
+        scrollbar-width: thin;
+        scrollbar-color: #a6b5ae #1c211f;
+      }
+      #values:has(.valueRow:nth-child(10)) .valueHead {
+        position: sticky;
+        top: 0;
+        background: #1c211f;
+      }
       .valueHead {
         display: flex;
         justify-content: space-between;
@@ -1565,6 +1576,24 @@
       }
       #monthPicker h2 {
         font-size: 20px;
+      }
+      #monthFilter {
+        position: sticky;
+        top: 0;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: var(--page);
+        padding: 6px 0 10px;
+      }
+      #monthFilter input {
+        flex: 1;
+        min-width: 0;
+      }
+      #monthCount {
+        color: var(--light);
+        font-size: 13px;
+        font-variant-numeric: tabular-nums;
       }
       #monthPicker button.record {
         display: grid;
@@ -2297,6 +2326,11 @@
       <button class="close" aria-label="关闭列表" data-en-aria-label="Close list" onclick="this.closest('dialog').close()">×</button>
       <h2 id="monthTitle"></h2>
       <p data-en="Select a test for its setup and all readings. The right side shows the featured speed in tok/s. Use ↗ for the source.">点击记录查看测试条件和全部读数。右侧显示代表值（tok/s），点 ↗ 打开原文。</p>
+      <div id="monthFilter" hidden>
+        <input type="search" class="search" id="monthQuery" placeholder="在本月查模型、引擎或来源" data-en-placeholder="Filter by model, engine or source"
+          aria-label="筛选本月实测" data-en-aria-label="Filter this month’s tests">
+        <span id="monthCount" role="status"></span>
+      </div>
       <div id="monthRuns"></div>
     </dialog>
     <dialog id="profile" aria-labelledby="profileTitle">
@@ -3707,7 +3741,7 @@
       const rigs = {
         xx: '2× RX 7900 XTX', x4: '4× RX 7900 XTX', pp: '2× R9700', p4: '4× R9700',
         hx: '395 + RX 7900 XTX', hxx: '395 + 2× RX 7900 XTX', hpp: '395 + 2× R9700',
-        hh: '2× Max+ 395', s2: '2× gfx1151', s4: '4× gfx1151',
+        hh: '2× Max+ 395', hhh: '3× Max+ 395', s2: '2× gfx1151', s4: '4× gfx1151',
       };
       // A measured output rate including prefill is displayed with a separate label.
       function sample(id, date, hardware, model, setup, stats, featured, source, related, zh, en, outputRate = false) {
@@ -3772,7 +3806,6 @@
       milestone('osmosApp', '12-17', '395 社区', 'libosmos', 'h', 'libosmos · 395 · NVMe',
         ['mrsirg97-rgb · libosmos', osmos + '#L136-L177'], ['osmos1214', 'osmosQ4'], '在 128 GB 的 395 上，作者按权重包和并发数报告纯解码速度。这里使用固定仓库快照的日期。',
         'The project reports decode rates by pack and concurrency on a 128 GB 395. Dated to the pinned repository snapshot.', 'libosmos');
-
 
       // DeepSeek on one 395. The synthetic counting ceiling stays out of the code rows.
       sample('ds4faTest', '07-24', 'h', ds4, 'ds4fa · ROCmFPX · ROCm 7.2.4\n8,192 · T=0 · Radeon 2.9 GHz',
@@ -3855,7 +3888,6 @@
       sample('mayaDualDs', '12-13', 'pp', ds1017, 'Project Maya 1.2.13 · Maya-S\n512K · EPYC 74F3 · DSpark · TP2',
         [['Base','46.81'],['DMA + DSpark VRAM','49.12']], 1, maya(1708,'eiknarf88'), ['mayaVmDs'],
         '热机单流。另测四路合计吞吐为 54.65 和 57.37 tok/s。', 'Warm single stream. The separate four-stream totals were 54.65 and 57.37 tok/s.');
-
 
       // The first run and the repeat 60 seconds later are distinct observations.
       const lineLinks = {};
@@ -3948,7 +3980,6 @@
           'Dated to the report snapshot. Single-stream columns of the pure decode table. AR is plain decoding and Draft is speculative decoding. Multi-stream totals are excluded.');
         lineLinks[id] = rows.flatMap(([n]) => [osmos+'#L'+n,osmos+'#L'+n]);
       }
-
 
       // vLLM upstream and the Strix Halo toolbox.
       sample('vDual','05-19','pp','Qwen3.6-27B','vLLM · ROCm Unified AITER · FP8\nTP2 · MTP-3 · tg32',
@@ -4046,7 +4077,6 @@
         '单请求，关闭前缀缓存。原文分列首 token 等待和解码，这里取解码列。数字为输入和输出长度。',
         'One request with radix cache disabled. The table separates first-token latency from decode. Labels give input/output lengths.');
 
-
       // FreeToken: retain regressions and placement controls, not just the fastest switches.
       sample('freeWin','08-23','r','gpt-oss-20b','FreeToken · ROCm · Windows\nMoE offload · 768 slots · graphs off',
         [['256 · 1 ≈','16.1'],['256 · 2 ≈','23.1']],0,ft(82,'Castoff995',5387743907,'issues'),['freeApp','oss'],
@@ -4128,7 +4158,6 @@
         [['Main · hybrid','33.88'],['Draft · adaptive','35.07'],['Main · offload','53.25']],1,ft(1057,'zihaomu'),['freeQ4'],
         '草稿 PR，取批量为一的解码列。包含首 token 等待的输出吞吐见原文。','Draft PR. These are batch-one decode rates. The report also gives output throughput including the wait for the first token.');
 
-
       // Additional tracker comparisons, including the single-request column of TP runs.
       sample('vHip','05-30','x','Qwen3-30B-A3B-Instruct-2507','vLLM · W4A16 AWQ · 1× XTX\nEvalScope openqa · max_num_seqs=1',
         [['Triton','82.84'],['HIP','102.01']],1,vllm(44075,'JartX'),['q3'],
@@ -4176,6 +4205,445 @@
       }
 
 
+      // Keep page-level context on the timeline and point each speed to the precise source row.
+      const line = (file, start, end = start) => file + '#L' + start + (end === start ? '' : '-L' + end);
+      const zipRates = (labels, values) => labels.map((label, i) => [label, values[i]]);
+      const lineRange = (start, count) => Array.from({length: count}, (_, i) => start + i);
+      function tableSample(id, date, device, model, setup, stats, featured, file, lines, ref, related, zh, en,
+        category = '社区实测', outputRate = false) {
+        const first = Math.min(...lines), last = Math.max(...lines);
+        sample(id, date, device, model, setup, stats, featured, [ref, line(file, first, last), category], related, zh, en, outputRate);
+        lineLinks[id] = lines.map((n) => line(file, n));
+      }
+
+      // One point per successful CSV record, with its UTC date and the original precision.
+      // 0K is the author's first bucket. The 10K Mistral row is marked degenerate_response.
+      const blueContext = report('bluepaun/amd-strix-halo-context-bench', '55abbce5f3897a52002522fa2dda82bf087f2b87', 'benchmark_results.csv');
+      for (const [id, day, model, quant, start, buckets, speeds] of [
+        ['blue0d21', '03-21', 'DeepSeek-R1-Llama-70B', 'Q4_K_XL', 2, [0],
+          ['5.062']],
+        ['blue1d21', '03-21', 'DeepSeek-R1-Llama-70B', 'Q8_0', 3, [0],
+          ['3.028']],
+        ['blue2d21', '03-21', 'EXAONE-4.0-32B', 'Q8_0', 4, [0],
+          ['6.630']],
+        ['blue3d21', '03-21', 'gpt-oss-120b', 'F16', 5, [0, 1, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 127],
+          ['37.455', '37.072', '34.077', '31.331', '29.107', '27.062', '25.832', '23.864', '22.563', '21.375', '20.298', '19.340', '18.467', '17.661', '17.144']],
+        ['blue4d21', '03-21', 'gpt-oss-120b', 'UD-Q8_K_XL', 20, [0, 1, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 127],
+          ['45.876', '45.259', '40.895', '37.047', '33.874', '31.230', '28.973', '27.042', '25.373', '23.885', '22.551', '21.386', '20.319', '19.349', '18.731']],
+        ['blue5d21', '03-21', 'Llama 4 Scout 17B-16E', 'UD-Q4_K_XL', 35, [0, 1, 10, 20, 30, 40, 50],
+          ['19.566', '18.909', '14.656', '13.198', '11.809', '10.402', '9.252']],
+        ['blue6d21', '03-21', 'Mistral-Small-4-119B', 'UD-Q4_K_XL', 42, [0, 1, 20],
+          ['34.455', '28.499', '8.624']],
+        ['blue7d21', '03-21', 'Nemotron-3-Super-120B-A12B', 'UD-Q4_K_XL', 46, [0, 1, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200, 210, 220, 230, 240, 250, 255],
+          ['16.219', '16.206', '16.080', '15.967', '15.837', '15.711', '15.599', '15.486', '15.369', '15.230', '15.141', '15.016', '14.907', '14.817', '14.691', '14.598', '14.493', '14.387', '14.287', '14.187', '14.094', '13.987', '13.906', '13.805', '13.709', '13.632', '13.539', '13.486']],
+        ['blue8d21', '03-21', 'OmniCoder-9B', 'BF16', 74, [0, 1, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110],
+          ['11.919', '11.892', '11.699', '11.493', '11.291', '11.097', '10.904', '10.720', '10.544', '10.372', '10.209', '10.051', '9.895']],
+        ['blue9d21', '03-21', 'Qwen3.5 122B-A10B', 'UD-Q4_K_XL', 87, [0, 1, 10, 20, 30, 40, 50, 60, 70, 80, 90],
+          ['20.718', '20.614', '19.795', '18.977', '18.238', '17.545', '16.919', '16.343', '15.814', '15.319', '14.850']],
+        ['blue9d22', '03-22', 'Qwen3.5 122B-A10B', 'UD-Q4_K_XL', 98, [100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200, 210, 220, 230, 240, 250],
+          ['14.402', '13.972', '13.593', '13.204', '12.846', '12.500', '12.184', '11.878', '11.582', '11.314', '11.054', '10.799', '10.564', '10.336', '10.120', '9.909']],
+        ['blue10d22', '03-22', 'Qwen3.5 27B Claude-4.6-Opus-Reasoning-Distilled-v2', 'Q8_0', 114, [0],
+          ['7.713']],
+        ['blue11d22', '03-22', 'Qwen3.5 27B', 'UD-Q8_K_XL', 115, [0],
+          ['6.478']],
+        ['blue12d22', '03-22', 'Qwen3.5 397B-A17B', 'UD-IQ1_M', 116, [0, 1, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150],
+          ['16.106', '16.087', '15.494', '14.885', '14.342', '13.854', '13.386', '12.945', '12.530', '12.144', '11.785', '11.441', '11.116', '10.815', '10.524', '10.245', '9.979']],
+        ['blue13d22', '03-22', 'Qwen3-Coder-Next', 'UD-IQ1_S', 133, [0, 1, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200, 210, 220, 230, 240, 250, 255],
+          ['55.042', '54.530', '50.798', '47.757', '45.144', '42.814', '40.656', '38.724', '36.986', '35.300', '34.024', '32.618', '31.373', '30.147', '29.134', '28.123', '27.109', '26.359', '25.514', '24.725', '24.027', '23.339', '22.643', '22.045', '21.490', '20.511', '20.406', '20.139']],
+        ['blue14d22', '03-22', 'Qwen3-Coder-Next', 'UD-Q4_K_XL', 161, [0, 1, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200, 210, 220, 230, 240, 250, 255],
+          ['41.460', '41.156', '39.175', '37.305', '35.576', '34.068', '32.605', '31.279', '30.105', '28.986', '27.935', '26.973', '25.979', '25.215', '24.476', '23.506', '22.999', '22.346', '21.720', '21.151', '20.588', '20.080', '19.545', '19.104', '18.617', '18.185', '17.783', '17.573']],
+        ['blue15d22', '03-22', 'Qwen3-Coder-Next', 'UD-Q8_K_XL', 189, [0, 1, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200, 210, 220, 230, 240, 250, 255],
+          ['36.809', '36.557', '35.006', '33.492', '32.157', '30.909', '29.730', '28.638', '27.641', '26.712', '25.851', '25.043', '24.289', '23.547', '22.899', '22.272', '21.696', '21.119', '20.561', '20.063', '19.591', '19.125', '18.686', '18.278', '17.885', '17.485', '17.141', '16.951']],
+      ]) {
+        const lines = lineRange(start, buckets.length).map((n) => n >= 44 && start < 44 ? n + 1 : n);
+        tableSample(id, day, 'h', model, 'llama.cpp · ' + quant + '\nROCm 7.2 · 128 GB · n_predict=128',
+          zipRates(buckets.map((k) => k + 'K'), speeds), 0, blueContext, lines, 'bluepaun · CSV', [],
+          '标签为作者的上下文档位，1K 为 1,024 token。关闭提示缓存，温度 0。取服务器返回的生成速度。低于 10 tok/s 时停止，未填补缺失值。',
+          'Source context buckets, 1K = 1,024 tokens. No prompt cache, temperature 0. Server-reported generation speed. The sweep stops below 10 tok/s. Missing results are omitted.');
+      }
+
+      const frontier = report('thefrontierlab/post2-bench', '91683e74818a2f04c1b5b25e36a65be8a5648b64', 'summary.csv');
+      for (const [id, model, backend, cache, first, values] of [
+        ['front0', 'Qwen3.6-35B-A3B', 'ROCm 6.4.4', 'f16', 2, ['42.94', '43.71', '42.08', '40.56']],
+        ['front1', 'Qwen3.6-35B-A3B', 'ROCm 6.4.4', 'q8_0', 6, ['35.57', '42.21', '43.06', '28.21']],
+        ['front2', 'Gemma 4 31B IT', 'Vulkan RADV', 'f16', 10, ['6.12', '6.31', '6.42', '5.98']],
+        ['front3', 'Qwen3.6-35B-A3B', 'Vulkan RADV', 'f16', 14, ['54.12', '55.47', '55.63', '52.00']],
+      ]) {
+        const quant = model.startsWith('Gemma') ? 'Q8_0' : 'UD-Q5_K_XL';
+        tableSample(id, '05-14', 'h', model, 'llama.cpp · ' + backend + '\n' + quant + ' · K=' + cache + ' · 256 tokens',
+          zipRates(['31','461','3,799','11,205'], [values[2], values[1], values[0], values[3]]), 1,
+          frontier, [first + 2, first + 1, first, first + 3], 'thefrontierlab · CSV', [],
+          '5 月 13–14 日。按提示 token 数排列。每项取作者汇总的四次有效生成均值。Gemma 的 ROCm 测试失败，未计入。',
+          'May 13–14. Sorted by prompt tokens. Each published mean covers four valid generations. Failed ROCm tests for Gemma are excluded.');
+      }
+
+      const flowBench = (path) => report('rolandpascua-cloud/strix-halo-ai-benchmarks', '3b2f501e082cb87fee76cb3dcad27d0c9f0806de', 'benchmarks/' + path);
+      const flowL512M = flowBench('lemonade-512mb/Z13-Lemonade-Benchmark-512M.md');
+      const flowL96G = flowBench('lemonade-96gb/Z13-Lemonade-Benchmark-96G.md');
+      const flowV512M = flowBench('vllm-512mb/Z13-vLLM-Benchmark-512M.md');
+      const flowV96G = flowBench('vllm-96gb/Z13-vLLM-Benchmark-96G.md');
+      milestone('z13App','05-16','vLLM','Z13','h','vLLM · ROG Flow Z13',
+        ['Roland Pascua · Z13',line(flowV512M,8,53)],['z13V46','z13V53'],
+        'Roland Pascua 在 395 上使用 TheRock 容器测试八个模型。以客户端总耗时计算单路输出速率。',
+        'Roland Pascua tested eight models in a TheRock container on the 395. Single-stream output rates include the full client request time.', 'vLLM');
+      for (const [model, oldLine, oldSpeed, newLine, newSpeed] of [
+        ['LFM2-1.2B', 60, '183.5', 81, '224.7'],
+        ['Qwen3.5 0.8B', 59, '191.6', 82, '215.2'],
+        ['LFM2-8B-A1B', 61, '153.6', 83, '155.1'],
+        ['Qwen3.5 2B', 63, '101.3', 84, '119.8'],
+        ['granite-4.0-h-tiny', 62, '104.8', 85, '111.0'],
+        ['LFM2-24B-A2B', 64, '93.7', 86, '104.6'],
+        ['Qwen2.5-VL-3B-Instruct', 65, '78.8', 87, '91.1'],
+        ['Qwen2.5-Omni-3B', 68, '75.6', 88, '90.4'],
+        ['Bonsai-8B', 69, '74.9', 89, '89.7'],
+        ['SmolLM3-3B', 67, '75.8', 90, '87.8'],
+        ['Llama-3.2-3B-Instruct', 70, '72.9', 91, '85.1'],
+        ['Qwen3-30B-A3B', 66, '76.3', 92, '83.3'],
+        ['Qwen3-Coder-30B-A3B-Instruct', 71, '72.3', 93, '78.8'],
+        ['Ministral-3-3B-Instruct-2512', 75, '63.8', 94, '75.9'],
+        ['Qwen3-4B', 72, '68.0', 95, '75.0'],
+        ['Phi-4-mini-instruct', 73, '67.6', 96, '72.8'],
+        ['gpt-oss-20b', 74, '66.1', 97, '70.0'],
+        ['Qwen3-VL-4B-Instruct', 76, '60.8', 98, '66.7'],
+        ['Gemma 3 4B IT', 77, '57.5', 99, '63.9'],
+        ['Nemotron-3-Nano-30B-A3B', 78, '56.2', 100, '62.3'],
+        ['GLM-4.7-Flash', 79, '54.3', 101, '60.7'],
+        ['Qwen3.5 35B-A3B', 80, '49.5', 102, '53.1'],
+        ['Qwen3-Next-80B-A3B-Instruct', 82, '47.7', 103, '51.5'],
+        ['gpt-oss-120b', 81, '47.9', 104, '49.8'],
+        ['Gemma 4 26B A4B IT', 83, '43.6', 105, '46.7'],
+        ['Qwen3-Coder-Next', 84, '39.6', 106, '43.4'],
+        ['Qwen2.5-Omni-7B', 87, '38.3', 107, '41.3'],
+        ['Qwen2.5-VL-7B-Instruct', 85, '39.4', 108, '41.1'],
+        ['DeepSeek-Qwen3-8B', 86, '38.5', 109, '39.5'],
+        ['Qwen3-VL-8B-Instruct', 88, '38.1', 110, '39.2'],
+        ['Qwen3.5 9B', 89, '31.2', 111, '33.2'],
+        ['GLM-4.5-Air-UD-Q4K-XL', 90, '23.0', 112, '24.1'],
+        ['Qwen3.5 122B-A10B', 91, '20.8', 113, '21.6'],
+        ['Devstral-Small-2507', 92, '14.0', 114, '14.5'],
+        ['Qwen3.6-27B', 93, '11.4', 115, '11.6'],
+        ['Qwen3.5 27B', 94, '11.3', 116, '11.5'],
+        ['Qwen2.5-Coder-32B-Instruct', 95, '10.5', 117, '10.9'],
+        ['Gemma 4 31B IT', 96, '9.9', 118, '10.6'],
+      ]) {
+        for (const [day, file, row, speed, setting] of [
+          ['05-15', flowL512M, oldLine, oldSpeed, '512 MB'],
+          ['05-16', flowL96G, newLine, newSpeed, '96 GB + TTM'],
+        ]) {
+          const quant = model === 'gpt-oss-20b' ? 'MXFP4' : model === 'gpt-oss-120b' ? 'MXFP' : 'GGUF';
+          tableSample('z13L' + day.slice(-2) + 'r' + row, day, 'h', model,
+            'Lemonade 10.4.0 · llama.cpp · ' + quant + '\nROG Flow Z13 · UMA ' + setting,
+            [[setting, speed]], 0, file, [row], 'Roland Pascua · Z13', [],
+            '128 GB 机器，统一提示，温度 0，最多生成 256 token。预热一次，取三次服务端生成速度中位数。96 GB 档也改了内核参数，无法隔离显存设置的影响。',
+            '128 GB system. Fixed prompt at temperature 0, up to 256 tokens. Median of three server-side generation runs after one warm-up. Kernel settings also changed at 96 GB.');
+        }
+      }
+      for (const [model, mode, row, value] of [
+        ['LFM2-1.2B', '512M', 46, '76.6'],
+        ['Qwen3.5 0.8B', '512M', 47, '71.2'],
+        ['Qwen3.5 2B', '512M', 48, '44.6'],
+        ['Ministral-3-3B-BF16', '512M', 49, '31.1'],
+        ['granite-4.0-h-tiny', '512M', 50, '30.6'],
+        ['LFM2-8B-A1B', '512M', 51, '23.0'],
+        ['gpt-oss-20b', '512M', 52, '11.1'],
+        ['gpt-oss-120b', '512M', 53, '7.5'],
+        ['Qwen3.5 4B', '96G', 27, '24.3'],
+        ['Qwen3.5 9B', '96G', 28, '12.2'],
+      ]) {
+        const base = mode === '512M';
+        const setting = base ? '512 MB' : '96 GB';
+        tableSample('z13V' + row, '05-16', 'h', model, (base ? 'vLLM 0.19.2rc1 · TheRock' : 'vLLM 0.20.1 · Lemonade') + '\nROG Flow Z13 · UMA ' + setting,
+          [[setting, value]], 0, base ? flowV512M : flowV96G, [row], 'Roland Pascua · Z13', [],
+          '客户端以输出 token 数除以完整请求时间，含首 token 等待。单路，预热一次后取三次中位数。',
+          'Client output tokens divided by total request time including first-token wait. Single request, median of three runs after one warm-up.', '社区实测', true);
+      }
+
+      const strixPerf = report('asf0/libstrix', '14ddd600cf557aafcac67d43f32321255849be1f', 'docs/performance.md');
+      milestone('libstrixApp','12-14','vLLM','libstrix','h','vLLM · libstrix · gfx1151',
+        ['asf0 · libstrix', line(strixPerf,15,37)], ['libDepth50','libServe50'],
+        '项目测了 25 种配置。不同深度的纯解码与服务端的单路输出分开标注。报告只给出了 128 GB Strix Halo 平台。',
+        'The 25 configurations separate decode at fixed depths from single-stream service rates. The report identifies a 128 GB Strix Halo APU.', 'libstrix');
+      // Each entry has three profile speeds and, when available, two one-client service rates.
+      for (const [n, model, format, profile, servedLine, served] of [
+        [39, 'Qwen3.6-35B-A3B', 'default', ['34.2', '32.6', '31.1'], 76, ['32.2', '47.2']],
+        [40, 'Qwen3.6-35B-A3B', 'FP8', ['53.3', '49.1', '45.0'], 77, ['52.2', '94.6']],
+        [41, 'MiniCPM-V-4.7', 'FP8', ['42.3', '39.6', '37.5'], 78, ['40.1', '68.8']],
+        [42, 'Qwen3.8-27B', 'default', ['4.5', '4.4', '4.3'], 79, ['4.4', '13.7']],
+        [43, 'Qwen3.8-27B', 'INT8', ['7.9', '7.6', '7.3'], 80, ['7.8', '21.7']],
+        [44, 'Qwen3.8-27B', 'AWQ INT4', ['14.5', '13.7', '12.9'], 81, ['14.5', '44.5']],
+        [45, 'Qwen3.8-27B', 'FP8', ['8.3', '8.0', '7.7'], 82, ['8.3', '31.0']],
+        [46, 'Qwen3.8-Flash-Next', 'AWQ', ['29.8', '31.2', '30.9'], 83, ['20.6', '39.9']],
+        [47, 'Qwen4-35B-A3B', 'default', ['40.1', '39.1', '39.1'], 84, ['34.3', '49.6']],
+        [48, 'Qwen4-35B-A3B', 'Strix-W8', ['50.0', '49.4', '49.0'], 85, ['48.7', '71.6']],
+        [49, 'Qwen4-35B-A3B', 'Strix-Mixed16', ['53.6', '52.9', '52.5'], 86, ['52.3', '78.2']],
+        [50, 'Qwen4-35B-A3B', 'Strix-W4-G16', ['55.3', '54.7', '54.2'], 87, ['53.9', '80.2']],
+        [51, 'Qwen4-35B-A3B', 'FP8', ['51.7', '51.1', '50.6'], 88, ['50.4', '73.1']],
+        [52, 'LFM2.5-24B-A2B', 'default', ['39.7', '37.3', '35.1']],
+        [53, 'LFM2.5-24B-A2B', 'FP8', ['55.2', '50.7', '46.9'], 89, ['51.9', '68.0']],
+        [54, 'Muse-Glimmer-30B', 'FP8', ['8.3', '8.2', '8.2'], 90, ['7.9', '32.6']],
+        [55, 'Flint', 'FP8', ['65.9', '57.7', '51.4'], 91, ['60.5', '72.6']],
+        [56, 'Inkling-2-Mini', 'default', ['48.9', '43.6', '39.2'], 92, ['48.2', '74.2']],
+        [57, 'Gemma 4 26B A4B', 'default', ['26.8', '25.8', '24.8'], 93, ['26.6', '52.3']],
+        [58, 'Gemma 4 26B A4B', 'AWQ', ['38.7', '36.6', '34.6'], 94, ['38.6', '82.2']],
+        [59, 'Gemma 4 26B A4B', 'FP8', ['40.4', '38.2', '36.1'], 95, ['40.0', '80.4']],
+        [60, 'Gemma 4 31B', 'default', ['3.8', '3.7', '3.6'], 96, ['3.7', '10.2']],
+        [61, 'Gemma 4 31B', 'FP8', ['6.9', '6.6', '6.3'], 97, ['6.5', '16.4']],
+        [62, 'Gemma 4 31B', 'QAT W4A16', ['11.0', '10.2', '9.5'], 98, ['9.9', '15.9']],
+        [63, 'Raon-1-mini', 'default', ['47.9', '45.3', '43.0'], 99, ['47.2', '70.0']],
+      ]) {
+        const base = 'vLLM 0.35 · libstrix · ' + format;
+        const npu = ['Qwen3.8-27B', flashNext, qwen4].includes(model) ? ' · NPU prefill' : '';
+        const intro = 'asf0 · libstrix';
+        tableSample('libDepth'+n,'12-14','s',model,base+'\n128 steps · 128 GB'+npu,
+          zipRates(['2K','32K','64K'],profile),0,strixPerf,[n,n,n],intro,['libstrixApp'],
+          '每个深度使用新实例和随机 token，禁用前缀缓存。2K、32K 各取两次中较快的一次。按项目性能表更新日期收录。',
+          'Random tokens in a fresh instance per depth. Prefix cache off. Faster of two runs at 2K and 32K. Dated to the performance report update.', '项目自测');
+        if (served) tableSample('libServe'+n,'12-14','s',model,base+'\nspec_equiv · 8 × 256 · C=1',
+          zipRates(['No draft','Draft'],served),1,strixPerf,[servedLine,servedLine],intro,['libDepth'+n,'libstrixApp'],
+          '串行发送八条代码提示，贪心生成。按脚本的总耗时计算输出速率，包括首 token 等待。四路、八路吞吐未计入。',
+          'Eight sequential coding prompts with greedy sampling. Output per elapsed second includes first-token wait. Four- and eight-client totals are excluded.', '项目自测', true);
+      }
+
+      const a9 = report('GEEKOMOfficial/geekom-a9-mega-local-llm-benchmarks', '51edad66b7050b432d4c883fd0f96446224fb64a', 'docs/A9-Mega-395/');
+      const a9Csv = a9 + 'test-records.csv';
+      milestone('q38rocmApp','10-13','395 社区','q38rocm','h','q38rocm · Qwen3.8-27B',
+        ['GEEKOM · q38rocm',line(a9Csv,32,38)],['a927','q38'],
+        'A9 Mega 395 使用 FP4-FAST 和 MTP-4，输入从 128 到 256K。日期取 CSV 更新日。',
+        'A9 Mega 395 with FP4-FAST and MTP-4, from 128 to 256K input tokens. Dated to the CSV snapshot.', 'q38rocm');
+      for (const [id, model, engine, rig, first, labels, rates] of [
+        ['a9Q', 'Qwen3.8-Flash-Next', 'llama.cpp · UD-Q4_K_XL · MTP-2', 'h', 2, ['128', '8K', '16K', '32K', '64K', '128K'], ['32.43', '28.48', '25.88', '23.58', '18.06', '15.45']],
+        ['a9Q2', 'Qwen3.8-Flash-Next', 'llama.cpp · UD-Q4_K_XL · MTP-2', 'hh', 8, ['128', '8K', '16K', '32K', '128K', '256K'], ['34.27', '30.66', '27.78', '27.9', '15.16', '10.5']],
+        ['a9D', 'DeepSeek-V4-Flash 0731', 'llama.cpp · UD-Q2_K_XL · AR', 'h', 14, ['128', '8K', '32K', '64K', '128K', '256K'], ['14.71', '14.65', '12.87', '11.61', '9.71', '7.16']],
+        ['a9D2', 'DeepSeek-V4-Flash 0731', 'llama.cpp · UD-Q2_K_XL · AR', 'hh', 20, ['128', '8K', '32K', '64K', '128K', '256K'], ['14.21', '13.74', '12.48', '11.06', '9.09', '7.21']],
+        ['a9D3', 'DeepSeek-V4-Flash 0731', 'llama.cpp · UD-Q2_K_XL · AR', 'hhh', 26, ['128', '8K', '32K', '64K', '128K', '256K'], ['13.4', '12.94', '11.75', '10.37', '8.97', '7.06']],
+        ['a927', 'Qwen3.8-27B', 'q38rocm · FP4-FAST · MTP-4', 'h', 32, ['128', '8K', '16K', '32K', '64K', '128K', '256K'], ['31.29', '25.43', '24.51', '20.28', '15.42', '8.95', '6.06']],
+      ]) {
+        tableSample(id,'10-13',rig,model,engine+'\nGEEKOM A9 Mega · '+(rig === 'h' ? '128 GB' : 'Cascade'),
+          zipRates(labels,rates),0,a9Csv,lineRange(first,rates.length),'GEEKOM · A9 Mega',[],
+          '按 395 的 CSV 快照日期收录。标签为输入长度，各次输出长度不同。两台和三台串联的读数单独归类。',
+          'Dated to the 395 CSV snapshot. Labels show input lengths. Output lengths vary. Two- and three-node cascades are separate configurations.', '项目自测');
+      }
+      const dwarfFile = a9 + 'benchmarks/deepseek-v4-flash-dwarfstar.md';
+      milestone('dwarfApp','11-13','社区引擎','DwarfStar','m','DwarfStar · ds4 · 2× 395',
+        ['GEEKOM · DwarfStar',line(dwarfFile,1,25)],['a9Dwarf','a9D2'],
+        '两台 A9 Mega 395 配合运行 V4 Flash。DwarfStar 的 IQ2 与 llama.cpp 的 UD-Q2_K_XL 权重不同。',
+        'Two A9 Mega 395 systems running V4 Flash. DwarfStar uses IQ2 weights, while the llama.cpp deployment uses UD-Q2_K_XL.', 'DwarfStar');
+      tableSample('a9Dwarf','11-13','hh',ds4,'DwarfStar · ds4 · IQ2\nGEEKOM A9 Mega · ROCm · 256000',
+        zipRates(['8K','16K','32K','64K','128K'],['13.44','13.25','12.72','11.62','10.10']),0,
+        dwarfFile,[51,60,69,78,87],'GEEKOM · A9 Mega',['dwarfApp','a9D2'],
+        '两台 395 流水并行，第一台负责第 0–20 层。取报告更新日期，未提供引擎构建号。',
+        'Two 395 nodes with pipeline parallelism. The coordinator handles layers 0–20. Report update date, build unspecified.', '项目自测');
+      const a9Strata = a9 + 'benchmarks/qwen3.8-flash-next-strata.md';
+      for (const [mode, start, draft, plain] of [
+        ['RAM',30,['37.7','42.4','38.3','35.8','35.1','31.9','33.2'],['28.1','28.0','28.2','27.2','27.9','27.5','25.4']],
+        ['SSD',48,['30.4','34.8','30.7','31.1','30.4','28.9','29.1'],['24.1','23.8','24.0','24.0','23.8','23.3','23.3']],
+      ]) {
+        for (const [method, rates] of [['MTP-4',draft],['AR',plain]]) {
+          tableSample('a9'+mode+method,'12-03','h',flashNext,'Strata 0.2.2 · UD-Q4_K_XL · '+method+'\nGEEKOM A9 Mega · '+mode+' · INT8 KV',
+            zipRates(['128','4K','8K','16K','32K','64K','128K'],rates),0,a9Strata,lineRange(start,7),'GEEKOM · Strata',['a9Q'],
+            '按报告更新日期收录。RAM 表示专家常驻内存，SSD 表示映射文件。基线关闭 MTP 与后缀投机，窗口为 256,000。',
+            'Report update date. RAM denotes resident experts and SSD denotes file-backed experts. The baseline disables MTP and suffix drafting. Window of 256,000 tokens.', '项目自测');
+        }
+      }
+
+      const kyojinBench = report('Yamz-Labs/kyojin', '116a883ff213a842619bf633089b7e0083aa86ff', 'doc/benchmarks.md');
+      const riverBench = report('BlackRiver-AI/DeepRiver-Flash-Server', '4da64f75f38e7ce4f2b0b373255f562ac7c641ee');
+      const gufoWinFile = report('jaacMusic/gufo-win', '095ece239510081bc6bc895a6350aa5b0432b209');
+      const zMini = report('samuelsl27/minisforum-ms-s1-max-llm-benchmarks', 'd1d0bdce8254b97be3aada4cbbb5ca92a2de1ec5');
+      const mike38 = report('MikeVeerman/qwen38-27-Strix-Halo-bench', 'cc52706409b0c550636ff068b06894d27079d734');
+      const evo38 = report('nabe2030/qwen38-evo-x2', 'd2049a8892577a2e8caef51d71b5f74dfbd7abad');
+
+      milestone('kyojinApp','11-05','395 社区','Kyojin','h','Kyojin · ROCm · 395',
+        ['Yamz-Labs · Kyojin',line(kyojinBench,3,24)],['kyMiMo','kyGLM','kyQwen'],
+        '项目在 128 GB 的 395 上分别测写作、聊天、代码，并另测不同输入长度下的投机解码。',
+        'On a 128 GB 395, Kyojin measured prose, chat and code separately from speculative decoding at several prompt lengths.', 'Kyojin');
+      for (const [id, model, pack, row, tasks, sweep] of [
+        ['kyQwen',flashNext,'95 GB',22,['47.5','52.8','73.2'],['53.2','46.1','50.9','48.3','46.5']],
+        ['kyGLM',glm,'99.73 GB',23,['27.4','30.0','36.8'],['32.3','32.2','32.2','32.4','32.4','32.8']],
+        ['kyMiMo','MiMo-V2.6-Flash','105.8 GB',24,['28.9','31.2','37.0'],['29.8','23.4','17.4','12.9']],
+      ]) {
+        const ref = 'Yamz-Labs · Kyojin';
+        tableSample(id,'11-05','h',model,'Kyojin · '+pack+'\nROCm · T=0 · 256 tokens',
+          zipRates(['Prose','Chat','Code'],tasks),0,kyojinBench,[row,row,row],ref,['kyojinApp',id+'Ctx'],
+          '每类四道题，关闭思考，投机解码，取三次重复的中位数。首次调优耗时另计。',
+          'Four prompts per task, thinking off, speculative decoding. Median of three repeats, excluding initial tuning.', '项目自测');
+        tableSample(id+'Ctx','11-05','h',model,'Kyojin · '+pack+'\nROCm · 256 tokens · T=0',
+          zipRates(['8K','32K','64K','128K','256K','500K'].slice(0,sweep.length),sweep),0,
+          kyojinBench,sweep.map(()=>row+18),ref,[id],
+          '不同输入长度的写作任务。输入未缓存，已完成内核调优。500K 对应 499,712 token。',
+          'Essay prompts at different depths, with uncached inputs after kernel tuning. The 500K bucket is 499,712 tokens.', '项目自测');
+      }
+      milestone('riverApp','12-15','395 社区','DeepRiver','h','DeepRiver · V4.1 Flash 1214',
+        ['BlackRiver-AI · DeepRiver',line(riverBench,89,117)],['riverWarm','riverCold','v41'],
+        'Ryzen AI Max+ PRO 395，SSD 存放 Engram，专家缓存状态影响生成速度。分别显示第一次请求和预热后的结果。',
+        'Ryzen AI Max+ PRO 395 with SSD-backed Engram. First requests and warm runs are shown separately because expert residency affects decode.', 'DeepRiver');
+      for (const [id, mode, n, values] of [
+        ['riverWarm','Warm',358,[['19.07','19.75','34.06'],['18.96','19.69','21.62'],['18.58','19.42','31.65']]],
+        ['riverCold','Cold',368,[['14.90','18.99','22.45'],['14.33','19.43','15.26'],['15.13','19.32','23.52']]],
+      ]) {
+        const rows = values.flatMap((triple,i) => {
+          const task = ['Code','Prose','Reasoning'][i];
+          return zipRates(['0.1','0.2','0.2 DSpark'].map((v)=>task+' · '+v),triple);
+        });
+        tableSample(id,'12-15','h',ds41+' 1214','DeepRiver · GSQ-RCO · '+mode+'\nPRO 395 · SSD · 128 tokens',
+          rows,2,riverBench,rows.map((_,i)=>n+Math.floor(i/3)),'BlackRiver-AI · DeepRiver',['riverApp','v41'],
+          '关闭思考，贪心生成。Cold 为进程启动后第一次请求，Warm 为预热两次后六次测量的中位数。0.2 分别测试常规解码和 DSpark。',
+          'Greedy, thinking off. Cold is the first request after launch. Warm is the median of six runs after two warm-ups. Version 0.2 was tested with and without DSpark.', '项目自测');
+      }
+
+      // The Windows long-context tests are repetition probes, not typical prose.
+      milestone('winPort','10-27','Gufo','Win','h','Gufo-win · Windows 11',
+        ['jaacMusic · Gufo-win',line(gufoWinFile,59,77)],['winMtp','winAr'],
+        '原生 Windows 版与 Gufo 0.24.0 使用相同文件和命令对照。长上下文中的重复输入会提高接受率。',
+        'The native Windows port and Gufo 0.24.0 used identical files and commands. Repetitive prompts increase draft acceptance at depth.', 'Gufo-win');
+      for (const [id, day, engine, mode, lines, rates] of [
+        ['winMtp','10-27','Gufo-win','MTP',[69,70,71],['51.48','87.29','85.70']],
+        ['gufoMtpRef','10-27','Gufo 0.24.0','MTP',[69,70,71],['30.67','85.01','85.12']],
+        ['winAr','10-31','Gufo-win','AR',[66,67,68],['35.54','31.86','32.28']],
+        ['gufoArRef','10-31','Gufo 0.24.0','AR',[66,67,68],['27.55','27.90','27.79']],
+      ]) {
+        tableSample(id,day,'h',flashNext,engine+' · '+mode+' · UD-Q4_K_XL\nWindows 11 · NPU off · 32 tokens',
+          zipRates(['0','16K','32K'],rates),0,gufoWinFile,lines,'jaacMusic · Gufo-win',['winPort'],
+          '贪心生成。AR 复测两次，MTP 三次。从 16K 起两者都会逐字复制重复提示，高接受率只代表此输入。',
+          'Greedy, two repeats for AR and three for MTP. At 16K and above the MTP tests copy the repeated prompt verbatim, inflating acceptance.');
+      }
+      milestone('buboApp','11-01','395 社区','Bubo','h','Bubo 0.1.1 · Windows',
+        ['jaacMusic · Bubo',line(gufoWinFile,36,51)],['buboRefAR','buboRefMTP','winBuboAR'],
+        '同一份 Flash-Next 权重，Windows 下对照 Bubo 和 Gufo-win。长上下文会重复输入，解读 MTP 结果时应注意。',
+        'Bubo and Gufo-win on Windows with the same Flash-Next weights. Long prompts repeat, which affects MTP results.', 'Bubo');
+      for (const [id, day, engine, start, ar, mtp] of [
+        ['winBubo','11-01','Gufo-win',42,['33.6','32.0','29.3','27.4'],['52.0','99.4','94.4','90.1']],
+        ['buboRef','11-01','Bubo 0.1.1',42,['28.1','28.7','27.9','27.0'],['35.0','96.4','92.1','86.8']],
+        ['winRepack','11-08','Gufo-win · Dynamic v3.1',23,['32.57','32.22','29.54','27.35'],['51.58','99.39','94.59','89.40']],
+      ]) {
+        for (const [method, values] of [['AR',ar],['MTP',mtp]]) {
+          tableSample(id+method,day,'h',flashNext,engine+' · '+method+'\nWindows 11 · UD-Q4_K_XL · Q8_0 MTP head',
+            zipRates(['8K','32K','128K','256K'],values),0,gufoWinFile,lineRange(start,4),'jaacMusic · Windows',['winPort'],
+            '两轮贪心，11 月 1 日为同权重对照，8 日另测重打包版本。提示重复 20 个 token 的片段，32K 起 MTP 会复制原文。请勿用它估计自然对话速度。',
+            'Two greedy repeats. Same weights on Nov 1, separate repack on Nov 8. A repeated 20-token pattern leads to copying from 32K with MTP. These speeds do not predict natural chat.');
+        }
+      }
+
+      for (const [backend, n, rates] of [
+        ['Vulkan',95,['54.8','53.0','50.9','52.2']],
+        ['ROCm',96,['52.2','48.2','43.3','46.7']],
+      ]) {
+        tableSample('mini'+backend,'12-10','h',qwen4,'LM Studio · '+backend+' · Q4_K_M\nMS-S1 MAX · 2.86.1 · FA · 64K',
+          zipRates(['4K','16K','32K','16K repeat'],rates),1,zMini,[n,n,n,100],'samuelsl27 · MS-S1',['miniLoad'],
+          '同一台 395，单请求，窗口为 64K。标签为实际测试的输入档位，16K 复测单列。',
+          'Same 395 with one request and a 64K window. Labels show input buckets, including a separate 16K control repeat.');
+      }
+      tableSample('miniLoad','12-10','h',qwen4,'LM Studio · Vulkan · Q4_K_M\nMS-S1 MAX · 64K · 16K prompt',
+        zipRates(['FA off','KV Q8_0','Batch 512','Batch 4096','UB 1024','UB 2048','4 slots','Unified KV off','On-demand on','On-demand off','mmap off','MTP 2','MTP 3','MTP 4'],
+          ['43.2','52.1','52.6','52.6','52.7','52.8','53.2','52.9','52.8','53.5','53.7','64.7','53.9','45.9']),
+        11,zMini,[111,112,113,113,114,115,116,117,118,118,119,120,121,122],'samuelsl27 · MS-S1',['miniVulkan','miniQ4'],
+        '一次改一项设置。UB 为物理批大小。四槽位仍只发一个请求。草稿长度从 2 增到 4 时，接受率从 53% 降到 27%。',
+        'One change per test. UB is the physical batch size. Four slots still served one request. Draft acceptance fell from 53% to 27% as the length grew from 2 to 4.');
+      for (const [id,quant,first,labels,rates] of [
+        ['miniQ4','Q4_K_M',132,['128K','256K','256K Q8 KV','512K','1M','1M Q8 KV'],['56.8','59.7','58.4','53.8','52.1','50.6']],
+        ['miniQ8','Q8_0',138,['128K','256K','512K','1M','1M Q8 KV'],['49.8','47.8','51.5','42.3','43.9']],
+      ]) {
+        tableSample(id,'12-10','h',qwen4,'LM Studio · Vulkan · '+quant+'\nMS-S1 MAX · MTP-2 · 16K prompt',
+          zipRates(labels.map((x)=>'ctx '+x),rates),0,zMini,lineRange(first,rates.length),'samuelsl27 · MS-S1',['miniLoad'],
+          '实际输入固定为 16K。标签表示分配的窗口大小，1M 不代表输入了百万 token。开启 Flash Attention，批大小 4096/2048。',
+          'Input fixed at 16K. Labels give allocated windows. A 1M window does not imply a million-token prompt. Flash Attention enabled, batches 4096/2048.');
+      }
+      for (const [spec,speeds] of [['AR',['7.24','7.23','7.23','7.23']],['MTP',['16.46','16.18','15.83','12.72']]]) {
+        tableSample('mike38'+spec,'08-16','h','Qwen3.8-27B','llama.cpp b9867 · Vulkan · '+spec+'\nUD-Q8_K_XL · 131K · 256 tokens',
+          zipRates(['Code','JSON','Reasoning','Prose'],speeds),0,mike38,lineRange(77,4),'MikeVeerman · Qwen3.8',['q38'],
+          '四类任务，单请求、贪心、关闭提示缓存。MTP 对不同任务的收益不同。日期取报告快照。',
+          'Four tasks, one greedy request at a time without prompt caching. MTP gains depend on the task. Dated to the report snapshot.');
+      }
+      for (const [id, quant, first, rates] of [
+        ['mike6mtp','UD-Q6_K_XL · MTP',101,['18.72','18.72','18.67']],['mike8mtp','UD-Q8_K_XL · MTP',104,['15.20','15.19','15.15']],
+        ['mike6ar','UD-Q6_K_XL · AR',107,['8.44','8.43','8.43']],['mike8ar','UD-Q8_K_XL · AR',110,['7.24','7.24','7.24']],
+      ]) {
+        tableSample(id,'08-16','h','Qwen3.8-27B','llama.cpp b9867 · Vulkan\n'+quant+' · 256 tokens',
+          zipRates(['ctx 16K','ctx 50K','ctx 250K'],rates),0,mike38,lineRange(first,3),'MikeVeerman · Qwen3.8',['mike38MTP'],
+          '标签为服务器分配的窗口大小，短提示生成，另有长提示预填测试。按报告快照日期收录。',
+          'Labels are allocated context sizes. Short generation prompts, with a separate long prefill test. Dated to the report snapshot.');
+      }
+      for (const [id, engine, rates] of [
+        ['evoVk','llama.cpp · Vulkan · Q4_K_M',['9.84','16.65']],
+        ['evoHip','llama.cpp · HIP · Q4_K_M',['10.51','15.30']],
+        ['evoBL','llama.cpp · HIP + hipBLASLt · Q4_K_M',['10.52','15.68']],
+        ['evoVllm','vLLM · BF16 · c8602c790',['4.19','6.58']],
+      ]) {
+        tableSample(id,'08-30','h','Qwen3.8-27B',engine+'\nEVO-X2 · ShareGPT · C=1',
+          zipRates(['MTP off','MTP on'],rates),1,evo38,[65,65],'nabe2030 · EVO-X2',['q38'],
+          '按报告快照日期收录。每种配置 200 个请求，关闭推理，仅取并发 1 的输出速率。vLLM 与 llama.cpp 权重精度不同。高并发下部分 HIP 输出异常。',
+          'Report snapshot. 200 requests per configuration, reasoning off, only C=1 output rates shown. Weight precision differs by engine. Some high-concurrency HIP runs yielded corrupted text.', '社区实测',true);
+      }
+
+      // llama.cpp upstream comparisons. Keep individual reports, including neutral outcomes,
+      // together with their original build and the author's own issue or comment.
+      const llamaPost = (...args) => thread('ggml-org/llama.cpp', ...args);
+      const rdnaComment = llamaPost(22970,'sdroege',4495927554);
+      for (const [id, model, quant, a, b] of [
+        ['rdnaQ9','Qwen3.5 9B','Q6_K','62.92','63.05'],
+        ['rdnaQ27','Qwen3.6-27B','IQ4_XS','18.74','18.56'],
+        ['rdnaMin','Ministral-3-14B-Instruct-2512','Q6_K','40.64','40.17'],
+        ['rdnaGem','Gemma 4 E4B IT','Q6_K','89.77','89.85'],
+      ]) {
+        sample(id,'05-20','r',model,'llama.cpp · Vulkan · '+quant+'\nRADV · FA · tg128 @ d16000',
+          [['Before',a],['After',b]],0,rdnaComment,[],
+          'RX 9070 XT，取同一条评论的前后两张表。作者指出差异很小，可能在测量误差内。',
+          'RX 9070 XT, before and after tables from one comment. The tester notes the small differences may be within measurement error.');
+      }
+      sample('kyuzOss','01-08','s','gpt-oss-120b','llama.cpp b7654 · Vulkan · F16\nRADV · gfx1151 · FA',
+        [['tg128','33.46']],0,thread('kyuz0/amd-strix-halo-toolboxes',42,'galievruslan',3723651533,'issues'),['oss'],
+        '评论内的 llama-bench 日志显示 Radeon 8060S。取 tg128 列，波动为 ±0.02 tok/s。',
+        'The llama-bench log identifies a Radeon 8060S. The tg128 result has a reported spread of ±0.02 tok/s.');
+      sample('xtxTiles','09-21','x','Qwen3.8-27B','llama.cpp · Vulkan · IQ3_XXS\nGSQ-RCO · RADV · draft-mtp',
+        [['CoopMat on','53.5'],['CoopMat off','53.7']],0,llamaPost(28843,'tczank',5757323387,'issues'),['q38'],
+        '取 tg512。开关矩阵加速对生成影响很小，原帖另列的 pp512 则从 962.5 降至 608.0 tok/s。',
+        'tg512 changed little. Separately, the report shows pp512 falling from 962.5 to 608.0 tok/s when cooperative matrices were disabled.');
+      sample('xtxMtp','09-30','x','Qwen3.8-27B','llama.cpp · Vulkan · UD-Q4_K_XL\nMesa 26.2 RADV · 96K · MTP · Q8 KV',
+        [['n=2','42.08'],['n=3','38.24'],['n=4','18.54'],['n=5','16.59'],['Fallback n=4','33.32'],['Fallback n=5','30.42']],
+        2,llamaPost(29679,'reezex0-ux',5903764845),['xtxTiles'],
+        '相同的 9,407 token 输入，生成 300 token。前四项固定四行，后两项为本地回退策略。两种策略下草稿接受数相同。',
+        'Same 9,407-token input and 300 generated tokens. Four-row policy first, then a local fallback. Draft acceptance counts were unchanged.');
+      for (const [id, depth, rates] of [
+        ['cpm16','16,384',['56.72','56.66','50.05','59.56','48.30','59.11']],
+        ['cpm63','63,241',['43.46','43.39','31.19','50.51','27.88','49.38']],
+      ]) {
+        sample(id,'10-19','s','MiniCPM-V-4.7','llama.cpp · HIP · Q4_K_M\nROCm 7.2.4 · '+depth+' → 64 · FA',
+          zipRates(['F16/F16 base','F16/F16 PR','Q8/Q8 base','Q8/Q8 PR','F16/Q8 base','F16/Q8 PR'],rates),
+          3,llamaPost(30792,'Woody-Hu'),[],
+          '35B-A3B，单序列。标签为 K/V 的数据类型，Q8 表示 q8_0。原始版本 31288c9c6，F16/F16 为对照。',
+          '35B-A3B, one sequence. Labels show K/V types, with Q8 denoting q8_0. Base 31288c9c6, F16/F16 control.');
+      }
+      sample('katRerun','11-27','r','KAT-Coder-V2.5-Dev','llama.cpp · ROCm · APEX dynamic v2\nFA · tg128 @ d512 · r=6',
+        [['Initial ±28.28','71.68'],['Dec 13 ±7.95','134.46']],0,llamaPost(33207,'JVCSampaio'),[],
+        '日期为发帖日，第二次为 12 月 13 日复测。两次均已应用修改，首次波动大，缺少未修改版本作为对照。',
+        'Posting date, with a Dec 13 retest. Both runs used the revised code. The first varied widely and there is no unmodified control.');
+      const winKV = llamaPost(33365,'Izayauh',null,'issues');
+      sample('winKVGem','11-30','h','Gemma 4 26B A4B','llama.cpp · QAT UD-Q4_K_XL\nWindows 11 · FA · B=1',
+        [['ROCm IQ4_NL','19.67'],['ROCm Q8_0','62.38'],['Vulkan Q8_0','25.41'],['Vulkan Q8 MTP','37.88']],1,winKV,['winKVQwen','gem4'],
+        'ROCm b12817 与 Vulkan b12843，标签为 KV 类型。前三项未启用投机。ROCm MTP 原帖仅给出 77.74–93.5 的范围，未当作单点。',
+        'ROCm b12817 and Vulkan b12843, labeled by KV format. First three without speculation. The reported ROCm MTP range of 77.74–93.5 is kept out of the point series.');
+      sample('winKVQwen','11-30','h','Qwen3.6-35B-A3B','llama.cpp · UD-Q4_K_XL\nWindows 11 · IQ4_NL KV · B=1',
+        [['Vulkan b12843','55.34'],['ROCm b12817','34.79']],0,winKV,['winKVGem','q36'],
+        '同机另测 Qwen，未启用投机，两个后端的构建号不同。','Qwen control on the same system without speculation. The two backends used different builds.');
+      const fusePost = llamaPost(34052,'vanlee-araujo');
+      sample('glmFuse','12-08','s',glm,'llama.cpp · HIP · UD-Q2_K_XL\nROCm 10.2 · tg128 · -ncmoe 5',
+        zipRates(['Base 1','PR 1','Base 2','PR 2','Base 3','PR 3','Base 4','PR 4'],['16.18','16.49','16.11','16.53','16.17','16.51','16.15','16.59']),0,
+        fusePost,['q4Fuse','glm53'],
+        '以 aa16847d7 为基线，交替跑四轮，每项为该轮六次的中位数。','Four alternating rounds against aa16847d7. Each entry is the median of six repetitions within a round.');
+      sample('q4Fuse','12-08','s',qwen4,'llama.cpp · HIP · ROCm 10.2\n8060S · tg128',
+        [['Base','57.72'],['PR','57.72']],0,fusePost,['glmFuse'],
+        'Qwen4 未使用这条算子链，作为对照，两次报告值相同。','Qwen4 does not use the fused chain. The control rates were identical.');
+      const widePost = llamaPost(34242,'vanlee-araujo',null,'issues');
+      for (const [id, model, pack, before, after] of [
+        ['wideQ4',qwen4,'Q4_0','60.3','61.0'],
+        ['wideGlm',glm,'UD-Q2_K_XL · -ncmoe 5','16.63','17.11'],
+        ['wideLlama','Llama-3.1-8B','Q4_K_M','44.7','44.7'],
+      ]) {
+        sample(id,'12-09','h',model,'llama.cpp · HIP · '+pack+'\nROCm 10.2 · tg128 · 279ba5e94',
+          [['Base',before],['Wide MMVQ',after]],0,widePost,[],
+          'Issue 作者在 395 上交替测试四轮，取均值。Llama 3.1 稠密模型为对照。', 'Mean of four alternating rounds on a 395, reported in a feature request. Dense Llama 3.1 served as a control.');
+      }
+
       // A release and a later benchmark can have different authors and dates.
       const additionalSources = {
         v4: [['DeepSeek · 0731', 'https://huggingface.co/deepseek-ai/DeepSeek-V4-Flash-0731']],
@@ -4191,6 +4659,12 @@
         gem4Bench: [246, 247, 248, 249].map((line) => speeds + '#L' + line),
         inkling: [speeds + '#L324', speeds + '#L323'],
       };
+      // GitHub's rendered Markdown preview ignores line fragments. Keep CSV tables in preview.
+      function linkToLine(url) {
+        return url.startsWith('https://github.com/') ? url.replace(/(\.md)#L(?=\d)/i, '$1?plain=1#L') : url;
+      }
+      for (const e of entries) e.url = linkToLine(e.url);
+      for (const [id, links] of Object.entries(readingSources)) readingSources[id] = links.map(linkToLine);
       const sourceUrl = (entry, index) => readingSources[entry.id]?.[index] ?? entry.url;
       const sourceRef = (entry, index) => {
         const thread = sourceUrl(entry, index).match(/\/(?:pull|issues)\/(\d+)/);
@@ -4985,22 +5459,42 @@
       function chooseMonth(runs) {
         stop();
         $('monthTitle').textContent = startOfMonth(runs[0].month) + ' · ' + deviceNames[runs[0].row];
-        $('monthRuns').replaceChildren();
-        for (const e of [...runs].reverse()) {
-          const b = document.createElement('button');
-          b.className = 'record';
-          b.setAttribute('aria-current', e === selected);
-          b.innerHTML = `<time>${stamp(e).slice(5)}</time><span>${e.title}<small>${e.rig ? e.rig + ' · ' : ''}${e.config.split('\n')[0]}</small><small>${e.stats[e.featured][0]}</small></span><b>${e.label}</b>`;
-          b.onclick = () => {
-            $('monthPicker').close();
-            goTo(e);
-          };
-          $('monthRuns').append(withSource(b, e));
-        }
+        $('monthFilter').hidden = runs.length < 8;
+        const query = $('monthQuery');
+        query.value = '';
+        const group = new Set(runs);
+        const candidates = readings.filter(({ e }) => group.has(e));
+        query.oninput = () => {
+          // A group can span multiple models. The displayed speed, selection and link must agree.
+          const matches = new Map();
+          for (const {e, index} of searchReadings(candidates, query.value, true)) {
+            if (!matches.has(e) || index === e.featured) matches.set(e, index);
+          }
+          $('monthRuns').replaceChildren();
+          for (const e of [...runs].reverse()) {
+            if (!matches.has(e)) continue;
+            const i = matches.get(e);
+            const [task, speed] = e.stats[i];
+            const b = document.createElement('button');
+            b.className = 'record';
+            b.setAttribute('aria-current', e === selected);
+            b.innerHTML = `<time>${stamp(e).slice(5)}</time><span>${e.title}<small>${e.rig ? e.rig + ' · ' : ''}${e.config.split('\n')[0]}</small><small>${task}${e.outputRate ? ' · ' + metricName(e) : ''}</small></span><b>${speed}</b>`;
+            b.onclick = () => {
+              $('monthPicker').close();
+              goTo(e, i);
+            };
+            $('monthRuns').append(withSource(b, e, query.value.trim() ? i : undefined));
+          }
+          $('monthCount').textContent = matches.size + ' / ' + runs.length;
+        };
+        query.oninput();
         $('monthPicker').showModal();
         $('monthPicker').scrollTop = 0;
       }
-      $('monthPicker').onclose = () => $('monthRuns').replaceChildren();
+      $('monthPicker').onclose = () => {
+        $('monthQuery').oninput = null;
+        $('monthRuns').replaceChildren();
+      };
       const englishProjects = {
         Paiton: 'Eliovp-BV’s vLLM plugin for a single R9700. The project publishes detailed reports and configurations for Qwen3.8 in MXFP4 and W3A4 and for Qwen4 with 3-bit and 4-bit weights.',
         Saber: 'GGZ14’s Rust engine for the R9700 supports FITQ, EXL3 v2 and D-Flash 2. This list covers one card. The release also reports dual-card results.',
@@ -5322,6 +5816,15 @@
         values.querySelectorAll('.valueRow > div:first-child').forEach((line, i) => {
           line.append(sourceArrow(e, i));
         });
+        // Long context sweeps can have dozens of rows. Keep the selected source in view.
+        values.scrollTop = 0;
+        if (reading > 0 && e.stats?.length >= 9) {
+          const current = values.children[reading + 1];
+          const y = current.getBoundingClientRect().top - values.getBoundingClientRect().top;
+          if (y + current.offsetHeight > values.clientHeight) {
+            values.scrollTop = y - (values.clientHeight - current.offsetHeight) / 2;
+          }
+        }
         if (e.id === 'six') {
           // 从每条读数打开对应项目。
           values.querySelectorAll('.valueRow span').forEach((label, i) => {
@@ -5703,7 +6206,7 @@
         if (name === glm) return 'glm53';
         if (name === inkMini) return 'ink2';
         if (name === hy4) return 'hy4';
-        if (name.startsWith('DeepSeek-R1-Distill-')) return 'r1';
+        if (name.startsWith('DeepSeek-R1-Distill-') || name === 'DeepSeek-R1-Llama-70B') return 'r1';
         if (name.startsWith('Gemma 3 ')) return 'gem3';
         if (name.startsWith('Gemma 4 ')) return 'gem4';
         if (name.startsWith('Llama 4 Scout')) return 'l4';
@@ -5759,6 +6262,10 @@
           if (/^#\d+$/.test(w)) return sourceUrl(e, index).split('#')[0].endsWith('/' + w.slice(1));
           if (trackedEngines.has(w)) {
             return en.engine.toLowerCase().includes(w);
+          }
+          if (w.includes('/')) {
+            const source = sourceUrl(e, index).toLowerCase();
+            if (w.startsWith('https://') ? source === w : source.includes('/' + w)) return true;
           }
           if (search.includes(w)) return true;
           if (includeSource) return e.ref.toLowerCase().includes(w) || new URL(e.url).hostname.includes(w);

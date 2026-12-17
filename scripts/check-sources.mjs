@@ -6,6 +6,9 @@ import { entries, sourceUrl, sourceRef, readingSources, additionalSources } from
 function checkLink(id, href) {
   const url = new URL(href);
   assert.equal(url.protocol, 'https:', id);
+  if (url.hostname === 'github.com' && /\.md$/i.test(url.pathname) && /^#L\d/.test(url.hash)) {
+    assert.equal(url.searchParams.get('plain'), '1', id + ' needs source view for Markdown line anchors');
+  }
   assert.ok(url.pathname !== '/', id + ' links to a home page');
   if (['github.com', 'codeberg.org'].includes(url.hostname)) {
     assert.ok(url.pathname.split('/').filter(Boolean).length > 2, id + ' needs a specific report or release');
