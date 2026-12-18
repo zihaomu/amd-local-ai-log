@@ -174,6 +174,23 @@
         margin-left: auto;
         gap: 22px;
       }
+      .projectStar {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 6px 11px;
+        border-radius: 6px;
+        background: var(--ink);
+        color: #fff;
+        text-decoration: none;
+        white-space: nowrap;
+        font-size: 13px;
+        font-weight: 600;
+      }
+      .projectStar:hover {
+        background: var(--green);
+        color: #fff;
+      }
       .button {
         gap: 7px;
         justify-content: center;
@@ -2124,14 +2141,6 @@
           border-radius: 4px;
         }
       }
-      @media (max-width: 369px) {
-        .emblem {
-          display: none;
-        }
-        nav {
-          font-size: 12px;
-        }
-      }
       #language {
         min-width: 62px;
         padding: 4px 8px;
@@ -2177,20 +2186,6 @@
         }
         html:lang(en) .play {
           min-width: 68px;
-        }
-      }
-      @media (max-width: 480px) {
-        .brand strong {
-          display: none;
-        }
-        .emblem {
-          display: flex;
-        }
-        header .wrap {
-          justify-content: space-between;
-        }
-        nav {
-          margin-left: 0;
         }
       }
       @media (max-width: 359px) {
@@ -2489,11 +2484,15 @@
         .speedTools .dashSearch { flex-basis: 155px; }
         .targetRate input { width: 42px; }
       }
-      @media (min-width: 761px) and (max-width: 970px) {
+      @media (min-width: 761px) and (max-width: 1090px) {
         header .wrap { gap: 18px; }
         nav, .tools { gap: 15px; }
         .brand strong { font-size: 18px; }
         #about span { display: none; }
+      }
+      @media (min-width: 761px) and (max-width: 830px) {
+        header .wrap, nav, .tools { gap: 12px; }
+        nav { font-size: 13px; }
       }
       @media (max-width: 940px) {
         .dashGrid { display: block; height: auto; }
@@ -2527,6 +2526,7 @@
       @media (max-width: 760px) {
         header .wrap { gap: 10px; }
         nav { font-size: 12px; gap: 12px; }
+        .projectStar { font-size: 12px; gap: 4px; padding: 6px 8px; }
         #dashDevices button { font-size: 12px; }
         #dashboard .titlebar { margin: 18px 0 12px; gap: 12px; }
         #dashboard .intro { margin-top: 5px; }
@@ -2546,8 +2546,10 @@
         .hasRepo { margin-left: auto; }
         .testDetails { padding: 2px 14px; }
       }
+      @media (min-width: 531px) and (max-width: 700px) {
+        .brand strong { display: none; }
+      }
       @media (max-width: 630px) {
-        .brand strong, #about span { display: none; }
         .speedLabels > span:nth-child(2), .speedLabels > span:last-child { display: none; }
         .speedCols { grid-template-columns: minmax(0,1fr) 121px; gap: 6px 10px; }
         .speedEntry { padding-block: 12px 8px; }
@@ -2577,19 +2579,27 @@
         .speedNote { align-items: flex-start; font-size: 11px; padding: 8px 14px; }
         .speedNote button { font-size: 11px; }
       }
+      @media (max-width: 530px) {
+        header .wrap { flex-wrap: wrap; height: auto; gap: 0; padding-top: 10px; }
+        .brand strong { font-size: 15px; }
+        .tools { margin-left: auto; gap: 8px; }
+        nav { order: 1; width: 100%; height: 40px; font-size: 13px; gap: 0; }
+        nav button { flex: 1; }
+      }
+      @media (max-width: 420px) {
+        .brand strong { font-size: 14px; }
+        .tools { gap: 6px; }
+        #language { min-width: 46px; }
+      }
+      @media (max-width: 384px) {
+        .brand strong { display: none; }
+      }
       @media (max-width: 480px) {
         #dashDevices { grid-template-columns: repeat(3,minmax(0,1fr)); }
         #dashDevices button { white-space: normal; font-size: 11px; }
         #dashDevices button:first-child { grid-row: auto; grid-column: 1 / -1; }
-        nav { gap: 10px; }
-        html:lang(en) nav { gap: 8px; font-size: 11px; }
-        .brand .emblem { width: 22px; }
       }
       @media (max-width: 380px) {
-        header .wrap { gap: 6px; }
-        nav, html:lang(en) nav { gap: 6px; font-size: 11px; }
-        .tools { gap: 6px; }
-        html:lang(en) .brand { display: none; }
         #dashMetric { padding: 0 4px; font-size: 12px; }
         .targetRate input { width: 39px; }
         .dashModes button { padding-inline: 5px; font-size: 11px; }
@@ -2623,6 +2633,14 @@
           <button id="archiveTab" aria-pressed="false" data-en="Benchmarks">实测档案</button>
         </nav>
         <div class="tools">
+          <a class="projectStar" href="https://github.com/zihaomu/amd-local-ai-log" target="_blank" rel="noopener noreferrer"
+             aria-label="在 GitHub 上为 AMD Local AI Log 加星" data-en-aria-label="Star AMD Local AI Log on GitHub"
+             title="打开项目仓库，在 GitHub 上点 Star" data-en-title="Open the project repository to star it on GitHub">
+            <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="#ffd166">
+              <path d="m12 1.8 3.15 6.65 7.35.97-5.36 5.1 1.34 7.28L12 18.26 5.52 21.8l1.34-7.28-5.36-5.1 7.35-.97Z"/>
+            </svg>
+            <span data-en="Star on GitHub">GitHub 加星</span>
+          </a>
           <button id="language" lang="en" aria-label="Switch to English">English</button>
           <button class="button" id="about" aria-label="收录说明" data-en-aria-label="Guide"><span data-en="Guide">收录说明</span></button>
           <button id="expand" title="全屏演示" data-en-title="Full screen" aria-label="全屏演示" data-en-aria-label="Full screen"></button>
